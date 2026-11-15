@@ -107,6 +107,28 @@ export function landingPlugin(opts: Options): Plugin {
           .replaceAll("%LANG%", lang);
       },
     },
+    // Das kleine Stylesheet direkt in die Seite: keine render-blockierende Anfrage.
+    // Die CSS-Datei bleibt zusätzlich in dist/assets/ liegen (wird nicht geladen).
+    async writeBundle(outOpts, bundle) {
+      const { readFile, writeFile } = await import("node:fs/promises");
+      const { join } = await import("node:path");
+      const dir = outOpts.dir ?? "dist";
+      const css = Object.values(bundle).filter((f) => f.type === "asset" && f.fileName.endsWith(".css"));
+      const pages = Object.keys(bundle).filter((f) => f.endsWith(".html"));
+      for (const name of pages) {
+        const file = join(dir, name);
+        let html = await readFile(file, "utf8");
+        for (const asset of css) {
+          if (asset.type !== "asset") continue;
+          const source = String(asset.source).replace(/<\/style/gi, "<\\/style");
+          html = html.replace(
+            new RegExp(`<link rel="stylesheet"[^>]*href="[^"]*${asset.fileName.replace(/[.]/g, "\\.")}"[^>]*>`),
+            () => `<style>${source}</style>`,
+          );
+        }
+        await writeFile(file, html);
+      }
+    },
     generateBundle() {
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap(base, opts.origin) });
       this.emitFile({

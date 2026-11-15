@@ -1,12 +1,16 @@
+# GitHub Pages für die StreamCow-Landingpage.
+#
+# Absichtlich deaktiviert (liegt unter workflows-disabled/), solange das Repository
+# privat ist. Zum Aktivieren: Datei nach .github/workflows/pages.yml verschieben
+# und unter Settings → Pages als Quelle „GitHub Actions“ wählen.
+#
+# Adresse: https://matthias1232.github.io/streamcow-site/
+# Andere Adresse: SITE_BASE/SITE_ORIGIN unten anpassen (eigene Domain: SITE_BASE=/).
 name: Pages
 
 on:
   push:
     branches: [main]
-    paths:
-      - "site/**"
-      - "web/src/app.css"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,8 +24,11 @@ concurrency:
 
 jobs:
   build:
-    name: Build landing page
+    name: Landingpage bauen
     runs-on: ubuntu-latest
+    env:
+      SITE_BASE: /streamcow-site/
+      SITE_ORIGIN: https://matthias1232.github.io
     steps:
       - uses: actions/checkout@v4
 
@@ -29,24 +36,21 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: site/package-lock.json
 
-      - name: Install
-        working-directory: site
+      - name: Abhängigkeiten
         run: npm ci
 
-      - name: Typecheck and build
-        working-directory: site
+      - name: Typprüfung und Build
         run: npm run build
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site/dist
+          path: dist
 
   deploy:
-    name: Deploy to GitHub Pages
+    name: Veröffentlichen
     needs: build
     runs-on: ubuntu-latest
     environment:

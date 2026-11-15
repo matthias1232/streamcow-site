@@ -462,7 +462,6 @@ ol {
     grid-template-columns: 1fr;
   }
   .hero-art {
-    order: -1;
     max-width: 520px;
   }
 }
@@ -731,6 +730,12 @@ ol {
   align-items: start;
 }
 
+.install-grid > *,
+.install-card,
+.install-steps li {
+  min-width: 0;
+}
+
 .install-side {
   display: grid;
   gap: 1rem;
@@ -806,7 +811,8 @@ ol {
   padding: 0.25rem 0.7rem;
   border: 1px solid rgb(246 239 226 / 25%);
   border-radius: 8px;
-  background: rgb(246 239 226 / 8%);
+  background: var(--code-bg);
+  box-shadow: -10px 0 10px var(--code-bg);
   color: var(--code-text);
   font: 600 0.8rem/1 var(--font);
   cursor: pointer;
@@ -814,7 +820,7 @@ ol {
 
 .copy:hover,
 .copy.done {
-  background: rgb(124 196 131 / 25%);
+  background: #2f4a31;
 }
 
 .ports {

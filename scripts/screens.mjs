@@ -29,6 +29,10 @@ try {
       const page = await ctx.newPage();
       for (const [lang, path] of [["en", ""], ["de", "de/"]]) {
         await page.goto(url + path, { waitUntil: "load" });
+        // Jedes Bild einmal ins Bild holen, damit loading="lazy" greift.
+        for (const img of await page.$$("img")) await img.scrollIntoViewIfNeeded();
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        await page.waitForLoadState("networkidle");
         await page.screenshot({ path: `${dir}/${lang}-${name}-${scheme}.png`, fullPage: true });
         await page.screenshot({ path: `${dir}/${lang}-${name}-${scheme}-top.png` });
         console.log(`${lang}-${name}-${scheme}`);
