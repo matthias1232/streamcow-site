@@ -1,19 +1,18 @@
 <!doctype html>
-<html lang="%LANG%" data-theme="dark">
+<html lang="%LANG%">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!--HEAD-->
     <script>
       (function () {
+        var d = document.documentElement;
         try {
-          document.documentElement.classList.add("js");
-          var stored = localStorage.getItem("sf-theme");
-          var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var theme = stored === "light" || stored === "dark" ? stored : dark ? "dark" : "light";
-          document.documentElement.setAttribute("data-theme", theme);
-        } catch (error) {
-          document.documentElement.setAttribute("data-theme", "dark");
+          var s = localStorage.getItem("streamcow-theme");
+          var dark = s ? s === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+          d.setAttribute("data-theme", dark ? "dark" : "light");
+        } catch (e) {
+          d.setAttribute("data-theme", "light");
         }
       })();
     </script>

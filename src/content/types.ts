@@ -1,73 +1,42 @@
-export type Lang = "de" | "en";
+export type Lang = "en" | "de";
 
-export interface Stat {
-  value: string;
-  label: string;
-}
+export type IconName =
+  | "pool"
+  | "rewind"
+  | "guide"
+  | "lists"
+  | "numbers"
+  | "refresh"
+  | "plex"
+  | "pair"
+  | "lock"
+  | "globe"
+  | "box"
+  | "record";
 
 export interface Feature {
-  tag: string;
+  icon: IconName;
   title: string;
   body: string;
 }
 
-export interface DiagramLane {
+export interface Device {
   title: string;
   body: string;
+  /** Kurzer Hinweis, ob verschlüsselte Sender laufen. */
+  badge: string;
+  tone: "yes" | "partial";
 }
 
-export interface DiagramLabels {
-  providerTitle: string;
-  providerBody: string;
-  gatewayTitle: string;
-  gatewayBody: string;
-  lanes: DiagramLane[];
-  clientTitle: string;
-  clientBody: string;
-  clientNote: string;
-  legendManifest: string;
-  legendCiphertext: string;
-  legendLicense: string;
-  caption: string;
-}
-
-export interface LegalPoint {
-  title: string;
-  body: string;
-}
-
-export interface CompareRow {
-  criterion: string;
-  streamcow: string;
-  tvheadend: string;
-}
-
-export interface GalleryItem {
-  title: string;
-  caption: string;
-}
-
-export interface InstallStep {
+export interface Step {
   title: string;
   body: string;
   code?: string;
-  codeLabel?: string;
-  note?: string;
 }
 
 export interface FaqItem {
   q: string;
   a: string;
-}
-
-export interface FooterLink {
-  label: string;
-  href: string;
-}
-
-export interface FooterColumn {
-  title: string;
-  links: FooterLink[];
 }
 
 export interface LandingContent {
@@ -76,44 +45,60 @@ export interface LandingContent {
     title: string;
     description: string;
     ogTitle: string;
-    ogDescription: string;
+    ogSubtitle: string;
     locale: string;
   };
   nav: {
     skip: string;
-    features: string;
+    what: string;
     how: string;
-    legal: string;
-    compare: string;
+    devices: string;
+    features: string;
     install: string;
     faq: string;
-    github: string;
-    theme: string;
-    themeLight: string;
-    themeDark: string;
     menu: string;
-    langLabel: string;
-    githubLabel: string;
+    theme: string;
+    otherLang: string;
+    otherLangLabel: string;
+    home: string;
   };
   hero: {
-    badge: string;
+    eyebrow: string;
     title: string;
-    accent: string;
     lead: string;
     primary: string;
     secondary: string;
-    note: string;
-    panelTitle: string;
-    panelNote: string;
-    stats: Stat[];
-    mockChannels: string[];
+    points: string[];
+    imageAlt: string;
   };
-  idea: {
+  sources: {
+    title: string;
+    providers: string[];
+    extras: string[];
+    note: string;
+  };
+  what: {
     kicker: string;
     title: string;
     lead: string;
     points: { title: string; body: string }[];
-    quote: string;
+    imageAlt: string;
+  };
+  how: {
+    kicker: string;
+    title: string;
+    lead: string;
+    steps: { title: string; body: string }[];
+    facts: string[];
+    note: string;
+    imageAlt: string;
+  };
+  devices: {
+    kicker: string;
+    title: string;
+    lead: string;
+    items: Device[];
+    imageAlt: string;
   };
   features: {
     kicker: string;
@@ -121,60 +106,34 @@ export interface LandingContent {
     lead: string;
     items: Feature[];
   };
-  how: {
-    kicker: string;
-    title: string;
-    lead: string;
-    diagram: DiagramLabels;
-    cards: { title: string; body: string; detail: string }[];
-  };
-  legal: {
-    kicker: string;
-    title: string;
-    lead: string;
-    promises: LegalPoint[];
-    warningTitle: string;
-    warning: string;
-    rights: string;
-    docsLabel: string;
-    docsHref: string;
-    selfTest: string;
-  };
-  compare: {
-    kicker: string;
-    title: string;
-    lead: string;
-    headers: { criterion: string; streamcow: string; tvheadend: string };
-    rows: CompareRow[];
-    note: string;
-  };
-  gallery: {
-    kicker: string;
-    title: string;
-    lead: string;
-    placeholder: string;
-    items: GalleryItem[];
-  };
   install: {
     kicker: string;
     title: string;
     lead: string;
-    steps: InstallStep[];
-    requirementsTitle: string;
-    requirements: string[];
-    pluginNote: string;
+    serverTitle: string;
+    server: Step[];
+    pluginTitle: string;
+    plugin: Step[];
+    portsTitle: string;
+    ports: { port: string; body: string }[];
+    placeholderNote: string;
+    copy: string;
+    copied: string;
+    imageAlt: string;
   };
   faq: {
     kicker: string;
     title: string;
-    lead: string;
     items: FaqItem[];
   };
   footer: {
     tagline: string;
-    columns: FooterColumn[];
-    license: string;
-    imprint: string;
-    madeNote: string;
+    disclaimer: string;
+    privacy: string;
+  };
+  notFound: {
+    title: string;
+    body: string;
+    back: string;
   };
 }
