@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="%LANG%" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--HEAD-->
+    <script>
+      (function () {
+        try {
+          document.documentElement.classList.add("js");
+          var stored = localStorage.getItem("sf-theme");
+          var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme = stored === "light" || stored === "dark" ? stored : dark ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (error) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--APP-->
+  </body>
+</html>

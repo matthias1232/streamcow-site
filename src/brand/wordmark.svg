@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 548 60" role="img" aria-label="StreamCow">
+  <title>StreamCow</title>
+  <!--
+    Wortmarke, monolinear nachgezeichnet (kein Font, reine Pfade).
+    Strichfarbe ist ein Praesentationsattribut (heller Fallback fuer das
+    dunkle Theme) und laesst sich in der Seite per CSS ueberschreiben:
+    svg .sf-wordmark { stroke: currentColor }
+    Kapitale 60, Strich 9, Laufweite 13.
+  -->
+  <g class="sf-wordmark" fill="none" stroke="#e6e9ef" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M33.5 4.5H4.5V30h29v25.5H4.5" />
+    <path transform="translate(51 0)" d="M4.5 4.5h29M19 4.5v51" />
+    <path transform="translate(102 0)" d="M4.5 55.5v-51H28l5.5 5.5v14.5L28 30H4.5M24 30l9.5 25.5" />
+    <path transform="translate(153 0)" d="M33.5 4.5H4.5v51h29M4.5 30H28" />
+    <path transform="translate(204 0)" d="M4.5 55.5 19 4.5l14.5 51M10 34h18" />
+    <path transform="translate(255 0)" d="M4.5 55.5v-51L19 34 33.5 4.5v51" />
+    <path transform="translate(306 0)" d="M4.5 55.5v-51h29M4.5 30H26" />
+    <path transform="translate(357 0)" d="M4.5 4.5h29v51h-29z" />
+    <path transform="translate(408 0)" d="M4.5 55.5v-51H28l5.5 5.5v14.5L28 30H4.5M24 30l9.5 25.5" />
+    <path transform="translate(459 0)" d="M33.5 10V4.5h-29v51h29V30H20" />
+    <path transform="translate(510 0)" d="M33.5 4.5H4.5v51h29M4.5 30H28" />
+  </g>
+</svg>
