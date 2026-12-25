@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="%LANG%">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--HEAD-->
+    <script>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add("js");
+        try {
+          var s = localStorage.getItem("streamcow-theme");
+          var dark = s ? s === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+          d.setAttribute("data-theme", dark ? "dark" : "light");
+        } catch (e) {
+          d.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--APP-->
+  </body>
+</html>

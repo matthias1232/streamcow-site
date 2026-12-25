@@ -1,0 +1,232 @@
+import type { LandingContent } from "./types";
+
+const de: LandingContent = {
+  lang: "de",
+  meta: {
+    title: "StreamCow – das TV-Backend für Streaming-Abos",
+    description:
+      "StreamCow bündelt deine TV-Abos, M3U- und Xtream-Playlists und Plex in einer Senderliste: mit Programmführer, Rückschau, Aufnahmen und Videotext. Selbst betrieben mit Docker.",
+    ogTitle: "Das TV-Backend für die Zeit nach der Antenne.",
+    ogSubtitle: "TV-Abos, Playlists und Plex in einer Senderliste. Auf deinem Server.",
+    locale: "de_DE",
+  },
+  nav: {
+    skip: "Zum Inhalt springen",
+    demo: "Ausprobieren",
+    features: "Funktionen",
+    compare: "Vergleich",
+    devices: "Geräte",
+    install: "Installation",
+    faq: "Fragen",
+    menu: "Menü",
+    theme: "Dunkelmodus umschalten",
+    otherLang: "EN",
+    otherLangLabel: "English",
+    home: "StreamCow Startseite",
+  },
+  hero: {
+    title: "Das TV-Backend für die Zeit nach der Antenne.",
+    lead:
+      "Was Tvheadend für die Schüssel ist, ist StreamCow für deine Streaming-Abos: ein Server bei dir zu Hause, eine Senderliste, alle Geräte.",
+    primary: "Zapp dich durch",
+    secondary: "Alle Funktionen",
+    status: "Der Quellcode ist noch nicht öffentlich. Die Freigabe wird hier angekündigt.",
+    imageAlt: "Eine braun-weiße Kuh steht nachts auf einer Blumenwiese und schaut zu einem Bogen aus leuchtenden Fernsehern am Himmel.",
+  },
+  demo: {
+    title: "Zieh ruhig mal den Stecker.",
+    lead:
+      "Schalte um, spul zurück, öffne den Videotext. Und dann nimm der laufenden Quelle den Strom: Der Sender macht mit der nächsten weiter.",
+    remote: "Fernbedienung",
+    channelUp: "Nächster Sender",
+    channelDown: "Voriger Sender",
+    back: "10 Minuten zurück",
+    live: "Live",
+    text: "Videotext",
+    digit: "Taste",
+    sourcesTitle: "Quellen für diesen Sender",
+    sourcesHint: "Die erste eingesteckte Quelle liefert das Bild.",
+    sources: ["Dein Abo A", "Dein Abo B", "Eigene Playlist"],
+    tip: "Nachgestellt im Browser, Sender und Sendungen sind erfunden. Tipp: Kanal 404.",
+    channels: [
+      { img: "news", name: "Weide 24", show: "Muh um acht", alt: "Eine Kuh im blauen Sakko moderiert die Nachrichten." },
+      { img: "noir", name: "Stall Krimi", show: "Mord im Heuboden", alt: "Eine Kuh mit Trenchcoat und Hut ermittelt nachts im Regen." },
+      { img: "alps", name: "Alm Natur", show: "Das große Grasen", alt: "Kühe grasen im Sonnenaufgang vor verschneiten Bergen." },
+      { img: "sport", name: "Kuhsport", show: "Elfmeter im Morgentau", alt: "Eine Kuh im Tor fängt im Hechtsprung einen Fußball." },
+    ],
+    teletext: {
+      title: "WEIDETEXT",
+      lines: [
+        ["Muh um acht: Gras weiter grün", "101"],
+        ["Wetter: Fladen, örtlich heiter", "170"],
+        ["Sport: Torhüterin hält alles", "200"],
+        ["Programm: Heute Mord im Heu", "300"],
+        ["Kleinanzeigen: Schüssel abzugeben", "404"],
+      ],
+      foot: "Echter Videotext geht in StreamCow auch.",
+    },
+    strings: {
+      live: "Live",
+      ago: "vor {n} Min.",
+      allDown: "Alle Stecker gezogen",
+      allDownHint: "Ganz ohne Quelle bleibt auch die beste Weide dunkel.",
+      down: "{a} ist weg. Weiter mit {b}.",
+      up: "{a} ist wieder da.",
+      switched: "Kanal {n}: {name}, {show}. Quelle: {source}.",
+      notFound: "Kanal 404: Muh.",
+      notFoundHint: "Diese Weide gibt es nicht.",
+      noSignal: "Kanal {n}",
+      noSignalHint: "Hier grast niemand. Belegt sind 1 bis 4.",
+      playing: "läuft gerade",
+      connected: "bereit",
+      unplugged: "ausgesteckt",
+    },
+  },
+  sources: {
+    title: "Für deine eigenen Konten bei",
+    providers: ["waipu.tv", "Zattoo", "Teleboy", "Yallo", "PŸUR", "xploreTV", "simpliTV", "ORF ON", "Joyn"],
+    extras: ["M3U", "Xtream", "Plex", "Telerising"],
+    note: "Die Namen gehören ihren Inhabern. StreamCow ist unabhängig und mit keinem Anbieter verbunden.",
+  },
+  what: {
+    title: "Viele Quellen rein, eine Senderliste raus.",
+    lead:
+      "StreamCow meldet sich mit deinen Zugangsdaten bei deinen Anbietern an und macht aus allem ein Fernsehprogramm. Deine Geräte sprechen nur noch mit deinem Server.",
+    points: [
+      { title: "Gleicher Sender, mehrere Quellen", body: "Gibt es einen Sender doppelt, wird daraus ein Pool. Fällt eine Quelle aus, übernimmt die nächste." },
+      { title: "Ein Programm für alle", body: "Reihenfolge, Nummern und Programmführer legst du einmal fest. Sie gelten auf jedem Gerät." },
+      { title: "Dein Server, deine Daten", body: "Ein Linux-Rechner oder eine VM mit Docker genügt." },
+    ],
+    imageAlt: "In einer Scheune fließen mehrere Lichtströme in einen kleinen Server im Kuhfleckenmuster und verlassen ihn als ein grünes Band.",
+  },
+  features: {
+    title: "Einmal einrichten, dann grast sie von allein.",
+    lead: "Das Wichtigste, was heute in StreamCow steckt.",
+    groups: [
+      {
+        title: "Fernsehen",
+        lead: "Was du auf dem Sofa merkst.",
+        items: [
+          { title: "Pausieren und zurückspulen", body: "Im laufenden Programm zurück, je nach Quelle über Tage." },
+          { title: "Rückschau", body: "Verpasste Sendungen direkt aus dem Programmführer starten, wo die Quelle es anbietet." },
+          { title: "Aufnahmen und Serienregeln", body: "Einzeln planen oder per Regel nach Titel, Sender und Wochentag. Alte Aufnahmen räumt StreamCow auf Wunsch weg." },
+          { title: "Videotext", body: "Seite 100 lebt: als Spur im Player und als Ansicht im Browser, für Sender mit Videotext-Quelle." },
+          { title: "Dolby-Ton im Browser", body: "Der Webplayer spielt AC-3 und E-AC-3 auch in Chrome und Firefox, bei unverschlüsselten Tonspuren." },
+          { title: "Plex als 24/7-Sender", body: "Aus Plex-Playlists werden laufende Sender mit eigenem Programmführer." },
+        ],
+      },
+      {
+        title: "Ordnung",
+        lead: "Hunderte Sender, kein Durcheinander.",
+        items: [
+          { title: "Automatische Zuordnung", body: "Gleiche Sender finden von selbst zusammen. Verschwindet einer und kommt zurück, landet er wieder an seinem Platz." },
+          { title: "KI, wenn du willst", body: "Über einen OpenAI-kompatiblen Dienst schlägt sie Zuordnungen und Plex-Playlists vor. Du bestätigst." },
+          { title: "Feste Nummern", body: "Etwa 1 bis 199 von Hand, 24/7-Sender ab 200 alphabetisch. Neue Sender werden einsortiert." },
+          { title: "Täglicher Abgleich", body: "Senderlisten aktualisieren sich zur gewünschten Uhrzeit oder auf Knopfdruck." },
+          { title: "Programmführer", body: "Daten von Anbietern, aus XMLTV und vom mitgelieferten easyEPG." },
+          { title: "Senderlisten nach Maß", body: "Eigene Listen je Gerät als M3U oder Xtream-Zugang, in DASH oder HLS." },
+        ],
+      },
+      {
+        title: "Betrieb",
+        lead: "Für alle, die den Server betreuen.",
+        items: [
+          { title: "Geräte per Code koppeln", body: "Ohne Kopplung gibt es keine Sender, kein Programm und keine Streams. Zugriff lässt sich jederzeit entziehen." },
+          { title: "Nur HTTPS", body: "Selbst signiert, eigenes Zertifikat oder Let’s Encrypt, auch per DNS und mit Wildcard." },
+          { title: "Netzwerkweg je Anbieter", body: "Direkt, über Proxy oder SmartDNS, mit Test-Knopf." },
+          { title: "Telerising an Bord", body: "Läuft im Stack mit. Jeder dort eingerichtete Anbieter wird eine eigene Quelle." },
+          { title: "Statistik", body: "Wiedergabezeit und Datenmenge nach Sender, Gerät und Anbieter, auch als CSV." },
+          { title: "Docker Compose", body: "Datenbank, Server und HTTPS-Front starten mit einem Befehl." },
+        ],
+      },
+    ],
+  },
+  compare: {
+    title: "Und Tvheadend?",
+    lead:
+      "Tvheadend ist großartig, wenn dein Fernsehen aus der Dose oder vom Dach kommt. StreamCow überträgt die Idee auf Streaming. Es ist ein eigenes Projekt, kein Nachbau.",
+    caption: "Tvheadend und StreamCow im Vergleich",
+    rows: [
+      ["Zu Hause bei", "Antenne, Kabel, Satellit, IPTV", "Streaming-Abos, Playlists, Plex"],
+      ["TV-Karten und Tuner", "Ja", "Nein"],
+      ["Anmeldung bei TV-Anbietern", "Nicht eingebaut", "Eingebaut, mit deinen Konten"],
+      ["Widevine-Sender", "Nicht vorgesehen", "Ja, der Player entschlüsselt"],
+      ["Weg zum Gerät", "HTSP und HTTP", "DASH und HLS über HTTPS"],
+      ["In Kodi", "pvr.hts", "Eigenes Add-on pvr.streamcow"],
+    ],
+    pickOther: "Du hast einen Tuner? Bleib bei Tvheadend.",
+    pickUs: "Du hast Streaming-Abos? Willkommen auf der Weide.",
+  },
+  how: {
+    title: "Verschlüsselt bis zum Player.",
+    lead: "Viele Anbieter schützen Sender mit Widevine. Der Server entschlüsselt nichts und speichert keine Inhaltsschlüssel.",
+    steps: [
+      { title: "Player öffnet den Sender", body: "Kodi oder dein Browser lädt den verschlüsselten Stream über StreamCow." },
+      { title: "StreamCow reicht weiter", body: "Die Lizenzanfrage des Players geht an deinen Anbieter, die Antwort zurück." },
+      { title: "Dein Gerät entschlüsselt", body: "Das Widevine-Modul auf dem Gerät nutzt die Lizenz und zeigt das Bild." },
+    ],
+    note: "Du brauchst eigene, aktive Abos. Prüfe in den Bedingungen deines Anbieters, wie du dein Konto nutzen darfst.",
+  },
+  devices: {
+    title: "Schau, wo du willst.",
+    lead: "Gerät einmal koppeln, danach sind Sender, Programm und Aufnahmen da.",
+    items: [
+      { title: "Kodi", body: "Eigenes Add-on für Android TV, Fire TV, NVIDIA Shield und Windows. Updates kommen von deinem Server.", badge: "Auch Widevine-Sender", tone: "yes" },
+      { title: "Browser", body: "Der Webplayer steckt in der Oberfläche. Für geschützte Sender nimmst du etwa Chrome oder Edge.", badge: "Auch Widevine-Sender", tone: "yes" },
+      { title: "VLC und IPTV-Apps", body: "Per M3U oder Xtream-Zugang, etwa für TiviMate und IPTV Smarters.", badge: "Nur unverschlüsselte Sender", tone: "partial" },
+    ],
+    imageAlt: "Eine Kuh liegt mit Decke und Popcorn auf dem Sofa. Fernseher, Laptop und Handy zeigen dasselbe Bild.",
+  },
+  install: {
+    title: "So einfach wird die Installation.",
+    lead: "Du brauchst einen Linux-Rechner mit Docker und Docker Compose, den deine Geräte erreichen.",
+    status: "Noch nicht verfügbar: Quellcode und Kodi-Add-on sind bisher nicht veröffentlicht. So läuft die Einrichtung danach ab.",
+    serverTitle: "Server",
+    server: [
+      { title: "StreamCow holen", body: "Repository klonen und in den Ordner deploy wechseln. Die Adresse steht hier, sobald es öffentlich ist." },
+      { title: "Grundwerte setzen", body: "Passwörter, geheimen Schlüssel und die Adresse deines Servers eintragen.", code: "cp .env.example .env\nnano .env" },
+      { title: "Starten", body: "Alle Dienste laufen danach im Hintergrund.", code: "docker compose up -d --build" },
+      { title: "Oberfläche öffnen", body: "Unter https://<server>:8443 trägst du Anbieter, Playlists und Plex ein." },
+    ],
+    pluginTitle: "Kodi",
+    plugin: [
+      { title: "Repository hinzufügen", body: "https://<server>/repo/ als Dateiquelle eintragen und StreamCow daraus installieren." },
+      { title: "Server eintragen", body: "In den Add-on-Einstellungen, zum Beispiel https://<server>." },
+      { title: "Code bestätigen", body: "Kodi zeigt einen Code, du bestätigst ihn in der Oberfläche. Fertig." },
+    ],
+    portsTitle: "Ports",
+    ports: [
+      { port: "443", body: "Geräte und Streams" },
+      { port: "8443", body: "Verwaltung und Webplayer" },
+      { port: "5000", body: "Telerising-Oberfläche" },
+      { port: "4000", body: "easyEPG-Oberfläche" },
+    ],
+    copy: "Kopieren",
+    copied: "Kopiert",
+  },
+  faq: {
+    title: "Fragen von der Weide",
+    items: [
+      { q: "Wann kann ich StreamCow herunterladen?", a: "Einen Termin gibt es noch nicht. Sobald Quellcode und Kodi-Add-on öffentlich sind, stehen die Links auf dieser Seite." },
+      { q: "Brauche ich ein Abo?", a: "Für die Sender eines Anbieters ja, sofern er eines verlangt. StreamCow bringt keine Sender mit. Es nutzt deine eigenen Konten, deine Playlists und deinen Plex-Server." },
+      { q: "Funktioniert mein pvr.hts in Kodi damit?", a: "Nein. StreamCow spricht kein HTSP. Für Kodi gibt es das eigene Add-on pvr.streamcow." },
+      { q: "Kann ich meine SAT- oder DVB-Karte anschließen?", a: "Nein, Tuner unterstützt StreamCow nicht. Dafür ist Tvheadend die richtige Wahl." },
+      { q: "Entschlüsselt StreamCow etwas?", a: "Nein. Widevine läuft im Player auf deinem Gerät. Der Server reicht nur die Lizenzanfrage an den Anbieter und die Antwort zurück." },
+      { q: "Warum laufen in VLC nicht alle Sender?", a: "VLC und die meisten IPTV-Apps können kein Widevine. Geschützte Sender schaust du in Kodi oder im Browser." },
+      { q: "Muss ich Ports ins Internet öffnen?", a: "Zu Hause nicht. Willst du von unterwegs schauen, leite nur den Geräte-Port 443 weiter. Verwaltung, Telerising und easyEPG sind auf lokale Netze und deine Freigabeliste beschränkt." },
+    ],
+  },
+  footer: {
+    tagline: "Das TV-Backend für Streaming-Abos.",
+    disclaimer:
+      "StreamCow ist ein unabhängiges Projekt ohne Verbindung zu Tvheadend, Kodi, Plex oder einem TV-Anbieter. Namen und Marken gehören ihren Inhabern. StreamCow stellt keine Sender oder Inhalte bereit. Die Bilder auf dieser Seite sind KI-generiert.",
+    privacy: "Diese Seite setzt keine Cookies und lädt nichts von Dritten nach. Gehostet wird sie bei GitHub Pages; GitHub verarbeitet dabei technische Zugriffsdaten wie deine IP-Adresse.",
+  },
+  notFound: {
+    title: "Diese Weide ist leer.",
+    body: "Unsere beste Ermittlerin hat gesucht. Die Seite gibt es nicht.",
+    back: "Zur Startseite",
+  },
+};
+
+export default de;

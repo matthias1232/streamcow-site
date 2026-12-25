@@ -1,0 +1,232 @@
+import type { LandingContent } from "./types";
+
+const en: LandingContent = {
+  lang: "en",
+  meta: {
+    title: "StreamCow – the TV backend for streaming subscriptions",
+    description:
+      "StreamCow brings your TV subscriptions, M3U and Xtream playlists and Plex into one channel list, with guide, catch-up, recordings and teletext. Self-hosted with Docker.",
+    ogTitle: "The TV backend for life after the antenna.",
+    ogSubtitle: "TV subscriptions, playlists and Plex in one channel list. On your server.",
+    locale: "en_US",
+  },
+  nav: {
+    skip: "Skip to content",
+    demo: "Try it",
+    features: "Features",
+    compare: "Compare",
+    devices: "Devices",
+    install: "Install",
+    faq: "Questions",
+    menu: "Menu",
+    theme: "Toggle dark mode",
+    otherLang: "DE",
+    otherLangLabel: "Deutsch",
+    home: "StreamCow home",
+  },
+  hero: {
+    title: "The TV backend for life after the antenna.",
+    lead:
+      "What Tvheadend is to the dish, StreamCow is to your streaming subscriptions: one server at home, one channel list, every device.",
+    primary: "Start zapping",
+    secondary: "All features",
+    status: "The source code is not public yet. The release will be announced here.",
+    imageAlt: "A brown and white cow stands in a flower meadow at night, looking up at an arc of glowing televisions in the sky.",
+  },
+  demo: {
+    title: "Go ahead, pull the plug.",
+    lead:
+      "Change channels, rewind, open teletext. Then cut the power to the source that is playing: the channel carries on with the next one.",
+    remote: "Remote control",
+    channelUp: "Next channel",
+    channelDown: "Previous channel",
+    back: "Back 10 minutes",
+    live: "Live",
+    text: "Teletext",
+    digit: "Key",
+    sourcesTitle: "Sources for this channel",
+    sourcesHint: "The first one plugged in delivers the picture.",
+    sources: ["Your subscription A", "Your subscription B", "Your playlist"],
+    tip: "Simulated in your browser; channels and shows are made up. Hint: channel 404.",
+    channels: [
+      { img: "news", name: "Pasture 24", show: "The Eight O’Moo News", alt: "A cow in a navy blazer presents the news." },
+      { img: "noir", name: "Barn Noir", show: "Murder in the Hayloft", alt: "A cow in trench coat and hat investigates on a rainy night." },
+      { img: "alps", name: "Alpine Nature", show: "The Great Grazing", alt: "Cows graze at sunrise below snowy mountains." },
+      { img: "sport", name: "Cow Sports", show: "Penalty at Dawn", alt: "A goalkeeping cow dives to catch a football." },
+    ],
+    teletext: {
+      title: "MOOTEXT",
+      lines: [
+        ["Eight O’Moo: grass still green", "101"],
+        ["Weather: scattered cowpats", "170"],
+        ["Sport: keeper saves everything", "200"],
+        ["Tonight: murder in the hay", "300"],
+        ["Classifieds: dish, free to collect", "404"],
+      ],
+      foot: "StreamCow does real teletext, too.",
+    },
+    strings: {
+      live: "Live",
+      ago: "{n} min ago",
+      allDown: "Everything unplugged",
+      allDownHint: "Without a source, even the best pasture goes dark.",
+      down: "{a} is gone. Carrying on with {b}.",
+      up: "{a} is back.",
+      switched: "Channel {n}: {name}, {show}. Source: {source}.",
+      notFound: "Channel 404: Moo.",
+      notFoundHint: "This pasture does not exist.",
+      noSignal: "Channel {n}",
+      noSignalHint: "Nobody grazes here. Try 1 to 4.",
+      playing: "playing",
+      connected: "ready",
+      unplugged: "unplugged",
+    },
+  },
+  sources: {
+    title: "For your own accounts at",
+    providers: ["waipu.tv", "Zattoo", "Teleboy", "Yallo", "PŸUR", "xploreTV", "simpliTV", "ORF ON", "Joyn"],
+    extras: ["M3U", "Xtream", "Plex", "Telerising"],
+    note: "Names belong to their owners. StreamCow is independent and not affiliated with any provider.",
+  },
+  what: {
+    title: "Many sources in, one channel list out.",
+    lead:
+      "StreamCow signs in to your providers with your credentials and turns everything into one TV line-up. Your devices only talk to your own server.",
+    points: [
+      { title: "Same channel, several sources", body: "If you have a channel twice, it becomes a pool. When one source fails, the next one takes over." },
+      { title: "One line-up for everyone", body: "Set order, numbers and guide once. They apply on every device." },
+      { title: "Your server, your data", body: "A Linux machine or VM with Docker is enough." },
+    ],
+    imageAlt: "Inside a barn, several streams of light flow into a small cow-patterned server and leave it as a single green ribbon.",
+  },
+  features: {
+    title: "Set it up once, then let it graze.",
+    lead: "The highlights of what StreamCow does today.",
+    groups: [
+      {
+        title: "Watching",
+        lead: "What you notice on the sofa.",
+        items: [
+          { title: "Pause and rewind", body: "Go back in the running programme, by days if the source allows it." },
+          { title: "Catch-up", body: "Start missed shows straight from the guide, where the source offers it." },
+          { title: "Recordings and series rules", body: "Schedule single shows or set rules by title, channel and weekday. Old recordings can be cleaned up for you." },
+          { title: "Teletext", body: "Page 100 lives on: as a track in the player and a view in the browser, for channels with a teletext source." },
+          { title: "Dolby audio in the browser", body: "The web player handles AC-3 and E-AC-3 in Chrome and Firefox too, for unencrypted audio tracks." },
+          { title: "Plex as 24/7 channels", body: "Plex playlists become running channels with their own guide." },
+        ],
+      },
+      {
+        title: "Tidying",
+        lead: "Hundreds of channels, no mess.",
+        items: [
+          { title: "Automatic matching", body: "Identical channels find each other. If one disappears and returns, it goes back to its old place." },
+          { title: "AI, if you want it", body: "Through an OpenAI-compatible service it suggests matches and Plex playlists. You confirm." },
+          { title: "Fixed numbers", body: "Say 1 to 199 by hand, 24/7 channels from 200 in alphabetical order. New channels are sorted in." },
+          { title: "Daily refresh", body: "Channel lists update at the time you choose, or at the push of a button." },
+          { title: "Programme guide", body: "Data from providers, XMLTV and the bundled easyEPG." },
+          { title: "Tailored channel lists", body: "Separate lists per device as M3U or Xtream login, in DASH or HLS." },
+        ],
+      },
+      {
+        title: "Running",
+        lead: "For whoever looks after the server.",
+        items: [
+          { title: "Pair devices with a code", body: "Without pairing there are no channels, no guide and no streams. Access can be revoked at any time." },
+          { title: "HTTPS only", body: "Self-signed, your own certificate or Let’s Encrypt, including DNS validation and wildcards." },
+          { title: "Network route per provider", body: "Direct, through a proxy or via SmartDNS, with a test button." },
+          { title: "Telerising on board", body: "Runs as part of the stack. Every provider set up there becomes its own source." },
+          { title: "Statistics", body: "Watch time and traffic by channel, device and provider, also as CSV." },
+          { title: "Docker Compose", body: "Database, server and HTTPS front start with one command." },
+        ],
+      },
+    ],
+  },
+  compare: {
+    title: "What about Tvheadend?",
+    lead:
+      "Tvheadend is brilliant when your TV comes from a wall socket or the roof. StreamCow brings the idea to streaming. It is a project of its own, not a clone.",
+    caption: "Tvheadend and StreamCow compared",
+    rows: [
+      ["At home with", "Antenna, cable, satellite, IPTV", "Streaming subscriptions, playlists, Plex"],
+      ["TV cards and tuners", "Yes", "No"],
+      ["Sign-in to TV providers", "Not built in", "Built in, with your accounts"],
+      ["Widevine channels", "Not intended", "Yes, decrypted by the player"],
+      ["Path to the device", "HTSP and HTTP", "DASH and HLS over HTTPS"],
+      ["In Kodi", "pvr.hts", "Its own add-on, pvr.streamcow"],
+    ],
+    pickOther: "Got a tuner? Stay with Tvheadend.",
+    pickUs: "Got streaming subscriptions? Welcome to the pasture.",
+  },
+  how: {
+    title: "Encrypted all the way to the player.",
+    lead: "Many providers protect channels with Widevine. The server decrypts nothing and stores no content keys.",
+    steps: [
+      { title: "The player opens the channel", body: "Kodi or your browser loads the encrypted stream through StreamCow." },
+      { title: "StreamCow passes it on", body: "The player’s license request goes to your provider, the answer comes back." },
+      { title: "Your device decrypts", body: "The Widevine module on the device uses the license and shows the picture." },
+    ],
+    note: "You need your own active subscriptions. Check your provider’s terms for how you may use your account.",
+  },
+  devices: {
+    title: "Watch where you like.",
+    lead: "Pair a device once, and channels, guide and recordings are there.",
+    items: [
+      { title: "Kodi", body: "Its own add-on for Android TV, Fire TV, NVIDIA Shield and Windows. Updates come from your server.", badge: "Widevine channels too", tone: "yes" },
+      { title: "Browser", body: "The web player is part of the interface. For protected channels use Chrome or Edge, for example.", badge: "Widevine channels too", tone: "yes" },
+      { title: "VLC and IPTV apps", body: "Through M3U or an Xtream login, for TiviMate or IPTV Smarters, say.", badge: "Unencrypted channels only", tone: "partial" },
+    ],
+    imageAlt: "A cow lies on the sofa with a blanket and popcorn. TV, laptop and phone show the same picture.",
+  },
+  install: {
+    title: "This is how simple setup will be.",
+    lead: "You need a Linux machine with Docker and Docker Compose that your devices can reach.",
+    status: "Not available yet: the source code and Kodi add-on have not been published. This is how setup works once they are.",
+    serverTitle: "Server",
+    server: [
+      { title: "Get StreamCow", body: "Clone the repository and change to the deploy folder. The address will appear here once it is public." },
+      { title: "Set the basics", body: "Enter passwords, a secret key and the address of your server.", code: "cp .env.example .env\nnano .env" },
+      { title: "Start", body: "All services then run in the background.", code: "docker compose up -d --build" },
+      { title: "Open the interface", body: "Add providers, playlists and Plex at https://<server>:8443." },
+    ],
+    pluginTitle: "Kodi",
+    plugin: [
+      { title: "Add the repository", body: "Enter https://<server>/repo/ as a file source and install StreamCow from it." },
+      { title: "Enter the server", body: "In the add-on settings, for example https://<server>." },
+      { title: "Confirm the code", body: "Kodi shows a code, you confirm it in the interface. Done." },
+    ],
+    portsTitle: "Ports",
+    ports: [
+      { port: "443", body: "Devices and streams" },
+      { port: "8443", body: "Admin and web player" },
+      { port: "5000", body: "Telerising interface" },
+      { port: "4000", body: "easyEPG interface" },
+    ],
+    copy: "Copy",
+    copied: "Copied",
+  },
+  faq: {
+    title: "Questions from the pasture",
+    items: [
+      { q: "When can I download StreamCow?", a: "There is no date yet. As soon as the source code and Kodi add-on are public, the links will be on this page." },
+      { q: "Do I need a subscription?", a: "For a provider’s channels, yes, if that provider requires one. StreamCow does not include any channels. It uses your own accounts, your playlists and your Plex server." },
+      { q: "Does my pvr.hts in Kodi work with it?", a: "No. StreamCow does not speak HTSP. Kodi gets its own add-on, pvr.streamcow." },
+      { q: "Can I connect my satellite or DVB card?", a: "No, StreamCow does not support tuners. Tvheadend is the right choice for that." },
+      { q: "Does StreamCow decrypt anything?", a: "No. Widevine runs in the player on your device. The server only passes the license request to the provider and the answer back." },
+      { q: "Why don’t all channels play in VLC?", a: "VLC and most IPTV apps cannot do Widevine. Watch protected channels in Kodi or in the browser." },
+      { q: "Do I have to open ports to the internet?", a: "Not at home. To watch while travelling, forward only device port 443. Admin, Telerising and easyEPG are limited to local networks and your allow list." },
+    ],
+  },
+  footer: {
+    tagline: "The TV backend for streaming subscriptions.",
+    disclaimer:
+      "StreamCow is an independent project, not affiliated with Tvheadend, Kodi, Plex or any TV provider. Names and trademarks belong to their owners. StreamCow does not provide channels or content. The images on this page are AI-generated.",
+    privacy: "This site sets no cookies and loads nothing from third parties. It is hosted on GitHub Pages; GitHub processes technical access data such as your IP address.",
+  },
+  notFound: {
+    title: "This field is empty.",
+    body: "Our best detective has looked. The page does not exist.",
+    back: "Back to the start page",
+  },
+};
+
+export default en;
