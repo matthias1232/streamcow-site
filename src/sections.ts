@@ -8,7 +8,7 @@ import { content, langNames, langs } from "./content";
 import { mediaLang } from "./content/media";
 import { providerText } from "./content/provider-text";
 import { platformNames } from "./content/platforms";
-import type { Clip, Country, LandingContent, Lang, Shot, Step, TextItem } from "./content/types";
+import type { Clip, Country, LandingContent, Lang, RelayStep, Shot, Step, TextItem } from "./content/types";
 
 const brandDir = resolve(__dirname, "brand");
 
@@ -364,19 +364,30 @@ function web(c: LandingContent, base: string): string {
 </section>`;
 }
 
+/** Ablauf eines Wechsels als Kette mit Pfeilen. */
+function relay(steps: RelayStep[], label: string, extra = ""): string {
+  return `<ol class="relay ${extra}" aria-label="${esc(label)}">${steps.map((r) => `<li class="relay-${r.state}"><span class="relay-name">${esc(r.name)}</span><span class="relay-state">${esc(r.text)}</span></li>`).join("")}</ol>`;
+}
+
 function pool(c: LandingContent, base: string): string {
   const p = c.pool;
+  const h = p.hdcp;
   return `<section id="pool" class="section" aria-labelledby="pool-title">
   <div class="wrap">
     <div class="split">
       <figure class="art">${scene(base, "barn", p.imageAlt)}</figure>
       <div>${sectionHead("pool", p.title, p.lead)}</div>
     </div>
-    <ol class="relay" aria-label="${esc(p.relayTitle)}">
-      ${p.relay.map((r) => `<li class="relay-${r.state}"><span class="relay-name">${esc(r.name)}</span><span class="relay-state">${esc(r.text)}</span></li>`).join("")}
-    </ol>
+    ${relay(p.relay, p.relayTitle)}
     <ul class="plex-points">${p.points.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join("")}</ul>
     <div class="shots shots-2">${p.shots.map((x) => shot(c, base, x)).join("")}</div>
+    <div id="hdcp" class="hdcp">
+      <h3>${esc(h.title)}</h3>
+      <p class="lead">${esc(h.lead)}</p>
+      ${relay(h.steps, h.stepsTitle, "relay-3")}
+      <ul class="dots">${h.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p>${esc(h.honest)} <a href="#connection">${esc(h.link)}</a></p>
+    </div>
   </div>
 </section>`;
 }
@@ -447,6 +458,7 @@ function platformLists(c: LandingContent): string {
     <h3>${esc(p.title)}</h3>
     <p class="lead">${esc(p.lead)}</p>
     <div class="platform-grid">${card("used")}${card("likely")}</div>
+    <p class="platform-never">${esc(p.never)}</p>
     <p class="fine">${esc(p.note)}</p>
   </div>`;
 }

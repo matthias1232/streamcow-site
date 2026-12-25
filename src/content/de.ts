@@ -487,7 +487,7 @@ const de: LandingContent = {
         ]
       }
     ],
-    note: "Punkte, Rückspultiefe und Zusatzknöpfe erscheinen in Kodis Standard-Skin Estuary. Der HDCP-Wert des Bildschirms ist nur unter Android messbar."
+    note: "Punkte, Rückspultiefe und Zusatzknöpfe erscheinen in Kodis Standard-Skin Estuary. Welches HDCP der Bildschirm kann, lässt sich nur unter Android direkt messen; sonst lernt StreamCow es, wenn ein Sender stehen bleibt."
   },
   web: {
     title: "Kein Kodi zur Hand? Dann im Browser.",
@@ -564,6 +564,23 @@ const de: LandingContent = {
         body: "Reicht die erste Quelle nicht weit genug zurück, kommt eine mit größerer Tiefe zum Zug."
       }
     ],
+    hdcp: {
+      title: "RTL bleibt schwarz? StreamCow nimmt eine andere Quelle.",
+      lead: "Bei manchen Anbietern, etwa Yallo, verlangen RTL, RTLZWEI, VOX, NITRO, Super RTL und n-tv mindestens HDCP 2.0, einen Kopierschutz auf dem HDMI-Kabel zwischen Box und Fernseher. Kann der Fernseher oder ein AV-Receiver dazwischen nur HDCP 1.x, bleibt das Bild schwarz. StreamCow erkennt das und wechselt, wenn du den Sender noch über einen anderen Anbieter hast.",
+      stepsTitle: "So läuft der Wechsel ab",
+      steps: [
+        { name: "Quelle 1 verlangt HDCP 2.0", text: "Das weiß StreamCow aus der Lizenz des Anbieters.", state: "off" },
+        { name: "Dein Fernseher kann nur 1.x", text: "Unter Android meldet das Plugin, was angeschlossen ist.", state: "busy" },
+        { name: "Quelle 2 liefert das Bild", text: "Der Sender startet gleich über den anderen Anbieter.", state: "on" },
+      ],
+      points: [
+        "Meldet ein Gerät nichts, merkt StreamCow den Stillstand nach wenigen Sekunden, wechselt und merkt es sich für dieses Gerät",
+        "Andere Geräte bleiben bei der ersten Quelle",
+        "Verlangt jede deiner Quellen HDCP 2.0, läuft der Sender auf diesem Fernseher nicht",
+      ],
+      honest: "StreamCow umgeht HDCP nicht. Es wählt nur unter deinen eigenen Anbietern eine Quelle, die zu deinem Fernseher passt.",
+      link: "Selbst nachsehen: „Widevine & HDCP testen“ in den Plugin-Einstellungen",
+    },
     shots: [
       {
         img: "pool",
@@ -1411,16 +1428,17 @@ const de: LandingContent = {
     imageAlt: "Eine Kuh liegt mit Decke und Popcorn auf dem Sofa. Fernseher, Laptop und Handy zeigen dasselbe Bild.",
     platforms: {
       title: "Läuft das auf meinem Gerät?",
-      lead: "So weit ist das Kodi-Plugin heute.",
+      lead: "So weit ist das Kodi-Plugin heute. Du brauchst Kodi 21, Kodi 22 wird noch nicht unterstützt.",
       used: { title: "Im Einsatz", body: "Hier läuft das Plugin bereits." },
-      likely: { title: "Sollte laufen", body: "Noch nicht getestet, Pakete sind in Arbeit. Zum Installieren gibt es hier bisher nichts." },
-      note: "Verschlüsselte Sender brauchen Widevine auf dem Gerät, unverschlüsselte laufen auch ohne. Gerätenamen gehören ihren Inhabern und sagen nur, wo das Plugin läuft.",
+      likely: { title: "Sollte laufen", body: "Das Paket gibt es, auf solchen Geräten ausprobiert ist es noch nicht." },
+      never: "Auf Xbox, iPhone, iPad und Apple TV geht es nicht: Dort lässt Kodi solche Plugins nicht nachinstallieren.",
+      note: "Verschlüsselte Sender brauchen Widevine: Android hat es an Bord, unter Linux und Windows muss das Widevine-Modul in Kodi eingerichtet sein. Unverschlüsselte Sender laufen auch ohne. Gerätenamen gehören ihren Inhabern und sagen nur, wo das Plugin läuft.",
     },
   },
   install: {
     title: "So einfach wird die Installation.",
     lead: "Du brauchst einen Linux-Rechner mit Docker und Docker Compose, den deine Geräte erreichen.",
-    status: "Noch nicht verfügbar: Quellcode und Kodi-Add-on sind bisher nicht veröffentlicht. So läuft die Einrichtung danach ab.",
+    status: "Noch nicht verfügbar: Der Quellcode ist noch nicht öffentlich. Das Kodi-Plugin liefert dir später dein eigener Server. So läuft die Einrichtung dann ab.",
     serverTitle: "Server",
     server: [
       { title: "StreamCow holen", body: "Repository klonen und in den Ordner deploy wechseln. Die Adresse steht hier, sobald es öffentlich ist." },
@@ -1430,11 +1448,11 @@ const de: LandingContent = {
     ],
     pluginTitle: "Kodi",
     plugin: [
-      { title: "Repository hinzufügen", body: "https://<server>/repo/ als Dateiquelle eintragen und StreamCow daraus installieren." },
+      { title: "Repository hinzufügen", body: "https://<server>/repo/ als Dateiquelle eintragen und StreamCow daraus installieren. CoreELEC und andere 32-Bit-ARM-Systeme brauchen stattdessen das Repository-Add-on https://<server>/repo/linux-arm/repository.streamcow.zip." },
       { title: "Server eintragen", body: "In den Add-on-Einstellungen, zum Beispiel https://<server>." },
       { title: "Code bestätigen", body: "Kodi zeigt einen Code, du bestätigst ihn in der Oberfläche. Fertig." },
     ],
-    pluginNote: `Das Plugin ist im Einsatz auf ${usedOn("de")}.${ifLikely(" Weitere Systeme sind in Vorbereitung, siehe Geräteliste.")}`,
+    pluginNote: `Nötig ist Kodi 21. Das Plugin ist im Einsatz auf ${usedOn("de")}.${ifLikely(" Pakete für weitere Systeme gibt es auch, siehe Geräteliste.")}`,
     portsTitle: "Ports",
     ports: [
       { port: "443", body: "Geräte, Streams und die Zuschauerseite mit Webplayer" },
@@ -1449,15 +1467,16 @@ const de: LandingContent = {
     title: "Fragen von der Weide",
     items: [
       { q: "Welche Anbieter werden unterstützt?", a: "Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV von A1 in Österreich, Teleboy und Yallo. Dazu kommen M3U- und Xtream-Quellen und Anbieter, die du in Telerising einrichtest." },
-      { q: "Auf welchen Geräten läuft das Kodi-Plugin?", a: `Im Einsatz ist es auf ${usedOn("de")}.${ifLikely(` Laufen sollte es auch hier, das ist aber noch nicht getestet und es gibt noch kein Paket: ${platformNames("likely", "de").join(", ")}.`)} Verschlüsselte Sender brauchen Widevine auf dem Gerät.` },
+      { q: "Auf welchen Geräten läuft das Kodi-Plugin?", a: `Im Einsatz ist es auf ${usedOn("de")}.${ifLikely(` Pakete gibt es auch hierfür, ausprobiert sind sie dort noch nicht: ${platformNames("likely", "de").join(", ")}.`)} Nötig ist Kodi 21, Kodi 22 wird noch nicht unterstützt. Auf Xbox, iPhone, iPad und Apple TV geht es nicht, weil Kodi dort solche Plugins nicht nachinstallieren lässt. Für verschlüsselte Sender hat Android Widevine an Bord, unter Linux und Windows muss das Modul in Kodi eingerichtet sein.` },
       { q: "Welche Sprachen spricht StreamCow?", a: "Das Kodi-Plugin gibt es auf Deutsch, Englisch und Spanisch, samt Rewind-Leiste. Es folgt der Sprache von Kodi. Die Web-Oberfläche des Servers gibt es auf Deutsch und Englisch." },
       { q: "Laufen Plex-Sender ständig und verbrauchen Traffic?", a: "Nein. Bereit liegen nur der Sendeplan und ein kleiner Index der nächsten Folgen. Der Stream startet auf Abruf und endet, kurz nachdem das letzte Gerät abgeschaltet hat." },
-      { q: "Wann kann ich StreamCow herunterladen?", a: "Einen Termin gibt es noch nicht. Sobald Quellcode und Kodi-Add-on öffentlich sind, stehen die Links auf dieser Seite." },
+      { q: "Wann kann ich StreamCow herunterladen?", a: "Einen Termin gibt es noch nicht. Sobald der Quellcode öffentlich ist, steht der Link auf dieser Seite. Das Kodi-Plugin bringt dein Server dann gleich mit." },
       { q: "Brauche ich ein Abo?", a: "Für die Sender eines Anbieters ja, sofern er eines verlangt. StreamCow bringt keine Sender mit. Es nutzt deine eigenen Konten, deine Playlists und deinen Plex-Server." },
       { q: "Funktioniert mein pvr.hts in Kodi damit?", a: "Nein. StreamCow spricht kein HTSP. Für Kodi gibt es das eigene Add-on pvr.streamcow." },
       { q: "Kann ich meine SAT- oder DVB-Karte anschließen?", a: "Nein, Tuner unterstützt StreamCow nicht. Dafür ist Tvheadend die richtige Wahl." },
       { q: "Entschlüsselt StreamCow etwas?", a: "Nein. Widevine läuft im Player auf deinem Gerät. Der Server reicht nur die Lizenzanfrage an den Anbieter und die Antwort zurück." },
       { q: "Gibt es Untertitel und Videotext?", a: "Ja, mit dem Kodi-Plugin und bei allen genannten Anbietern, sofern der Sender sie hat. Untertitel wählst du im Player. PŸUR schickt eigene nur als Bilder, die das Plugin nicht anzeigt; bei einigen Sendern nimmt StreamCow sie stattdessen aus dem Videotext. Videotext musst du auf dem Server einschalten." },
+      { q: "Warum bleibt RTL auf meinem Fernseher schwarz?", a: "Manche Anbieter verlangen für die RTL-Gruppe mindestens HDCP 2.0, einen Kopierschutz am HDMI-Ausgang. Kann dein Fernseher oder ein AV-Receiver dazwischen nur HDCP 1.x, kommt kein Bild. StreamCow erkennt das und nimmt eine andere Quelle, sofern du den Sender bei einem weiteren Anbieter hast, der das nicht verlangt. Sonst geht der Sender auf diesem Fernseher nicht. HDCP wird dabei nicht umgangen." },
       { q: "Warum laufen in VLC nicht alle Sender?", a: "VLC und die meisten IPTV-Apps können kein Widevine. Geschützte Sender schaust du in Kodi oder im Browser." },
       { q: "Muss ich Ports ins Internet öffnen?", a: "Zu Hause nicht. Willst du von unterwegs schauen, leite nur den Geräte-Port 443 weiter. Verwaltung, Telerising und easyEPG sind auf lokale Netze und deine Freigabeliste beschränkt." },
     ],

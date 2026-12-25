@@ -37,9 +37,9 @@ try {
     await page.keyboard.press("Escape");
     assert.ok(!(await langMenu.locator("a").first().isVisible()), "Escape schließt das Sprachmenü");
     assert.ok(await page.isVisible(".speaks"));
-    // Geräte statt Architektur-Kürzel, zwei Stufen
+    // Geräte statt Architektur-Kürzel (nur "Android mit x86" ist gewollt), zwei Stufen
     assert.ok((await page.$$eval(".platform-used li", (l) => l.length)) > 0);
-    assert.doesNotMatch(await text("body"), /arm64|armeabi|aarch64|x86/i);
+    assert.doesNotMatch(await text("body"), /arm64|armeabi|aarch64|x86_64|i686/i);
 
     // Aufnahmen aus Kodi laufen erst, wenn sie zu sehen sind, und lassen sich anhalten
     assert.equal(await page.$$eval("[data-clip]", (l) => l.length), 2);

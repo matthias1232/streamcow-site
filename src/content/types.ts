@@ -1,5 +1,11 @@
 export type Lang = "en" | "de" | "es";
 
+export interface RelayStep {
+  name: string;
+  text: string;
+  state: "off" | "busy" | "on" | "wait";
+}
+
 export interface TextItem {
   title: string;
   body: string;
@@ -112,8 +118,10 @@ export interface LandingContent {
     lead: string;
     imageAlt: string;
     relayTitle: string;
-    relay: { name: string; text: string; state: "off" | "busy" | "on" | "wait" }[];
+    relay: RelayStep[];
     points: TextItem[];
+    /** Sender mit HDCP-2-Pflicht (RTL-Gruppe): Wechsel auf eine passende Quelle. */
+    hdcp: { title: string; lead: string; stepsTitle: string; steps: RelayStep[]; points: string[]; honest: string; link: string };
     shots: Shot[];
   };
   recording: { title: string; lead: string; caption: string; cols: [string, string]; rows: [string, Cell, Cell][]; shots: Shot[]; note: string };
@@ -156,6 +164,8 @@ export interface Platforms {
   lead: string;
   used: TextItem;
   likely: TextItem;
+  /** Wo es nicht geht, ein Satz. */
+  never: string;
   note: string;
 }
 

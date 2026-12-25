@@ -1355,6 +1355,14 @@ html.js main > .section {
   font-weight: 600;
 }
 
+.platform-never {
+  margin: 0 0 0.9rem;
+}
+
+.install-grid p {
+  overflow-wrap: anywhere;
+}
+
 .platform-likely {
   border-style: dashed;
 }
@@ -1795,7 +1803,7 @@ html.js main > .section {
   color: var(--muted);
 }
 
-.relay :is(.relay-off, .relay-busy) .relay-name {
+.relay:not(.relay-3) :is(.relay-off, .relay-busy) .relay-name {
   text-decoration: line-through;
 }
 
@@ -1821,6 +1829,36 @@ html.js main > .section {
     top: auto;
     bottom: -1.75rem;
     translate: none;
+  }
+}
+
+.hdcp {
+  margin-top: 4.5rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--line);
+}
+
+.hdcp h3 {
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
+  line-height: 1.15;
+}
+
+.hdcp > p {
+  max-width: 50rem;
+}
+
+.hdcp .dots + p {
+  margin-top: 1.8rem;
+}
+
+.hdcp .relay {
+  margin: 2.2rem 0;
+}
+
+@media (min-width: 861px) {
+  .relay-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

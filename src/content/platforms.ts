@@ -5,11 +5,10 @@ import type { Lang } from "./types";
  * Hero, Vergleich, Geräte, Installation, FAQ und strukturierte Daten lesen alle hier.
  *
  *   used    im Einsatz
- *   likely  sollte laufen, noch nicht getestet
+ *   likely  Paket vorhanden, auf solchen Geräten noch nicht ausprobiert
  *   on      false blendet den Eintrag überall aus
  *
- * VORLÄUFIG: Welche "likely"-Pakete es wirklich gibt, steht noch nicht fest. Vor der
- * Veröffentlichung mit der endgültigen Paketliste abgleichen.
+ * Was nicht geht (Xbox, iPhone, iPad, Apple TV), steht als Satz in `devices.platforms.never`.
  */
 interface Platform {
   status: "used" | "likely";
@@ -30,12 +29,12 @@ const platforms: Platform[] = [
   { status: "used", on: true, name: { en: "Windows PC (64-bit)", de: "Windows-PC (64 Bit)", es: "PC con Windows (64 bits)" }, short: "Windows", os: "Windows" },
   { status: "used", on: true, name: { en: "Linux PC", de: "Linux-PC", es: "PC con Linux" }, short: "Linux", os: "Linux" },
 
-  { status: "likely", on: true, name: { en: "Raspberry Pi with Raspberry Pi OS", de: "Raspberry Pi mit Raspberry Pi OS", es: "Raspberry Pi con Raspberry Pi OS" } },
-  { status: "likely", on: true, name: { en: "Raspberry Pi with LibreELEC", de: "Raspberry Pi mit LibreELEC", es: "Raspberry Pi con LibreELEC" } },
+  { status: "likely", on: true, name: { en: "Raspberry Pi with Raspberry Pi OS (64-bit; 32-bit up to version 12)", de: "Raspberry Pi mit Raspberry Pi OS (64 Bit; 32 Bit nur bis Version 12)", es: "Raspberry Pi con Raspberry Pi OS (64 bits; 32 bits solo hasta la versión 12)" } },
+  { status: "likely", on: true, name: { en: "Raspberry Pi with LibreELEC 12", de: "Raspberry Pi mit LibreELEC 12", es: "Raspberry Pi con LibreELEC 12" } },
   { status: "likely", on: true, name: { en: "Boxes with CoreELEC", de: "Boxen mit CoreELEC", es: "Dispositivos con CoreELEC" } },
-  { status: "likely", on: true, name: { en: "Mac with macOS", de: "Mac mit macOS", es: "Mac con macOS" } },
-  { status: "likely", on: true, name: { en: "Other Android devices", de: "Weitere Android-Geräte", es: "Otros dispositivos Android" } },
+  { status: "likely", on: true, name: { en: "Mac (Intel and Apple silicon)", de: "Mac (Intel und Apple Silicon)", es: "Mac (Intel y Apple Silicon)" } },
   { status: "likely", on: true, name: { en: "Windows PC (32-bit)", de: "Windows-PC (32 Bit)", es: "PC con Windows (32 bits)" } },
+  { status: "likely", on: true, name: { en: "Other Android devices, including x86", de: "Weitere Android-Geräte, auch mit x86", es: "Otros dispositivos Android, también x86" } },
 ];
 
 const active = (status: Platform["status"]) => platforms.filter((p) => p.on && p.status === status);

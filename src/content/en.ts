@@ -487,7 +487,7 @@ const en: LandingContent = {
         ]
       }
     ],
-    note: "Dots, rewind depth and extra buttons appear in Kodi’s default skin, Estuary. The screen’s HDCP level can only be measured on Android."
+    note: "Dots, rewind depth and extra buttons appear in Kodi’s default skin, Estuary. Which HDCP the screen supports can only be measured directly on Android; elsewhere StreamCow learns it when a channel gets stuck."
   },
   web: {
     title: "No Kodi at hand? Open the browser.",
@@ -564,6 +564,23 @@ const en: LandingContent = {
         body: "If the first source doesn’t reach back far enough, one with more depth steps in."
       }
     ],
+    hdcp: {
+      title: "RTL stays black? StreamCow takes another source.",
+      lead: "With some providers, such as Yallo, RTL, RTLZWEI, VOX, NITRO, Super RTL and n-tv require at least HDCP 2.0, a copy protection on the HDMI cable between box and TV. If the TV, or an AV receiver in between, only supports HDCP 1.x, the screen stays black. StreamCow detects this and switches, if you also have the channel through another provider.",
+      stepsTitle: "How the switch works",
+      steps: [
+        { name: "Source 1 requires HDCP 2.0", text: "StreamCow knows this from the provider’s license.", state: "off" },
+        { name: "Your TV only does 1.x", text: "On Android, the plugin reports what is connected.", state: "busy" },
+        { name: "Source 2 delivers the picture", text: "The channel starts straight away through the other provider.", state: "on" },
+      ],
+      points: [
+        "If a device reports nothing, StreamCow notices the standstill after a few seconds, switches and remembers it for that device",
+        "Other devices stay on the first source",
+        "If every source you have requires HDCP 2.0, the channel won’t play on this TV",
+      ],
+      honest: "StreamCow does not bypass HDCP. It only picks, from your own providers, a source that suits your TV.",
+      link: "See for yourself: “Test Widevine & HDCP” in the plugin settings",
+    },
     shots: [
       {
         img: "pool",
@@ -1411,16 +1428,17 @@ const en: LandingContent = {
     imageAlt: "A cow lies on the sofa with a blanket and popcorn. TV, laptop and phone show the same picture.",
     platforms: {
       title: "Will it run on my device?",
-      lead: "This is where the Kodi plugin stands today.",
+      lead: "This is where the Kodi plugin stands today. You need Kodi 21; Kodi 22 is not supported yet.",
       used: { title: "In use", body: "The plugin already runs here." },
-      likely: { title: "Should run", body: "Not tested yet, packages are in the works. Nothing to install here so far." },
-      note: "Encrypted channels need Widevine on the device; unencrypted ones play without it. Device names belong to their owners and only say where the plugin runs.",
+      likely: { title: "Should run", body: "The package exists, but hasn’t been tried on devices like these yet." },
+      never: "It won’t work on Xbox, iPhone, iPad or Apple TV: Kodi doesn’t allow plugins like this to be added there.",
+      note: "Encrypted channels need Widevine: Android has it on board; on Linux and Windows the Widevine module has to be set up in Kodi. Unencrypted channels play without it. Device names belong to their owners and only say where the plugin runs.",
     },
   },
   install: {
     title: "This is how simple setup will be.",
     lead: "You need a Linux machine with Docker and Docker Compose that your devices can reach.",
-    status: "Not available yet: the source code and Kodi add-on have not been published. This is how setup works once they are.",
+    status: "Not available yet: the source code is not public. Later, your own server will deliver the Kodi plugin. This is how setup will work.",
     serverTitle: "Server",
     server: [
       { title: "Get StreamCow", body: "Clone the repository and change to the deploy folder. The address will appear here once it is public." },
@@ -1430,11 +1448,11 @@ const en: LandingContent = {
     ],
     pluginTitle: "Kodi",
     plugin: [
-      { title: "Add the repository", body: "Enter https://<server>/repo/ as a file source and install StreamCow from it." },
+      { title: "Add the repository", body: "Enter https://<server>/repo/ as a file source and install StreamCow from it. CoreELEC and other 32-bit ARM systems need the repository add-on https://<server>/repo/linux-arm/repository.streamcow.zip instead." },
       { title: "Enter the server", body: "In the add-on settings, for example https://<server>." },
       { title: "Confirm the code", body: "Kodi shows a code, you confirm it in the interface. Done." },
     ],
-    pluginNote: `The plugin is in use on ${usedOn("en")}.${ifLikely(" More systems are being prepared, see the device list.")}`,
+    pluginNote: `You need Kodi 21. The plugin is in use on ${usedOn("en")}.${ifLikely(" There are packages for more systems too, see the device list.")}`,
     portsTitle: "Ports",
     ports: [
       { port: "443", body: "Devices, streams and the viewers’ site with the web player" },
@@ -1449,15 +1467,16 @@ const en: LandingContent = {
     title: "Questions from the pasture",
     items: [
       { q: "Which providers are supported?", a: "Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, A1’s xploreTV in Austria, Teleboy and Yallo. On top of that come M3U and Xtream sources and providers you set up in Telerising." },
-      { q: "Which devices does the Kodi plugin run on?", a: `It is in use on ${usedOn("en")}.${ifLikely(` It should also run on these, though that is untested and there is no package yet: ${platformNames("likely", "en").join(", ")}.`)} Encrypted channels need Widevine on the device.` },
+      { q: "Which devices does the Kodi plugin run on?", a: `It is in use on ${usedOn("en")}.${ifLikely(` There are packages for these too, though they haven’t been tried there yet: ${platformNames("likely", "en").join(", ")}.`)} You need Kodi 21; Kodi 22 is not supported yet. It won’t work on Xbox, iPhone, iPad or Apple TV, because Kodi doesn’t allow plugins like this to be added there. For encrypted channels, Android has Widevine on board; on Linux and Windows the module has to be set up in Kodi.` },
       { q: "Which languages does StreamCow speak?", a: "The Kodi plugin comes in English, German and Spanish, rewind bar included, and follows Kodi’s language. The server’s web interface is available in English and German." },
       { q: "Do Plex channels run all the time and use traffic?", a: "No. Only the schedule and a small index of the next items are kept ready. The stream starts on request and ends shortly after the last device switches off." },
-      { q: "When can I download StreamCow?", a: "There is no date yet. As soon as the source code and Kodi add-on are public, the links will be on this page." },
+      { q: "When can I download StreamCow?", a: "There is no date yet. As soon as the source code is public, the link will be on this page. Your server then brings the Kodi plugin with it." },
       { q: "Do I need a subscription?", a: "For a provider’s channels, yes, if that provider requires one. StreamCow does not include any channels. It uses your own accounts, your playlists and your Plex server." },
       { q: "Does my pvr.hts in Kodi work with it?", a: "No. StreamCow does not speak HTSP. Kodi gets its own add-on, pvr.streamcow." },
       { q: "Can I connect my satellite or DVB card?", a: "No, StreamCow does not support tuners. Tvheadend is the right choice for that." },
       { q: "Does StreamCow decrypt anything?", a: "No. Widevine runs in the player on your device. The server only passes the license request to the provider and the answer back." },
       { q: "Are there subtitles and teletext?", a: "Yes, with the Kodi plugin and all listed providers, as long as the channel offers them. You choose subtitles in the player. PŸUR sends its own only as images, which the plugin does not show; for some channels StreamCow takes them from teletext instead. Teletext has to be switched on at the server." },
+      { q: "Why does RTL stay black on my TV?", a: "Some providers require at least HDCP 2.0 for the RTL group, a copy protection on the HDMI output. If your TV, or an AV receiver in between, only supports HDCP 1.x, there is no picture. StreamCow detects this and takes another source, provided you have the channel with a further provider that doesn’t require it. Otherwise the channel won’t play on this TV. HDCP is not bypassed." },
       { q: "Why don’t all channels play in VLC?", a: "VLC and most IPTV apps cannot do Widevine. Watch protected channels in Kodi or in the browser." },
       { q: "Do I have to open ports to the internet?", a: "Not at home. To watch while travelling, forward only device port 443. Admin, Telerising and easyEPG are limited to local networks and your allow list." },
     ],
