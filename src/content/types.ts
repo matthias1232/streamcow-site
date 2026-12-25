@@ -1,18 +1,18 @@
-export type Lang = "en" | "de";
+export type Lang = "en" | "de" | "es";
 
 export interface TextItem {
   title: string;
   body: string;
 }
 
-/** Aufnahme aus Kodi: public/video/<Sprache>-<name>.mp4 mit Standbild .webp */
+/** Aufnahme aus Kodi: public/video/<Sprache>-<name>.mp4 mit Standbild .webp; Sprache siehe media.ts */
 export interface Clip {
   name: string;
   alt: string;
   caption: string;
 }
 
-/** Bildschirmfoto: public/img/s-<Sprache>-<img>.webp */
+/** Bildschirmfoto: public/img/s-<Sprache>-<img>.webp; Sprache siehe media.ts */
 export interface Shot extends TextItem {
   img: string;
   alt: string;
@@ -54,11 +54,10 @@ export interface LandingContent {
     faq: string;
     menu: string;
     theme: string;
-    otherLang: string;
-    otherLangLabel: string;
+    language: string;
     home: string;
   };
-  hero: { title: string; lead: string; primary: string; secondary: string; status: string; imageAlt: string };
+  hero: { title: string; lead: string; primary: string; secondary: string; status: string; devices: string; imageAlt: string };
   demo: { title: string; lead: string; video: Clip; points: TextItem[] };
   providers: {
     title: string;
@@ -89,6 +88,8 @@ export interface LandingContent {
   kodi: {
     title: string;
     lead: string;
+    /** Sprachen des Plugins (nicht der Web-Oberfläche, die kann nur Deutsch und Englisch). */
+    languages: TextItem;
     highlights: {
       rewind: { title: string; lead: string; video: Clip; keysTitle: string; keys: [string, string][]; points: string[]; shots: Shot[] };
       test: { title: string; lead: string; steps: TextItem[]; settings: [string, string][]; shots: Shot[] };
@@ -120,7 +121,7 @@ export interface LandingContent {
   };
   /** Spuren: 1 Gerät, 2 StreamCow, 3 Anbieter */
   how: { title: string; lead: string; lanes: [string, string, string]; steps: (TextItem & { from: 1 | 2 | 3; to: 1 | 2 | 3 })[]; facts: string[]; note: string };
-  devices: { title: string; lead: string; items: (TextItem & { badge: string; tone: "yes" | "partial" })[]; imageAlt: string };
+  devices: { title: string; lead: string; items: (TextItem & { badge: string; tone: "yes" | "partial" })[]; imageAlt: string; platforms: Platforms };
   install: {
     title: string;
     lead: string;
@@ -129,6 +130,7 @@ export interface LandingContent {
     server: Step[];
     pluginTitle: string;
     plugin: Step[];
+    pluginNote: string;
     portsTitle: string;
     ports: { port: string; body: string }[];
     copy: string;
@@ -137,6 +139,15 @@ export interface LandingContent {
   faq: { title: string; items: { q: string; a: string }[] };
   footer: { tagline: string; disclaimer: string; privacy: string };
   notFound: { title: string; body: string; back: string };
+}
+
+/** Texte zur Geräteliste; die Geräte selbst stehen in platforms.ts. */
+export interface Platforms {
+  title: string;
+  lead: string;
+  used: TextItem;
+  likely: TextItem;
+  note: string;
 }
 
 export interface Step extends TextItem {

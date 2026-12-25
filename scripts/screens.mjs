@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Screenshots der gebauten Seite (Desktop/Mobil × hell/dunkel × EN/DE).
+ * Screenshots der gebauten Seite (Desktop/Mobil × hell/dunkel × EN/DE/ES).
  *
  *   npm run build && npm run preview -- --port 4321 --strictPort
  *   SCREENS_URL=http://localhost:4321/ npm run screens
@@ -27,7 +27,7 @@ try {
     for (const scheme of ["light", "dark"]) {
       const ctx = await browser.newContext({ ...opts, colorScheme: scheme });
       const page = await ctx.newPage();
-      for (const [lang, path] of [["en", ""], ["de", "de/"]]) {
+      for (const [lang, path] of [["en", ""], ["de", "de/"], ["es", "es/"]]) {
         await page.goto(url + path, { waitUntil: "load" });
         // Jedes Bild einmal ins Bild holen, damit loading="lazy" greift.
         for (const img of await page.$$("img:not(dialog img)")) {
@@ -44,6 +44,9 @@ try {
         await page.goto(url, { waitUntil: "load" });
         await page.click("[data-nav-toggle]");
         await page.screenshot({ path: `${dir}/en-mobile-${scheme}-menu.png` });
+        await page.goto(`${url}es/`, { waitUntil: "load" });
+        await page.click("[data-lang-menu] summary");
+        await page.screenshot({ path: `${dir}/es-mobile-${scheme}-lang.png` });
       }
       await page.goto(url + "404.html", { waitUntil: "load" });
       await page.screenshot({ path: `${dir}/404-${name}-${scheme}.png` });

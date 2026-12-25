@@ -1,10 +1,8 @@
 import type { Plugin } from "vite";
 import type { LandingContent, Lang } from "../src/content/types";
-import de from "../src/content/de";
-import en from "../src/content/en";
+import { content, langs } from "../src/content";
+import { operatingSystem } from "../src/content/platforms";
 import { esc, notFoundPage, page, pagePath } from "../src/sections";
-
-const content: Record<Lang, LandingContent> = { en, de };
 
 interface Options {
   /** z. B. https://matthias1232.github.io – ohne Schrägstrich am Ende */
@@ -20,7 +18,7 @@ function head(c: LandingContent, base: string, origin: string): string {
     "@type": "SoftwareApplication",
     name: "StreamCow",
     applicationCategory: "MultimediaApplication",
-    operatingSystem: "Linux (Docker), Android TV, Windows",
+    operatingSystem,
     description: c.meta.description,
     url: canonical,
     inLanguage: c.lang,
@@ -29,8 +27,7 @@ function head(c: LandingContent, base: string, origin: string): string {
   return `<title>${esc(c.meta.title)}</title>
 <meta name="description" content="${esc(c.meta.description)}">
 <link rel="canonical" href="${canonical}">
-<link rel="alternate" hreflang="en" href="${url("en")}">
-<link rel="alternate" hreflang="de" href="${url("de")}">
+${langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l)}">`).join("\n")}
 <link rel="alternate" hreflang="x-default" href="${url("en")}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StreamCow">
@@ -43,7 +40,7 @@ function head(c: LandingContent, base: string, origin: string): string {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(c.meta.ogTitle)}">
 <meta property="og:locale" content="${c.meta.locale}">
-<meta property="og:locale:alternate" content="${c.lang === "en" ? "de_DE" : "en_US"}">
+${langs.filter((l) => l !== c.lang).map((l) => `<meta property="og:locale:alternate" content="${content[l].meta.locale}">`).join("\n")}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fbf7ef" media="(prefers-color-scheme: light)">
@@ -57,7 +54,7 @@ function head(c: LandingContent, base: string, origin: string): string {
 function notFoundHead(base: string): string {
   return `<title>404 – StreamCow</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="${esc(en.notFound.body)}">
+<meta name="description" content="${esc(content.en.notFound.body)}">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${base}apple-touch-icon.png">`;
@@ -65,7 +62,7 @@ function notFoundHead(base: string): string {
 
 function sitemap(base: string, origin: string): string {
   const today = new Date().toISOString().slice(0, 10);
-  const alt = (["en", "de"] as Lang[])
+  const alt = langs
     .map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${origin}${pagePath(l, base)}"/>`)
     .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${origin}${pagePath("en", base)}"/>`)
     .join("\n");
@@ -76,8 +73,7 @@ ${alt}
   </url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${entry("en")}
-${entry("de")}
+${langs.map(entry).join("\n")}
 </urlset>
 `;
 }
@@ -96,10 +92,10 @@ export function landingPlugin(opts: Options): Plugin {
         if (file.endsWith("/404.html")) {
           return html
             .replace("<!--HEAD-->", notFoundHead(base))
-            .replace("<!--APP-->", notFoundPage(en, de, base))
+            .replace("<!--APP-->", notFoundPage(base))
             .replaceAll("%LANG%", "en");
         }
-        const lang: Lang = /\/de\/index\.html$/.test(file) ? "de" : "en";
+        const lang = langs.find((l) => file.endsWith(`/${l}/index.html`)) ?? "en";
         const c = content[lang];
         return html
           .replace("<!--HEAD-->", head(c, base, opts.origin))

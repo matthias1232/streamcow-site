@@ -1,3 +1,4 @@
+import { ifLikely, platformNames, usedOn } from "./platforms";
 import type { LandingContent } from "./types";
 
 const en: LandingContent = {
@@ -27,8 +28,7 @@ const en: LandingContent = {
     faq: "Questions",
     menu: "Menu",
     theme: "Toggle dark mode",
-    otherLang: "DE",
-    otherLangLabel: "Deutsch",
+    language: "Language",
     home: "StreamCow home",
   },
   hero: {
@@ -38,6 +38,7 @@ const en: LandingContent = {
     primary: "See it in action",
     secondary: "Compare with Tvheadend",
     status: "The source code is not public yet. The release will be announced here.",
+    devices: `The Kodi plugin is in use on ${usedOn("en")}.`,
     imageAlt: "A brown and white cow stands in a flower meadow at night, looking up at an arc of glowing televisions in the sky.",
   },
   demo: {
@@ -213,6 +214,10 @@ const en: LandingContent = {
   kodi: {
     title: "A Kodi plugin that thinks ahead.",
     lead: "pvr.streamcow puts channels, guide, recordings and player into one add-on. All pictures are real screenshots from Kodi 21; only the channels are made up.",
+    languages: {
+      title: "Speaks English, German and Spanish",
+      body: "The whole plugin, rewind bar included, follows the language you’ve set in Kodi."
+    },
     highlights: {
       rewind: {
         title: "The rewind bar. Back to the good bit.",
@@ -448,7 +453,7 @@ const en: LandingContent = {
         ]
       }
     ],
-    note: "Dots, rewind depth and extra buttons appear in Kodi’s default skin, Estuary. The screen’s HDCP level can only be measured on Android. The pairing screen and rewind bar are in German for now."
+    note: "Dots, rewind depth and extra buttons appear in Kodi’s default skin, Estuary. The screen’s HDCP level can only be measured on Android."
   },
   pool: {
     title: "Source gone? The picture stays.",
@@ -1089,6 +1094,18 @@ const en: LandingContent = {
             ]
           ],
           [
+            "Kodi plugin languages",
+            [
+              "yes",
+              "Many, translated by the Kodi community"
+            ],
+            [
+              "yes",
+              "English, German and Spanish, in the rewind bar too"
+            ]
+          ],
+          ["Devices for the Kodi plugin", ["yes", "Wherever Kodi offers the add-on"], ["part", usedOn("en")]],
+          [
             "Connect a device",
             [
               "part",
@@ -1323,11 +1340,18 @@ const en: LandingContent = {
     title: "Watch where you like.",
     lead: "Pair a device once, and channels, guide and recordings are there.",
     items: [
-      { title: "Kodi", body: "Its own add-on for Android TV, Fire TV, NVIDIA Shield, Windows and Linux. Updates come from your server.", badge: "Widevine channels too", tone: "yes" },
+      { title: "Kodi", body: "Its own add-on for TV boxes, sticks and PCs. Updates come from your server.", badge: "Widevine channels too", tone: "yes" },
       { title: "Browser", body: "The web player is part of the interface, with rewind, teletext and Dolby audio. For protected channels use Chrome or Edge, for example.", badge: "Widevine channels too", tone: "yes" },
       { title: "VLC and IPTV apps", body: "Through M3U or an Xtream login, for TiviMate or IPTV Smarters, say.", badge: "Unencrypted channels only", tone: "partial" },
     ],
     imageAlt: "A cow lies on the sofa with a blanket and popcorn. TV, laptop and phone show the same picture.",
+    platforms: {
+      title: "Will it run on my device?",
+      lead: "This is where the Kodi plugin stands today.",
+      used: { title: "In use", body: "The plugin already runs here." },
+      likely: { title: "Should run", body: "Not tested yet, packages are in the works. Nothing to install here so far." },
+      note: "Encrypted channels need Widevine on the device; unencrypted ones play without it. Device names belong to their owners and only say where the plugin runs.",
+    },
   },
   install: {
     title: "This is how simple setup will be.",
@@ -1346,6 +1370,7 @@ const en: LandingContent = {
       { title: "Enter the server", body: "In the add-on settings, for example https://<server>." },
       { title: "Confirm the code", body: "Kodi shows a code, you confirm it in the interface. Done." },
     ],
+    pluginNote: `The plugin is in use on ${usedOn("en")}.${ifLikely(" More systems are being prepared, see the device list.")}`,
     portsTitle: "Ports",
     ports: [
       { port: "443", body: "Devices and streams" },
@@ -1360,6 +1385,8 @@ const en: LandingContent = {
     title: "Questions from the pasture",
     items: [
       { q: "Which providers are supported?", a: "Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, A1’s xploreTV in Austria, Teleboy and Yallo. On top of that come M3U and Xtream sources and providers you set up in Telerising." },
+      { q: "Which devices does the Kodi plugin run on?", a: `It is in use on ${usedOn("en")}.${ifLikely(` It should also run on these, though that is untested and there is no package yet: ${platformNames("likely", "en").join(", ")}.`)} Encrypted channels need Widevine on the device.` },
+      { q: "Which languages does StreamCow speak?", a: "The Kodi plugin comes in English, German and Spanish, rewind bar included, and follows Kodi’s language. The server’s web interface is available in English and German." },
       { q: "Do Plex channels run all the time and use traffic?", a: "No. Only the schedule and a small index of the next items are kept ready. The stream starts on request and ends shortly after the last device switches off." },
       { q: "When can I download StreamCow?", a: "There is no date yet. As soon as the source code and Kodi add-on are public, the links will be on this page." },
       { q: "Do I need a subscription?", a: "For a provider’s channels, yes, if that provider requires one. StreamCow does not include any channels. It uses your own accounts, your playlists and your Plex server." },

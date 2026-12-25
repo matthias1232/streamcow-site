@@ -20,6 +20,7 @@ export default defineConfig({
       input: {
         en: resolve(__dirname, "index.html"),
         de: resolve(__dirname, "de/index.html"),
+        es: resolve(__dirname, "es/index.html"),
         notFound: resolve(__dirname, "404.html"),
       },
     },

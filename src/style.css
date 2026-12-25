@@ -304,6 +304,58 @@ ol {
   border-color: var(--brown);
 }
 
+.lang-menu {
+  position: relative;
+}
+
+.lang {
+  grid-auto-flow: column;
+  gap: 0.3rem;
+  list-style: none;
+}
+
+.lang::-webkit-details-marker {
+  display: none;
+}
+
+.lang .down {
+  width: 12px;
+  height: 12px;
+}
+
+.lang-menu[open] .down {
+  transform: rotate(180deg);
+}
+
+.lang-menu > div {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 1;
+  min-width: 9rem;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.lang-menu > div a {
+  display: block;
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lang-menu > div a:hover {
+  background: var(--tint);
+}
+
+.lang-menu > div a[aria-current] {
+  font-weight: 700;
+}
+
 .icon-btn svg {
   width: 20px;
   height: 20px;
@@ -1235,6 +1287,51 @@ html.js main > .section {
 
 /* ---------------------------------------------------------------- Kodi-Rundgang (immer dunkel, wie im Wohnzimmer) */
 
+.platforms {
+  margin-top: 3.5rem;
+}
+
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.platform-grid h4 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.platform-grid li {
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.platform-likely {
+  border-style: dashed;
+}
+
+.platform-likely li {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.speaks {
+  max-width: 44rem;
+  margin: 0 0 2.5rem;
+  padding: 0.9rem 1.2rem;
+  border-left: 4px solid var(--green);
+  border-radius: 0 12px 12px 0;
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+}
+
+.speaks strong {
+  display: block;
+  font: 700 1.15rem/1.3 var(--font-head);
+}
+
 .section-night {
   --text: #f6efe2;
   --muted: #b3bccb;
@@ -2091,14 +2188,20 @@ details[open] .plus::after {
   margin-inline: auto;
 }
 
-.nf-de {
-  margin-top: 2rem;
+.nf-other {
+  margin-top: 1rem;
   color: var(--muted);
 }
 
 /* ---------------------------------------------------------------- Sehr schmale Geräte */
 
 @media (max-width: 380px) {
+  .tools {
+    gap: 0.2rem;
+  }
+  .lang {
+    padding: 0 0.3rem;
+  }
   .bar {
     gap: 0.4rem;
   }

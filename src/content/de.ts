@@ -1,3 +1,4 @@
+import { ifLikely, platformNames, usedOn } from "./platforms";
 import type { LandingContent } from "./types";
 
 const de: LandingContent = {
@@ -27,8 +28,7 @@ const de: LandingContent = {
     faq: "Fragen",
     menu: "Menü",
     theme: "Dunkelmodus umschalten",
-    otherLang: "EN",
-    otherLangLabel: "English",
+    language: "Sprache",
     home: "StreamCow Startseite",
   },
   hero: {
@@ -38,6 +38,7 @@ const de: LandingContent = {
     primary: "In Aktion sehen",
     secondary: "Vergleich mit Tvheadend",
     status: "Der Quellcode ist noch nicht öffentlich. Die Freigabe wird hier angekündigt.",
+    devices: `Das Kodi-Plugin ist im Einsatz auf ${usedOn("de")}.`,
     imageAlt: "Eine braun-weiße Kuh steht nachts auf einer Blumenwiese und schaut zu einem Bogen aus leuchtenden Fernsehern am Himmel.",
   },
   demo: {
@@ -213,6 +214,10 @@ const de: LandingContent = {
   kodi: {
     title: "Ein Kodi-Plugin, das mitdenkt.",
     lead: "pvr.streamcow bringt Sender, Programm, Aufnahmen und Player in einem Add-on mit. Alle Bilder sind echte Aufnahmen aus Kodi 21, nur die Sender sind erfunden.",
+    languages: {
+      title: "Spricht Deutsch, Englisch und Spanisch",
+      body: "Das ganze Plugin samt Rewind-Leiste folgt der Sprache, die du in Kodi eingestellt hast."
+    },
     highlights: {
       rewind: {
         title: "Die Rewind-Leiste. Zurück, bis die Kuh wieder lacht.",
@@ -1089,6 +1094,18 @@ const de: LandingContent = {
             ]
           ],
           [
+            "Sprachen des Kodi-Plugins",
+            [
+              "yes",
+              "Viele, übersetzt von der Kodi-Community"
+            ],
+            [
+              "yes",
+              "Deutsch, Englisch und Spanisch, auch in der Rewind-Leiste"
+            ]
+          ],
+          ["Geräte für das Kodi-Plugin", ["yes", "Überall, wo Kodi das Add-on anbietet"], ["part", usedOn("de")]],
+          [
             "Gerät verbinden",
             [
               "part",
@@ -1323,11 +1340,18 @@ const de: LandingContent = {
     title: "Schau, wo du willst.",
     lead: "Gerät einmal koppeln, danach sind Sender, Programm und Aufnahmen da.",
     items: [
-      { title: "Kodi", body: "Eigenes Add-on für Android TV, Fire TV, NVIDIA Shield, Windows und Linux. Updates kommen von deinem Server.", badge: "Auch Widevine-Sender", tone: "yes" },
+      { title: "Kodi", body: "Eigenes Add-on für TV-Boxen, Sticks und PCs. Updates kommen von deinem Server.", badge: "Auch Widevine-Sender", tone: "yes" },
       { title: "Browser", body: "Der Webplayer steckt in der Oberfläche und kann zurückspulen, Videotext und Dolby-Ton. Für geschützte Sender nimmst du etwa Chrome oder Edge.", badge: "Auch Widevine-Sender", tone: "yes" },
       { title: "VLC und IPTV-Apps", body: "Per M3U oder Xtream-Zugang, etwa für TiviMate und IPTV Smarters.", badge: "Nur unverschlüsselte Sender", tone: "partial" },
     ],
     imageAlt: "Eine Kuh liegt mit Decke und Popcorn auf dem Sofa. Fernseher, Laptop und Handy zeigen dasselbe Bild.",
+    platforms: {
+      title: "Läuft das auf meinem Gerät?",
+      lead: "So weit ist das Kodi-Plugin heute.",
+      used: { title: "Im Einsatz", body: "Hier läuft das Plugin bereits." },
+      likely: { title: "Sollte laufen", body: "Noch nicht getestet, Pakete sind in Arbeit. Zum Installieren gibt es hier bisher nichts." },
+      note: "Verschlüsselte Sender brauchen Widevine auf dem Gerät, unverschlüsselte laufen auch ohne. Gerätenamen gehören ihren Inhabern und sagen nur, wo das Plugin läuft.",
+    },
   },
   install: {
     title: "So einfach wird die Installation.",
@@ -1346,6 +1370,7 @@ const de: LandingContent = {
       { title: "Server eintragen", body: "In den Add-on-Einstellungen, zum Beispiel https://<server>." },
       { title: "Code bestätigen", body: "Kodi zeigt einen Code, du bestätigst ihn in der Oberfläche. Fertig." },
     ],
+    pluginNote: `Das Plugin ist im Einsatz auf ${usedOn("de")}.${ifLikely(" Weitere Systeme sind in Vorbereitung, siehe Geräteliste.")}`,
     portsTitle: "Ports",
     ports: [
       { port: "443", body: "Geräte und Streams" },
@@ -1360,6 +1385,8 @@ const de: LandingContent = {
     title: "Fragen von der Weide",
     items: [
       { q: "Welche Anbieter werden unterstützt?", a: "Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV von A1 in Österreich, Teleboy und Yallo. Dazu kommen M3U- und Xtream-Quellen und Anbieter, die du in Telerising einrichtest." },
+      { q: "Auf welchen Geräten läuft das Kodi-Plugin?", a: `Im Einsatz ist es auf ${usedOn("de")}.${ifLikely(` Laufen sollte es auch hier, das ist aber noch nicht getestet und es gibt noch kein Paket: ${platformNames("likely", "de").join(", ")}.`)} Verschlüsselte Sender brauchen Widevine auf dem Gerät.` },
+      { q: "Welche Sprachen spricht StreamCow?", a: "Das Kodi-Plugin gibt es auf Deutsch, Englisch und Spanisch, samt Rewind-Leiste. Es folgt der Sprache von Kodi. Die Web-Oberfläche des Servers gibt es auf Deutsch und Englisch." },
       { q: "Laufen Plex-Sender ständig und verbrauchen Traffic?", a: "Nein. Bereit liegen nur der Sendeplan und ein kleiner Index der nächsten Folgen. Der Stream startet auf Abruf und endet, kurz nachdem das letzte Gerät abgeschaltet hat." },
       { q: "Wann kann ich StreamCow herunterladen?", a: "Einen Termin gibt es noch nicht. Sobald Quellcode und Kodi-Add-on öffentlich sind, stehen die Links auf dieser Seite." },
       { q: "Brauche ich ein Abo?", a: "Für die Sender eines Anbieters ja, sofern er eines verlangt. StreamCow bringt keine Sender mit. Es nutzt deine eigenen Konten, deine Playlists und deinen Plex-Server." },

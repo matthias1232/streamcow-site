@@ -4,6 +4,9 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { content, langNames, langs } from "./content";
+import { mediaLang } from "./content/media";
+import { platformNames } from "./content/platforms";
 import type { Clip, Country, LandingContent, Lang, Shot, Step, TextItem } from "./content/types";
 
 const brandDir = resolve(__dirname, "brand");
@@ -28,7 +31,7 @@ export function esc(text: string): string {
 }
 
 export function pagePath(lang: Lang, base: string): string {
-  return lang === "en" ? base : `${base}de/`;
+  return lang === "en" ? base : `${base}${lang}/`;
 }
 
 const ui = {
@@ -37,6 +40,7 @@ const ui = {
   moon: '<svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg>',
   check: '<svg class="check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  down: '<svg class="down" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4.5 3 3 3-3"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
 };
 
@@ -47,8 +51,8 @@ function scene(base: string, name: string, alt: string): string {
 
 /** Echtes Bildschirmfoto je Sprache; Klick vergrößert (ohne JavaScript öffnet sich die Datei). */
 function shot(c: LandingContent, base: string, s: Shot, sizes = "(max-width: 860px) 92vw, 560px"): string {
-  const file = `${base}img/s-${c.lang}-${s.img}`;
-  const [w, h] = shotSize(c.lang, s.img);
+  const file = `${base}img/s-${mediaLang(c.lang, s.img)}-${s.img}`;
+  const [w, h] = shotSize(mediaLang(c.lang, s.img), s.img);
   return `<figure class="shot"><a href="${file}.webp" data-zoom aria-label="${esc(`${c.zoom}: ${s.title}`)}"><img src="${file}.webp" srcset="${file}-720.webp 720w, ${file}.webp ${w}w" sizes="${sizes}" alt="${esc(s.alt)}" width="${w}" height="${h}" loading="lazy" decoding="async"></a><figcaption><strong>${esc(s.title)}</strong> ${esc(s.body)}</figcaption></figure>`;
 }
 
@@ -59,7 +63,14 @@ function shotSize(lang: Lang, name: string): [number, number] {
   return [b.readUInt16LE(at + 3) & 0x3fff, b.readUInt16LE(at + 5) & 0x3fff];
 }
 
-export function header(c: LandingContent, base: string, other: Lang, withNav = true): string {
+/** Links auf alle Sprachfassungen, die aktuelle ist markiert. */
+function langLinks(c: LandingContent, base: string, sep = ""): string {
+  return langs
+    .map((l) => `<a href="${pagePath(l, base)}" hreflang="${l}" lang="${l}"${l === c.lang ? ' aria-current="true"' : ""}>${esc(langNames[l])}</a>`)
+    .join(sep);
+}
+
+export function header(c: LandingContent, base: string, withNav = true): string {
   const n = c.nav;
   const home = pagePath(c.lang, base);
   const links: [string, string][] = [
@@ -87,7 +98,7 @@ export function header(c: LandingContent, base: string, other: Lang, withNav = t
     <a class="brand" href="${home}" aria-label="${esc(n.home)}">${cowMark("brand-mark")}<span class="wordmark">Stream<span>Cow</span></span></a>
     ${nav}
     <div class="tools">
-      <a class="lang" href="${pagePath(other, base)}" hreflang="${other}" lang="${other}" title="${esc(n.otherLangLabel)}"><span aria-hidden="true">${esc(n.otherLang)}</span><span class="sr">${esc(n.otherLangLabel)}</span></a>
+      <details class="lang-menu" data-lang-menu><summary class="lang" title="${esc(n.language)}"><span class="sr">${esc(n.language)}: ${esc(langNames[c.lang])}</span><span aria-hidden="true">${c.lang.toUpperCase()}</span>${ui.down}</summary><div>${langLinks(c, base)}</div></details>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="${esc(n.theme)}" aria-pressed="false">${ui.sun}${ui.moon}</button>
       ${menuButton}
     </div>
@@ -105,6 +116,7 @@ function hero(c: LandingContent, base: string): string {
       <a class="btn btn-primary" href="#demo">${esc(h.primary)}${ui.arrow}</a>
       <a class="btn btn-ghost" href="#compare">${esc(h.secondary)}</a>
     </div>
+    <p class="hero-status">${esc(h.devices)}</p>
     <p class="hero-status">${esc(h.status)}</p>
   </div>
   <picture class="hero-pic">
@@ -116,7 +128,7 @@ function hero(c: LandingContent, base: string): string {
 
 /** Aufnahme aus Kodi. Startet per Skript, sobald sie sichtbar ist; ohne JavaScript mit Bedienleiste. */
 function clip(c: LandingContent, base: string, v: Clip): string {
-  const file = `${base}video/${c.lang}-${v.name}`;
+  const file = `${base}video/${mediaLang(c.lang, v.name)}-${v.name}`;
   return `<figure class="clip"><div class="tv"><video data-clip src="${file}.mp4" poster="${file}.webp" width="1280" height="720" preload="none" muted loop playsinline controls aria-label="${esc(v.alt)}"></video><button type="button" class="clip-btn" data-clip-toggle data-play="${esc(c.play)}" data-pause="${esc(c.pause)}" aria-label="${esc(c.play)}" hidden>${ui.play}</button></div><figcaption>${esc(v.caption)}</figcaption></figure>`;
 }
 
@@ -295,6 +307,7 @@ function kodi(c: LandingContent, base: string): string {
   return `<section id="kodi" class="section section-night" aria-labelledby="kodi-title">
   <div class="wrap">
     ${sectionHead("kodi", k.title, k.lead)}
+    <p class="speaks"><strong>${esc(k.languages.title)}</strong> ${esc(k.languages.body)}</p>
     ${highlights(c, base)}
     ${k.chapters
       .map(
@@ -379,6 +392,23 @@ function how(c: LandingContent): string {
 </section>`;
 }
 
+/** Geräteliste in zwei Stufen; leere Stufen fallen weg. Daten: content/platforms.ts */
+function platformLists(c: LandingContent): string {
+  const p = c.devices.platforms;
+  const card = (status: "used" | "likely") => {
+    const names = platformNames(status, c.lang);
+    return names.length
+      ? `<div class="card platform-${status}"><h4>${esc(p[status].title)}</h4><p>${esc(p[status].body)}</p><ul>${names.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`
+      : "";
+  };
+  return `<div id="platforms" class="wrap platforms">
+    <h3>${esc(p.title)}</h3>
+    <p class="lead">${esc(p.lead)}</p>
+    <div class="platform-grid">${card("used")}${card("likely")}</div>
+    <p class="fine">${esc(p.note)}</p>
+  </div>`;
+}
+
 function devices(c: LandingContent, base: string): string {
   const d = c.devices;
   return `<section id="devices" class="section section-tint" aria-labelledby="devices-title">
@@ -395,6 +425,7 @@ function devices(c: LandingContent, base: string): string {
     </div>
     <figure class="art">${scene(base, "living", d.imageAlt)}</figure>
   </div>
+  ${platformLists(c)}
 </section>`;
 }
 
@@ -431,6 +462,7 @@ function install(c: LandingContent): string {
         <div class="card">
           <h3>${esc(i.pluginTitle)}</h3>
           ${stepList(i.plugin, i.copy)}
+          <p class="fine">${esc(i.pluginNote)}</p>
         </div>
         <div class="card">
           <h3>${esc(i.portsTitle)}</h3>
@@ -471,15 +503,14 @@ export function footer(c: LandingContent, base: string): string {
     <div class="footer-text">
       <p>${esc(f.disclaimer)}</p>
       <p>${esc(f.privacy)}</p>
-      <p><a href="${pagePath("en", base)}" hreflang="en" lang="en">English</a> · <a href="${pagePath("de", base)}" hreflang="de" lang="de">Deutsch</a></p>
+      <p>${langLinks(c, base, " · ")}</p>
     </div>
   </div>
 </footer>`;
 }
 
 export function page(c: LandingContent, base: string): string {
-  const other: Lang = c.lang === "en" ? "de" : "en";
-  return `${header(c, base, other)}
+  return `${header(c, base)}
 <main id="main">
 ${hero(c, base)}
 ${compare(c)}
@@ -500,15 +531,19 @@ ${faq(c)}
 ${footer(c, base)}`;
 }
 
-export function notFoundPage(en: LandingContent, de: LandingContent, base: string): string {
-  return `${header(en, base, "de", false)}
+export function notFoundPage(base: string): string {
+  const en = content.en;
+  return `${header(en, base, false)}
 <main id="main" class="nf">
   <div class="wrap nf-inner">
     <img class="nf-cow" src="${base}img/noir.webp" alt="" width="1280" height="720">
     <h1>${esc(en.notFound.title)}</h1>
     <p class="lead">${esc(en.notFound.body)}</p>
     <p><a class="btn btn-primary" href="${pagePath("en", base)}">${esc(en.notFound.back)}</a></p>
-    <p class="nf-de" lang="de">${esc(de.notFound.body)} <a href="${pagePath("de", base)}">${esc(de.notFound.back)}</a></p>
+    ${langs
+      .filter((l) => l !== "en")
+      .map((l) => `<p class="nf-other" lang="${l}">${esc(content[l].notFound.body)} <a href="${pagePath(l, base)}">${esc(content[l].notFound.back)}</a></p>`)
+      .join("")}
   </div>
 </main>
 ${footer(en, base)}`;

@@ -43,6 +43,17 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// Sprachmenü: klappt ohne Skript auf, hier nur das Zuklappen.
+const langMenu = document.querySelector<HTMLDetailsElement>("[data-lang-menu]");
+document.addEventListener("click", (e) => {
+  if (langMenu?.open && !langMenu.contains(e.target as Node)) langMenu.open = false;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !langMenu?.open) return;
+  langMenu.open = false;
+  langMenu.querySelector("summary")?.focus();
+});
+
 // Befehle kopieren
 const copiedLabel = document.querySelector<HTMLElement>("[data-copied]")?.dataset.copied ?? "OK";
 document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Erzeugt die Social-Vorschau (og-en.jpg, og-de.jpg, 1200×630) und die
+ * Erzeugt die Social-Vorschau (og-en.jpg, og-de.jpg, og-es.jpg, 1200×630) und die
  * PNG-Icons (favicon-32.png, apple-touch-icon.png) aus den SVGs.
  *
  *   npm run og
@@ -22,6 +22,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright")
 const texts = {
   en: "The TV backend for life after the antenna.",
   de: "Das TV-Backend für die Zeit nach der Antenne.",
+  es: "El backend de TV para la vida después de la antena.",
 };
 
 const mark = readFileSync(resolve(root, "src/brand/cow-mark.svg"), "utf8");

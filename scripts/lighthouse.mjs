@@ -14,7 +14,7 @@ import { mkdirSync } from "node:fs";
 const base = (process.env.LH_URL ?? "http://localhost:4321/").replace(/\/?$/, "/");
 mkdirSync("reports", { recursive: true });
 
-for (const [name, path] of [["en", ""], ["de", "de/"]]) {
+for (const [name, path] of [["en", ""], ["de", "de/"], ["es", "es/"]]) {
   const url = base + path;
   console.log(`\nLighthouse: ${url}`);
   const r = spawnSync(

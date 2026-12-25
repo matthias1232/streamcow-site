@@ -13,7 +13,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright")
 const url = (process.env.CHECK_URL ?? "http://localhost:4321/").replace(/\/?$/, "/");
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 try {
-  for (const path of ["", "de/"]) {
+  for (const path of ["", "de/", "es/"]) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const problems = [];
     page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
@@ -24,6 +24,22 @@ try {
     });
     await page.goto(url + path, { waitUntil: "load" });
     const text = (sel) => page.textContent(sel);
+
+    // Drei Sprachen: Kopfdaten, Umschalter, Aussage zum Plugin
+    const lang = path.slice(0, 2) || "en";
+    assert.equal(await page.getAttribute("html", "lang"), lang);
+    assert.deepEqual(await page.$$eval('link[rel="alternate"][hreflang]', (l) => l.map((x) => x.hreflang)), ["en", "de", "es", "x-default"]);
+    assert.equal(await page.$$eval('meta[property="og:locale:alternate"]', (l) => l.length), 2);
+    const langMenu = page.locator("[data-lang-menu]");
+    await langMenu.locator("summary").click();
+    assert.deepEqual(await langMenu.locator("a").evaluateAll((l) => l.map((x) => x.getAttribute("href"))), ["/", "/de/", "/es/"].map((p) => new URL(url).pathname.replace(/\/$/, "") + p));
+    assert.equal(await langMenu.locator("a[aria-current]").getAttribute("lang"), lang);
+    await page.keyboard.press("Escape");
+    assert.ok(!(await langMenu.locator("a").first().isVisible()), "Escape schließt das Sprachmenü");
+    assert.ok(await page.isVisible(".speaks"));
+    // Geräte statt Architektur-Kürzel, zwei Stufen
+    assert.ok((await page.$$eval(".platform-used li", (l) => l.length)) > 0);
+    assert.doesNotMatch(await text("body"), /arm64|armeabi|aarch64|x86/i);
 
     // Aufnahmen aus Kodi laufen erst, wenn sie zu sehen sind, und lassen sich anhalten
     assert.equal(await page.$$eval("[data-clip]", (l) => l.length), 2);
@@ -47,7 +63,7 @@ try {
 
     // Kein Werben mit einer Anzahl: das Angebot ändert sich.
     assert.ok((await page.$$eval(".countries li", (l) => l.length)) > 0);
-    assert.doesNotMatch(await text("#providers"), /zwölf|twelve/i);
+    assert.doesNotMatch(await text("#providers"), /zwölf|twelve|\bdoce\b/i);
     for (const id of ["rewind", "connection", "source"]) assert.ok(await page.isVisible(`#${id}`), id);
     // Vergleich, Bildschirmfotos, Vergrößern
     assert.equal(await page.$$eval(".versus-group[open]", (l) => l.length), 7);
@@ -55,7 +71,7 @@ try {
     assert.ok((await page.$$eval(".shot", (l) => l.length)) >= 25);
     await page.click('[data-zoom][href*="-r-start"]');
     await page.waitForSelector("[data-zoom-dialog] img", { state: "visible" });
-    assert.match(await page.getAttribute("[data-zoom-dialog] img", "src"), path ? /s-de-r-start/ : /s-en-r-start/);
+    assert.match(await page.getAttribute("[data-zoom-dialog] img", "src"), { "": /s-en-r-start/, "de/": /s-de-r-start/, "es/": /s-e[ns]-r-start/ }[path]);
     await page.keyboard.press("Escape");
     assert.ok(!(await page.isVisible("[data-zoom-dialog]")));
 
@@ -74,6 +90,12 @@ try {
       await page.setViewportSize({ width, height: 800 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(over <= 0, `${width}px: ${over}px Überlauf`);
+      const bar = await page.$eval(".topbar", (e) => e.offsetHeight);
+      assert.ok(bar <= 70, `${width}px: Kopfzeile bricht um (${bar}px)`);
+      await langMenu.locator("summary").click();
+      const box = await langMenu.locator("div").boundingBox();
+      assert.ok(box.x >= 0 && box.x + box.width <= width, `${width}px: Sprachmenü ragt hinaus`);
+      await page.keyboard.press("Escape");
     }
     for (const img of await page.$$("main img:not(dialog img)")) {
       await img.scrollIntoViewIfNeeded();

@@ -1,12 +1,16 @@
 # streamcow.org
 
-Quelltext der Projektseite von StreamCow: Englisch unter `/`, Deutsch unter `/de/`.
+Quelltext der Projektseite von StreamCow: Englisch unter `/`, Deutsch unter `/de/`, Spanisch
+unter `/es/`.
 Statisches HTML aus Vite, ohne Framework, Cookies oder fremde Ressourcen. Ohne
 JavaScript bleibt alles lesbar; die Aufnahmen startet man dann selbst.
 
 | Pfad | Zweck |
 |---|---|
-| `src/content/en.ts`, `de.ts` | alle Texte, gleiche Struktur über `types.ts` |
+| `src/content/en.ts`, `de.ts`, `es.ts` | alle Texte, gleiche Struktur über `types.ts` |
+| `src/content/index.ts` | Liste der Sprachen; Umschalter, hreflang und Sitemap folgen ihr |
+| `src/content/platforms.ts` | Geräte und Systeme mit Stufe, einzeln abschaltbar; speist alle Stellen der Seite |
+| `src/content/media.ts` | welche Fassung (noch) Aufnahmen einer anderen Sprache zeigt |
 | `src/sections.ts` | rendert die Abschnitte beim Build zu HTML |
 | `src/style.css` | Gestaltung, hell und dunkel |
 | `plugins/landing.ts` | Kopfdaten, Sitemap, robots.txt, CSS in die Seite |
@@ -45,7 +49,14 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 - Bildschirmfotos und Videos stammen aus echtem Kodi mit `pvr.streamcow` und einem echten Server,
   aber nur mit erfundenen Sendern und Beispieladressen. Nie echte Sender, Konten,
   IP-Adressen oder Tokens zeigen. Jedes Bild gibt es als `.webp` und `-720.webp`.
+- Spanisch zeigt vorerst die englischen Aufnahmen. Neue spanische Dateien ablegen und ihren
+  Namen in `src/content/media.ts` eintragen.
+- Das Kodi-Plugin gibt es auf Deutsch, Englisch und Spanisch, die Web-Oberfläche des Servers
+  nur auf Deutsch und Englisch. Spanische Texte: neutral, tú-Form.
+- Geräte nur in `src/content/platforms.ts` pflegen, als Gerätenamen statt Architektur-Kürzel.
+  „Im Einsatz“ heißt wirklich benutzt; „Sollte laufen“ ist ungetestet. Marken nur als
+  Gerätenamen, keine Partnerschaft andeuten.
 - Der Vergleich nennt auch, was StreamCow nicht kann. Aussagen zu Tvheadend vor
   Änderungen prüfen.
 - Sobald Quellcode und Add-on öffentlich sind: Hinweis im Hero, Installation und die
-  erste Frage in beiden Sprachdateien anpassen.
+  erste Frage in allen Sprachdateien anpassen.
