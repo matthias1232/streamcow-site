@@ -5,30 +5,11 @@ export interface TextItem {
   body: string;
 }
 
-export interface Channel {
-  /** Dateiname in public/img ohne Endung */
-  img: string;
+/** Aufnahme aus Kodi: public/video/<Sprache>-<name>.mp4 mit Standbild .webp */
+export interface Clip {
   name: string;
-  show: string;
   alt: string;
-}
-
-/** Texte des Vorführ-Fernsehers; landen als JSON im HTML und werden von src/tv.ts gelesen. */
-export interface DemoStrings {
-  live: string;
-  ago: string;
-  allDown: string;
-  allDownHint: string;
-  down: string;
-  up: string;
-  switched: string;
-  notFound: string;
-  notFoundHint: string;
-  noSignal: string;
-  noSignalHint: string;
-  playing: string;
-  connected: string;
-  unplugged: string;
+  caption: string;
 }
 
 /** Bildschirmfoto: public/img/s-<Sprache>-<img>.webp */
@@ -69,6 +50,8 @@ export interface StationStrings {
 export interface LandingContent {
   lang: Lang;
   zoom: string;
+  play: string;
+  pause: string;
   close: string;
   meta: { title: string; description: string; ogTitle: string; ogSubtitle: string; locale: string };
   nav: {
@@ -89,27 +72,11 @@ export interface LandingContent {
     home: string;
   };
   hero: { title: string; lead: string; primary: string; secondary: string; status: string; imageAlt: string };
-  demo: {
-    title: string;
-    lead: string;
-    remote: string;
-    channelUp: string;
-    channelDown: string;
-    back: string;
-    live: string;
-    text: string;
-    digit: string;
-    sourcesTitle: string;
-    sourcesHint: string;
-    sources: string[];
-    tip: string;
-    channels: Channel[];
-    teletext: { title: string; lines: [string, string][]; foot: string };
-    strings: DemoStrings;
-  };
+  demo: { title: string; lead: string; video: Clip; points: TextItem[] };
   providers: {
     title: string;
     lead: string;
+    points: TextItem[];
     countries: { code: Country; name: string; items: Provider[] }[];
     rewind: string;
     open: string;
@@ -133,7 +100,17 @@ export interface LandingContent {
     savingTitle: string;
     saving: string;
   };
-  kodi: { title: string; lead: string; chapters: { title: string; lead: string; points: string[]; shots: Shot[] }[]; note: string };
+  kodi: {
+    title: string;
+    lead: string;
+    highlights: {
+      rewind: { title: string; lead: string; video: Clip; keysTitle: string; keys: [string, string][]; points: string[]; shots: Shot[] };
+      test: { title: string; lead: string; steps: TextItem[]; settings: [string, string][]; shots: Shot[] };
+      corner: { title: string; lead: string; labels: [string, string]; points: string[]; shot: Shot };
+    };
+    chapters: { title: string; lead: string; points: string[]; shots: Shot[] }[];
+    note: string;
+  };
   pool: {
     title: string;
     lead: string;

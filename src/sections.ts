@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { Country, LandingContent, Lang, Shot, Step } from "./content/types";
+import type { Clip, Country, LandingContent, Lang, Shot, Step, TextItem } from "./content/types";
 
 const brandDir = resolve(__dirname, "brand");
 
@@ -32,6 +32,7 @@ export function pagePath(lang: Lang, base: string): string {
 }
 
 const ui = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path class="c-play" d="M8 5v14l11-7z"/><path class="c-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
   sun: '<svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg>',
@@ -113,62 +114,25 @@ function hero(c: LandingContent, base: string): string {
 </section>`;
 }
 
-/** Fernseher zum Ausprobieren. Ohne JavaScript bleibt das erste Sendungsbild stehen. */
+/** Aufnahme aus Kodi. Startet per Skript, sobald sie sichtbar ist; ohne JavaScript mit Bedienleiste. */
+function clip(c: LandingContent, base: string, v: Clip): string {
+  const file = `${base}video/${c.lang}-${v.name}`;
+  return `<figure class="clip"><div class="tv"><video data-clip src="${file}.mp4" poster="${file}.webp" width="1280" height="720" preload="none" muted loop playsinline controls aria-label="${esc(v.alt)}"></video><button type="button" class="clip-btn" data-clip-toggle data-play="${esc(c.play)}" data-pause="${esc(c.pause)}" aria-label="${esc(c.play)}" hidden>${ui.play}</button></div><figcaption>${esc(v.caption)}</figcaption></figure>`;
+}
+
 function demo(c: LandingContent, base: string): string {
   const d = c.demo;
-  const first = d.channels[0]!;
-  const data = esc(JSON.stringify({ base, channels: d.channels, sources: d.sources, strings: d.strings }));
-  const key = (n: number) => `<button type="button" class="key" data-digit="${n}" aria-label="${esc(d.digit)} ${n}">${n}</button>`;
-  const tt = d.teletext;
-  return `<section id="demo" class="section demo" aria-labelledby="demo-title" data-tv="${data}">
+  return `<section id="demo" class="section demo" aria-labelledby="demo-title">
   <div class="wrap">
     ${sectionHead("demo", d.title, d.lead)}
-    <div class="tv-grid">
-      <div class="tv">
-        <div class="screen" data-screen>
-          <img data-pic src="${base}img/${first.img}.webp" alt="${esc(first.alt)}" width="1280" height="720" loading="lazy" decoding="async">
-          <canvas class="noise" data-noise width="160" height="90" aria-hidden="true"></canvas>
-          <div class="osd-big" data-big aria-hidden="true"></div>
-          <div class="message" data-message hidden><strong></strong><span></span></div>
-          <div class="teletext" data-teletext hidden>
-            <p class="tt-head"><span>100</span><span>${esc(tt.title)}</span><span data-clock>20:00:00</span></p>
-            <p class="tt-title">${esc(tt.title)}</p>
-            <ul>${tt.lines.map(([t, n]) => `<li><span>${esc(t)}</span><span>${n}</span></li>`).join("")}</ul>
-            <p class="tt-foot">${esc(tt.foot)}</p>
-          </div>
-          <div class="banner" data-banner>
-            <span class="banner-no" data-no>1</span>
-            <span class="banner-text"><strong data-name>${esc(first.name)}</strong><span data-show>${esc(first.show)}</span></span>
-            <span class="banner-live" data-when>${esc(d.strings.live)}</span>
-            <span class="bar-track" aria-hidden="true"><span data-progress></span></span>
-          </div>
-        </div>
-      </div>
-      <div class="plugs">
-        <h3>${esc(d.sourcesTitle)}</h3>
-        <p>${esc(d.sourcesHint)}</p>
-        <ul>${d.sources
-          .map(
-            (s, i) => `<li><button type="button" role="switch" aria-checked="true" class="plug" data-source="${i}"><span class="plug-switch" aria-hidden="true"></span><span class="plug-name">${esc(s)}</span><span class="plug-state">${esc(i === 0 ? d.strings.playing : d.strings.connected)}</span></button></li>`,
-          )
-          .join("")}</ul>
-        <p class="plug-log" role="status" data-log></p>
-      </div>
-      <div class="remote" role="group" aria-label="${esc(d.remote)}">
-        <div class="remote-row">
-          <button type="button" class="key key-wide" data-act="down" aria-label="CH − ${esc(d.channelDown)}">CH −</button>
-          <button type="button" class="key key-wide" data-act="up" aria-label="CH + ${esc(d.channelUp)}">CH +</button>
-        </div>
-        <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key).join("")}
-          <button type="button" class="key key-txt" data-act="text" aria-pressed="false" aria-label="TXT ${esc(d.text)}">TXT</button>${key(0)}
-          <button type="button" class="key" data-act="back" aria-label="−10 ${esc(d.back)}">−10</button>
-        </div>
-        <button type="button" class="key key-live" data-act="live">${esc(d.live)}</button>
-      </div>
-    </div>
-    <p class="fine">${esc(d.tip)}</p>
+    ${clip(c, base, d.video)}
+    ${pointList(d.points, "points-3")}
   </div>
 </section>`;
+}
+
+function pointList(points: TextItem[], extra = ""): string {
+  return `<ul class="plex-points ${extra}">${points.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join("")}</ul>`;
 }
 
 const flags: Record<Country, string> = {
@@ -187,6 +151,7 @@ function providers(c: LandingContent, base: string): string {
   return `<section id="providers" class="section section-tint" aria-labelledby="providers-title">
   <div class="wrap">
     ${sectionHead("providers", p.title, p.lead)}
+    ${pointList(p.points, "provider-points")}
     <div class="countries">
       ${p.countries
         .map(
@@ -314,12 +279,42 @@ function compare(c: LandingContent): string {
 </section>`;
 }
 
+/** Die drei Aushängeschilder des Add-ons: Rewind-Leiste, Verbindungstest, Anzeige rechts oben. */
+function highlights(c: LandingContent, base: string): string {
+  const { rewind: r, test: t, corner: o } = c.kodi.highlights;
+  const list = (items: string[]) => `<ul class="dots">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const head = (title: string, lead: string) => `<div class="high-head"><h3>${esc(title)}</h3><p>${esc(lead)}</p></div>`;
+  return `<div id="rewind" class="high">
+      ${head(r.title, r.lead)}
+      <div class="high-main">
+        ${clip(c, base, r.video)}
+        <div><h4>${esc(r.keysTitle)}</h4>
+        <dl class="keys">${r.keys.map(([k, x]) => `<div><dt>${k.split(" ").map((y) => `<kbd>${esc(y)}</kbd>`).join("")}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl></div>
+      </div>
+      <div class="strips">${r.shots.map((x) => shot(c, base, x, "(max-width: 760px) 92vw, 860px")).join("")}</div>
+      ${list(r.points)}
+    </div>
+    <div id="connection" class="high">
+      ${head(t.title, t.lead)}
+      <ol class="test-steps">${t.steps.map((x) => `<li><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p></li>`).join("")}</ol>
+      <div class="shots shots-2">${t.shots.map((x) => shot(c, base, x)).join("")}</div>
+      <dl class="tunes">${t.settings.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>
+    </div>
+    <div id="source" class="high high-corner">
+      <div>${head(o.title, o.lead)}${list(o.points)}</div>
+      <div class="corner"><p class="corner-line" aria-hidden="true"><span>3h 0m</span><i>·</i><span>Zattoo AT</span></p>
+        <ol>${o.labels.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+        ${shot(c, base, o.shot)}</div>
+    </div>`;
+}
+
 /** Rundgang durch das Kodi-Add-on, je Kapitel ein Text und die passenden Bildschirmfotos. */
 function kodi(c: LandingContent, base: string): string {
   const k = c.kodi;
   return `<section id="kodi" class="section section-night" aria-labelledby="kodi-title">
   <div class="wrap">
     ${sectionHead("kodi", k.title, k.lead)}
+    ${highlights(c, base)}
     ${k.chapters
       .map(
         (ch) => `<div class="chapter">

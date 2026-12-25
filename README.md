@@ -2,17 +2,17 @@
 
 Quelltext der Projektseite von StreamCow: Englisch unter `/`, Deutsch unter `/de/`.
 Statisches HTML aus Vite, ohne Framework, Cookies oder fremde Ressourcen. Ohne
-JavaScript bleibt alles lesbar; nur der Vorführ-Fernseher ist dann ein Standbild.
+JavaScript bleibt alles lesbar; die Aufnahmen startet man dann selbst.
 
 | Pfad | Zweck |
 |---|---|
 | `src/content/en.ts`, `de.ts` | alle Texte, gleiche Struktur über `types.ts` |
 | `src/sections.ts` | rendert die Abschnitte beim Build zu HTML |
-| `src/tv.ts` | Fernseher zum Ausprobieren |
 | `src/station.ts` | Beispielsender im Plex-Abschnitt |
 | `src/style.css` | Gestaltung, hell und dunkel |
 | `plugins/landing.ts` | Kopfdaten, Sitemap, robots.txt, CSS in die Seite |
 | `public/img/` | Bilder (KI-generiert); `s-<Sprache>-<Name>.webp` sind echte Bildschirmfotos |
+| `public/video/` | echte Aufnahmen aus Kodi je Sprache (H.264, stumm) mit Standbild |
 | `src/fonts/` | Bricolage Grotesque und Figtree (SIL OFL, Lizenztexte liegen bei) |
 
 ## Befehle
@@ -42,7 +42,8 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 - Anbieter, Länder und Rückspulzeiten stammen aus den Adaptern in StreamCow
   (`providers/`, `catchup_seconds`). Logos sind die offiziellen App-Symbole
   (`public/img/logo-*.webp`), Rechte bei den Inhabern. Keine Senderlogos.
-- Bildschirmfotos stammen aus echtem Kodi mit `pvr.streamcow` und einem echten Server,
+- Keine Anzahl der Anbieter nennen, sie ändert sich.
+- Bildschirmfotos und Videos stammen aus echtem Kodi mit `pvr.streamcow` und einem echten Server,
   aber nur mit erfundenen Sendern und Beispieladressen. Nie echte Sender, Konten,
   IP-Adressen oder Tokens zeigen. Jedes Bild gibt es als `.webp` und `-720.webp`.
 - Der Vergleich nennt auch, was StreamCow nicht kann. Aussagen zu Tvheadend vor

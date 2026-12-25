@@ -3,6 +3,8 @@ import type { LandingContent } from "./types";
 const de: LandingContent = {
   lang: "de",
   zoom: "Bild vergrößern",
+  play: "Video abspielen",
+  pause: "Video anhalten",
   close: "Schließen",
   meta: {
     title: "StreamCow – das TV-Backend für Streaming-Abos",
@@ -14,7 +16,7 @@ const de: LandingContent = {
   },
   nav: {
     skip: "Zum Inhalt springen",
-    demo: "Ausprobieren",
+    demo: "In Aktion",
     compare: "Vergleich",
     providers: "Anbieter",
     plex: "Plex",
@@ -33,63 +35,55 @@ const de: LandingContent = {
     title: "Das TV-Backend für die Zeit nach der Antenne.",
     lead:
       "Was Tvheadend für die Schüssel ist, ist StreamCow für deine Streaming-Abos: ein Server bei dir zu Hause, eine Senderliste, alle Geräte.",
-    primary: "Zapp dich durch",
+    primary: "In Aktion sehen",
     secondary: "Vergleich mit Tvheadend",
     status: "Der Quellcode ist noch nicht öffentlich. Die Freigabe wird hier angekündigt.",
     imageAlt: "Eine braun-weiße Kuh steht nachts auf einer Blumenwiese und schaut zu einem Bogen aus leuchtenden Fernsehern am Himmel.",
   },
   demo: {
-    title: "Zieh ruhig mal den Stecker.",
-    lead:
-      "Schalte um, spul zurück, öffne den Videotext. Und dann nimm der laufenden Quelle den Strom: Der Sender macht mit der nächsten weiter.",
-    remote: "Fernbedienung",
-    channelUp: "Nächster Sender",
-    channelDown: "Voriger Sender",
-    back: "10 Minuten zurück",
-    live: "Live",
-    text: "Videotext",
-    digit: "Taste",
-    sourcesTitle: "Quellen für diesen Sender",
-    sourcesHint: "Die erste eingesteckte Quelle liefert das Bild.",
-    sources: ["Dein Abo A", "Dein Abo B", "Eigene Playlist"],
-    tip: "Nachgestellt im Browser, Sender und Sendungen sind erfunden. Tipp: Kanal 404.",
-    channels: [
-      { img: "news", name: "Weide 24", show: "Muh um acht", alt: "Eine Kuh im blauen Sakko moderiert die Nachrichten." },
-      { img: "noir", name: "Stall Krimi", show: "Mord im Heuboden", alt: "Eine Kuh mit Trenchcoat und Hut ermittelt nachts im Regen." },
-      { img: "alps", name: "Alm Natur", show: "Das große Grasen", alt: "Kühe grasen im Sonnenaufgang vor verschneiten Bergen." },
-      { img: "sport", name: "Kuhsport", show: "Elfmeter im Morgentau", alt: "Eine Kuh im Tor fängt im Hechtsprung einen Fußball." },
-    ],
-    teletext: {
-      title: "WEIDETEXT",
-      lines: [
-        ["Muh um acht: Gras weiter grün", "101"],
-        ["Wetter: Fladen, örtlich heiter", "170"],
-        ["Sport: Torhüterin hält alles", "200"],
-        ["Programm: Heute Mord im Heu", "300"],
-        ["Kleinanzeigen: Schüssel abzugeben", "404"],
-      ],
-      foot: "Echter Videotext geht in StreamCow auch.",
+    title: "Einmal durchzappen, bitte.",
+    lead: "Abos, Playlists und Plex fühlen sich an wie ein Fernseher: Taste drücken, nächster Sender, Bild da. Das ist echtes Kodi mit pvr.streamcow, live mitgeschnitten.",
+    video: {
+      name: "zap",
+      alt: "Bildschirmaufnahme aus Kodi: Es wird durch fünf Sender geschaltet, von der Torhüterin über die Detektivin, die Astronautin und die Köchin bis zum Rockkonzert.",
+      caption: "Aufnahme ohne Schnitt aus Kodi 21. Die Sender sind erfunden, das Umschalten nicht."
     },
-    strings: {
-      live: "Live",
-      ago: "vor {n} Min.",
-      allDown: "Alle Stecker gezogen",
-      allDownHint: "Ganz ohne Quelle bleibt auch die beste Weide dunkel.",
-      down: "{a} ist weg. Weiter mit {b}.",
-      up: "{a} ist wieder da.",
-      switched: "Kanal {n}: {name}, {show}. Quelle: {source}.",
-      notFound: "Kanal 404: Muh.",
-      notFoundHint: "Diese Weide gibt es nicht.",
-      noSignal: "Kanal {n}",
-      noSignalHint: "Hier grast niemand. Belegt sind 1 bis 4.",
-      playing: "läuft gerade",
-      connected: "bereit",
-      unplugged: "ausgesteckt",
-    },
+    points: [
+      {
+        title: "Umschalten",
+        body: "Hoch, runter oder Kanalnummer, quer durch alle Quellen."
+      },
+      {
+        title: "Sofort im Bild",
+        body: "Sendername, Nummer und laufende Sendung stehen beim Wechsel im Banner."
+      },
+      {
+        title: "Quelle weg?",
+        body: "StreamCow macht mit der nächsten Quelle weiter, die den Sender auch hat."
+      }
+    ]
   },
   providers: {
-    title: "Zwölf TV-Zugänge aus drei Ländern.",
-    lead: "Du meldest dich mit deinem eigenen Konto an, StreamCow holt Sender und Programm. Mehrere Anbieter und Länder laufen gleichzeitig in einer Liste.",
+    title: "Joyn, ORF ON, waipu.tv, Zattoo und deine Playlist. In einer Liste.",
+    lead: "Du meldest dich mit deinem eigenen Konto an, StreamCow holt Sender und Programm. Danach zählt nur noch, was läuft, und nicht mehr, in welcher App.",
+    points: [
+      {
+        title: "Zurückspulen",
+        body: "So weit, wie der Anbieter es hergibt: bei manchen Stunden, bei anderen Tage."
+      },
+      {
+        title: "Programm inklusive",
+        body: "Der Programmführer kommt mit und wird mit weiteren Quellen ergänzt."
+      },
+      {
+        title: "Springt füreinander ein",
+        body: "Gibt es einen Sender bei mehreren Anbietern, übernimmt beim Ausfall der nächste."
+      },
+      {
+        title: "Eigener Netzwerkweg",
+        body: "Direkt, über Proxy oder SmartDNS, für jeden Anbieter einzeln."
+      }
+    ],
     countries: [
       {
         code: "de",
@@ -125,7 +119,7 @@ const de: LandingContent = {
     rewind: "Zurückspulen: rund",
     open: "Unverschlüsselt, läuft auch in VLC",
     widevine: "Widevine: Kodi oder Browser",
-    extrasTitle: "Zwölf ist nur, was eingebaut ist.",
+    extrasTitle: "Dein Anbieter fehlt? Bring ihn mit.",
     extrasLead: "Alles, was als HLS, DASH oder MPEG-TS ankommt, kann ein Sender werden. Eigene Quellen stehen gleichberechtigt neben den Anbietern: mit Programm, Aufnahme, Ausfallschutz und eigenem Netzwerkweg.",
     extrasAlt: "Eine Kuh mit Headset steckt in einer Scheune bunte Kabel in eine große Schalttafel mit vielen freien Buchsen.",
     extras: [
@@ -160,7 +154,7 @@ const de: LandingContent = {
       alt: "Provider-Seite mit drei eigenen Playlists als Karten."
     }
   ],
-    note: "Rückspulzeiten sind Messwerte aus der Entwicklung und können je Sender und Abo abweichen. Welche Sender du siehst, bestimmt dein Abo. Namen und Logos gehören ihren Inhabern; StreamCow ist unabhängig und mit keinem Anbieter verbunden.",
+    note: "Die Auswahl entwickelt sich laufend weiter. Rückspulzeiten sind Messwerte aus der Entwicklung und können je Sender und Abo abweichen. Welche Sender du siehst, bestimmt dein Abo. Namen und Logos gehören ihren Inhabern; StreamCow ist unabhängig und mit keinem Anbieter verbunden.",
   },
   plex: {
     title: "Bau dir deinen eigenen Fernsehsender.",
@@ -240,6 +234,146 @@ const de: LandingContent = {
   kodi: {
     title: "Ein Kodi-Plugin, das mitdenkt.",
     lead: "pvr.streamcow bringt Sender, Programm, Aufnahmen und Player in einem Add-on mit. Alle Bilder sind echte Aufnahmen aus Kodi 21, nur die Sender sind erfunden.",
+    highlights: {
+      rewind: {
+        title: "Die Rewind-Leiste. Zurück, bis die Kuh wieder lacht.",
+        lead: "Ein Druck nach links, und unter dem laufenden Bild erscheint die ganze Sendung als Zeitleiste. Du siehst, wo du bist, wohin du springst und wie weit es überhaupt zurückgeht.",
+        video: {
+          name: "rewind",
+          alt: "Bildschirmaufnahme aus Kodi: Die Rewind-Leiste geht auf, die Zielmarke wandert zurück, springt zum Anfang der vorherigen Sendung und die Wiedergabe setzt dort fort.",
+          caption: "Leiste öffnen, Ziel wählen, OK. Echte Aufnahme aus Kodi."
+        },
+        keysTitle: "So bedienst du sie",
+        keys: [
+          [
+            "◀ ▶",
+            "Ziel um 10 Sekunden verschieben. Gedrückt halten beschleunigt: 30 Sekunden, dann 1, 2, 5, 10, 30 und 60 Minuten."
+          ],
+          [
+            "▲",
+            "Zum Anfang der Sendung. Noch einmal: zur Sendung davor."
+          ],
+          [
+            "▼",
+            "Zur nächsten Sendung."
+          ],
+          [
+            "OK",
+            "Springen. Ohne Taste passiert das nach anderthalb Sekunden von selbst."
+          ],
+          [
+            "■",
+            "Zurück zu Live."
+          ]
+        ],
+        points: [
+          "Hält an jeder Sendungsgrenze an, damit du den Anfang nicht überspringst",
+          "Reicht über die ganze Rückspultiefe, auch über die laufende Sendung hinaus",
+          "Geht auch mit dem Mausrad, „Zurück“ bricht ab"
+        ],
+        shots: [
+          {
+            img: "r-open",
+            title: "Ziel wählen",
+            body: "Weiß ist die Wiedergabe, Gelb das Ziel, Rot ist Live.",
+            alt: "Rewind-Leiste mit Wiedergabezeit, gelber Zielmarke, Schrittweite und Anfang des Rückspulfensters."
+          },
+          {
+            img: "r-start",
+            title: "▲ Sendungsanfang",
+            body: "Ein Druck, und das Ziel steht auf der ersten Minute.",
+            alt: "Rewind-Leiste, die Zielmarke steht ganz links am Anfang der Sendung."
+          },
+          {
+            img: "r-prev",
+            title: "▲ ▲ Sendung davor",
+            body: "Weiter zurück, ohne das Programm zu öffnen.",
+            alt: "Rewind-Leiste zeigt die vorherige Sendung mit ihrer Anfangszeit."
+          }
+        ]
+      },
+      test: {
+        title: "Ruckelt’s? Einmal testen, weiterschauen.",
+        lead: "Der Knopf „Qualität“ sitzt in der Player-Leiste. Er misst die Verbindung zu deinem Server, schlägt passende Werte vor und übernimmt sie auf Knopfdruck, mitten in der Sendung.",
+        steps: [
+          {
+            title: "Testen",
+            body: "Latenz, Schwankung, Verlust und Tempo, gemessen bis zu deinem Server."
+          },
+          {
+            title: "Empfehlung übernehmen",
+            body: "Qualität, Puffer und Hotel-Modus stellen sich passend ein."
+          },
+          {
+            title: "Weiterschauen",
+            body: "Der Sender öffnet kurz neu. In der Rückschau geht es an derselben Stelle weiter."
+          }
+        ],
+        settings: [
+          [
+            "Qualität",
+            "Automatisch, beste, niedrigste oder fest von 240p bis 8K"
+          ],
+          [
+            "Zusätzlicher Puffer",
+            "0 bis 60 Sekunden Vorrat gegen kurze Aussetzer"
+          ],
+          [
+            "Hotel-Modus",
+            "Lädt geduldiger nach, wenn das WLAN wackelt"
+          ],
+          [
+            "Automatik",
+            "Schaltet nach mehreren Ladepausen selbst eine Stufe herunter"
+          ]
+        ],
+        shots: [
+          {
+            img: "r-btn",
+            title: "Immer in Reichweite",
+            body: "Der Knopf liegt direkt in der Player-Leiste.",
+            alt: "Kodi-Player mit eingeblendeter Leiste, der Knopf für Qualität ist blau markiert."
+          },
+          {
+            img: "r-result",
+            title: "Messung mit Empfehlung",
+            body: "Eine absichtlich gebremste Verbindung, wie im Hotel.",
+            alt: "Fenster „Qualität & Verbindung“ mit Messwerten und Empfehlung."
+          },
+          {
+            img: "r-taken",
+            title: "Übernommen",
+            body: "Puffer und Hotel-Modus sind gesetzt.",
+            alt: "Dasselbe Fenster, die empfohlenen Werte sind eingetragen."
+          },
+          {
+            img: "settings",
+            title: "Oder in Ruhe einstellen",
+            body: "Gilt für alle Sender auf diesem Gerät.",
+            alt: "Einstellungen des StreamCow-Add-ons in Kodi."
+          }
+        ]
+      },
+      corner: {
+        title: "Wer liefert gerade? Steht rechts oben.",
+        lead: "Unter der Uhr zeigt der Player zwei Dinge auf einen Blick: wie weit du bei diesem Sender zurückspulen kannst und über welchen Anbieter das Bild gerade kommt.",
+        labels: [
+          "So weit geht es zurück",
+          "Diese Quelle spielt gerade"
+        ],
+        points: [
+          "Die Tiefe gilt für genau diesen Sender",
+          "Übernimmt eine andere Quelle, zieht der Name spätestens nach einer Minute nach",
+          "So siehst du auch, ob gerade dein Ersatz-Anbieter einspringt"
+        ],
+        shot: {
+          img: "r-corner",
+          title: "Rechts oben im Player",
+          body: "Sieben Tage zurück, geliefert von einer eigenen Playlist.",
+          alt: "Ausschnitt aus dem Kodi-Player: Uhrzeit, Ende der Sendung, darunter „7d 0h 0m · Eigene Playlists“."
+        }
+      }
+    },
     chapters: [
       {
         title: "Koppeln statt tippen",
@@ -313,25 +447,6 @@ const de: LandingContent = {
         ]
       },
       {
-        title: "Immer wissen, wie weit es zurückgeht",
-        lead: "Rechts oben im Player steht die Rückspultiefe des Senders und welche Quelle gerade läuft. Die Rewind-Leiste springt sekundengenau oder von Sendung zu Sendung.",
-        points: [],
-        shots: [
-          {
-            img: "osd",
-            title: "„7d 0h 0m“ rechts oben",
-            body: "Sieben Tage zurück sind hier möglich.",
-            alt: "Kodi-Player mit eingeblendeter Leiste, rechts oben steht die Rückspultiefe von sieben Tagen."
-          },
-          {
-            img: "rewind",
-            title: "Rewind-Leiste",
-            body: "Ziel wählen, OK drücken, weiterschauen.",
-            alt: "Rewind-Leiste über dem laufenden Bild mit Zielzeit und Fensteranfang."
-          }
-        ]
-      },
-      {
         title: "Videotext und Untertitel",
         lead: "Seite 100 lebt. Zahlen tippen, blättern, Links folgen, dazu Untertitel als normale Spur im Player.",
         points: [
@@ -350,31 +465,6 @@ const de: LandingContent = {
             title: "Untertitel",
             body: "Farbig nach Sprecher, wenn die Quelle es liefert.",
             alt: "Filmszene mit gelbem Untertitel in Kodi."
-          }
-        ]
-      },
-      {
-        title: "Qualität und Verbindung",
-        lead: "Eine Einstellung für HLS und DASH, erreichbar mitten in der Wiedergabe.",
-        points: [
-          "Automatisch, beste, niedrigste oder fest von 240p bis 8K",
-          "Zusätzlicher Puffer bis 60 Sekunden",
-          "Modus für wackliges Hotel-WLAN",
-          "Test für Latenz, Schwankung, Verlust und Tempo mit Empfehlung zum Übernehmen",
-          "Prüfung, ob das Gerät Widevine und HDCP beherrscht"
-        ],
-        shots: [
-          {
-            img: "quality",
-            title: "Verbindungstest im Player",
-            body: "Messen, Empfehlung übernehmen, weiterschauen.",
-            alt: "Fenster „Qualität & Verbindung“ über dem laufenden Film mit Messergebnis."
-          },
-          {
-            img: "settings",
-            title: "Dasselbe in den Einstellungen",
-            body: "Gilt für alle Sender auf diesem Gerät.",
-            alt: "Einstellungen des StreamCow-Add-ons in Kodi."
           }
         ]
       }
@@ -615,7 +705,7 @@ const de: LandingContent = {
       img: "webguide",
       title: "Programm im Browser",
       body: "Suchen, zoomen, anschauen, aufnehmen.",
-      alt: "Programmraster im Browser mit zwölf Sendern."
+      alt: "Programmraster im Browser."
     }
   ],
   },
@@ -650,7 +740,7 @@ const de: LandingContent = {
             ],
             [
               "yes",
-              "12 Zugänge aus DE, AT und CH"
+              "Joyn, ORF ON, waipu.tv, Zattoo und weitere"
             ]
           ],
           [

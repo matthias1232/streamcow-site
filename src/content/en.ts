@@ -3,6 +3,8 @@ import type { LandingContent } from "./types";
 const en: LandingContent = {
   lang: "en",
   zoom: "Enlarge image",
+  play: "Play video",
+  pause: "Pause video",
   close: "Close",
   meta: {
     title: "StreamCow – the TV backend for streaming subscriptions",
@@ -14,7 +16,7 @@ const en: LandingContent = {
   },
   nav: {
     skip: "Skip to content",
-    demo: "Try it",
+    demo: "In action",
     compare: "Compare",
     providers: "Providers",
     plex: "Plex",
@@ -33,63 +35,55 @@ const en: LandingContent = {
     title: "The TV backend for life after the antenna.",
     lead:
       "What Tvheadend is to the dish, StreamCow is to your streaming subscriptions: one server at home, one channel list, every device.",
-    primary: "Start zapping",
+    primary: "See it in action",
     secondary: "Compare with Tvheadend",
     status: "The source code is not public yet. The release will be announced here.",
     imageAlt: "A brown and white cow stands in a flower meadow at night, looking up at an arc of glowing televisions in the sky.",
   },
   demo: {
-    title: "Go ahead, pull the plug.",
-    lead:
-      "Change channels, rewind, open teletext. Then cut the power to the source that is playing: the channel carries on with the next one.",
-    remote: "Remote control",
-    channelUp: "Next channel",
-    channelDown: "Previous channel",
-    back: "Back 10 minutes",
-    live: "Live",
-    text: "Teletext",
-    digit: "Key",
-    sourcesTitle: "Sources for this channel",
-    sourcesHint: "The first one plugged in delivers the picture.",
-    sources: ["Your subscription A", "Your subscription B", "Your playlist"],
-    tip: "Simulated in your browser; channels and shows are made up. Hint: channel 404.",
-    channels: [
-      { img: "news", name: "Pasture 24", show: "The Eight O’Moo News", alt: "A cow in a navy blazer presents the news." },
-      { img: "noir", name: "Barn Noir", show: "Murder in the Hayloft", alt: "A cow in trench coat and hat investigates on a rainy night." },
-      { img: "alps", name: "Alpine Nature", show: "The Great Grazing", alt: "Cows graze at sunrise below snowy mountains." },
-      { img: "sport", name: "Cow Sports", show: "Penalty at Dawn", alt: "A goalkeeping cow dives to catch a football." },
-    ],
-    teletext: {
-      title: "MOOTEXT",
-      lines: [
-        ["Eight O’Moo: grass still green", "101"],
-        ["Weather: scattered cowpats", "170"],
-        ["Sport: keeper saves everything", "200"],
-        ["Tonight: murder in the hay", "300"],
-        ["Classifieds: dish, free to collect", "404"],
-      ],
-      foot: "StreamCow does real teletext, too.",
+    title: "Go on, flip through the channels.",
+    lead: "Subscriptions, playlists and Plex feel like one TV: press a button, next channel, picture. This is real Kodi with pvr.streamcow, recorded live.",
+    video: {
+      name: "zap",
+      alt: "Screen recording from Kodi: flipping through five channels, from the goalkeeper to the detective, the astronaut, the chef and the rock concert.",
+      caption: "Uncut recording from Kodi 21. The channels are made up, the switching isn’t."
     },
-    strings: {
-      live: "Live",
-      ago: "{n} min ago",
-      allDown: "Everything unplugged",
-      allDownHint: "Without a source, even the best pasture goes dark.",
-      down: "{a} is gone. Carrying on with {b}.",
-      up: "{a} is back.",
-      switched: "Channel {n}: {name}, {show}. Source: {source}.",
-      notFound: "Channel 404: Moo.",
-      notFoundHint: "This pasture does not exist.",
-      noSignal: "Channel {n}",
-      noSignalHint: "Nobody grazes here. Try 1 to 4.",
-      playing: "playing",
-      connected: "ready",
-      unplugged: "unplugged",
-    },
+    points: [
+      {
+        title: "Switch channels",
+        body: "Up, down or by number, across all your sources."
+      },
+      {
+        title: "Know what’s on",
+        body: "Channel name, number and current show appear in the banner."
+      },
+      {
+        title: "Source down?",
+        body: "StreamCow carries on with the next source that has the channel."
+      }
+    ]
   },
   providers: {
-    title: "Twelve TV services from three countries.",
-    lead: "You sign in with your own account, StreamCow fetches channels and guide. Several providers and countries run side by side in one list.",
+    title: "Joyn, ORF ON, waipu.tv, Zattoo and your playlist. In one list.",
+    lead: "You sign in with your own account, StreamCow fetches channels and guide. From then on it only matters what’s on, not which app it’s in.",
+    points: [
+      {
+        title: "Rewind",
+        body: "As far as the provider allows: hours with some, days with others."
+      },
+      {
+        title: "Guide included",
+        body: "The programme guide comes along and is filled in from further sources."
+      },
+      {
+        title: "They cover for each other",
+        body: "If several providers carry a channel, the next one takes over when one fails."
+      },
+      {
+        title: "Its own network route",
+        body: "Direct, through a proxy or SmartDNS, set per provider."
+      }
+    ],
     countries: [
       {
         code: "de",
@@ -125,7 +119,7 @@ const en: LandingContent = {
     rewind: "Rewind: about",
     open: "Unencrypted, plays in VLC too",
     widevine: "Widevine: Kodi or browser",
-    extrasTitle: "Twelve is just what’s built in.",
+    extrasTitle: "Yours isn’t there? Bring it along.",
     extrasLead: "Anything that arrives as HLS, DASH or MPEG-TS can become a channel. Your own sources sit on equal terms with the providers: guide, recording, failover and their own network route.",
     extrasAlt: "A cow with a headset plugs colourful cables into a big patch panel in a barn, with many sockets still free.",
     extras: [
@@ -160,7 +154,7 @@ const en: LandingContent = {
       alt: "Provider page with three custom playlists as cards."
     }
   ],
-    note: "Rewind times were measured during development and can vary by channel and subscription. Your subscription decides which channels you see. Names and logos belong to their owners; StreamCow is independent and not affiliated with any provider.",
+    note: "The selection keeps evolving. Rewind times were measured during development and can vary by channel and subscription. Your subscription decides which channels you see. Names and logos belong to their owners; StreamCow is independent and not affiliated with any provider.",
   },
   plex: {
     title: "Build your own TV channel.",
@@ -240,6 +234,146 @@ const en: LandingContent = {
   kodi: {
     title: "A Kodi plugin that thinks ahead.",
     lead: "pvr.streamcow puts channels, guide, recordings and player into one add-on. All pictures are real screenshots from Kodi 21; only the channels are made up.",
+    highlights: {
+      rewind: {
+        title: "The rewind bar. Back to the good bit.",
+        lead: "Press left once and the whole show appears as a timeline below the running picture. You see where you are, where you’re about to jump and how far back you can go at all.",
+        video: {
+          name: "rewind",
+          alt: "Screen recording from Kodi: the rewind bar opens, the target marker moves back, jumps to the start of the previous show and playback continues there.",
+          caption: "Open the bar, pick a spot, press OK. Real recording from Kodi."
+        },
+        keysTitle: "How to use it",
+        keys: [
+          [
+            "◀ ▶",
+            "Move the target by 10 seconds. Hold to speed up: 30 seconds, then 1, 2, 5, 10, 30 and 60 minutes."
+          ],
+          [
+            "▲",
+            "To the start of the show. Again: the show before."
+          ],
+          [
+            "▼",
+            "To the next show."
+          ],
+          [
+            "OK",
+            "Jump. If you press nothing, it jumps by itself after a second and a half."
+          ],
+          [
+            "■",
+            "Back to live."
+          ]
+        ],
+        points: [
+          "Stops at every show boundary, so you don’t skip past the start",
+          "Covers the full rewind depth, well beyond the current show",
+          "Works with the mouse wheel, too; Back cancels"
+        ],
+        shots: [
+          {
+            img: "r-open",
+            title: "Pick a target",
+            body: "White is playback, yellow the target, red is live.",
+            alt: "Rewind bar with playback time, yellow target marker, step size and start of the rewind window."
+          },
+          {
+            img: "r-start",
+            title: "▲ Start of the show",
+            body: "One press and the target sits on minute one.",
+            alt: "Rewind bar with the target marker at the far left, at the start of the show."
+          },
+          {
+            img: "r-prev",
+            title: "▲ ▲ The show before",
+            body: "Further back without opening the guide.",
+            alt: "Rewind bar showing the previous show with its start time."
+          }
+        ]
+      },
+      test: {
+        title: "Stuttering? Test once, keep watching.",
+        lead: "The “Quality” button sits in the player bar. It measures the connection to your server, suggests matching values and applies them at the press of a button, right in the middle of a show.",
+        steps: [
+          {
+            title: "Test",
+            body: "Latency, jitter, loss and speed, measured to your own server."
+          },
+          {
+            title: "Apply the recommendation",
+            body: "Quality, buffer and hotel mode are set to match."
+          },
+          {
+            title: "Keep watching",
+            body: "The channel reopens briefly. Catch-up continues at the same spot."
+          }
+        ],
+        settings: [
+          [
+            "Quality",
+            "Automatic, best, lowest or fixed from 240p to 8K"
+          ],
+          [
+            "Extra buffer",
+            "0 to 60 seconds in reserve against short dropouts"
+          ],
+          [
+            "Hotel mode",
+            "Retries more patiently when the Wi-Fi is shaky"
+          ],
+          [
+            "Automatic",
+            "Steps down a level by itself after repeated buffering"
+          ]
+        ],
+        shots: [
+          {
+            img: "r-btn",
+            title: "Always within reach",
+            body: "The button is right there in the player bar.",
+            alt: "Kodi player with controls, the quality button highlighted in blue."
+          },
+          {
+            img: "r-result",
+            title: "Result with recommendation",
+            body: "A connection slowed down on purpose, like in a hotel.",
+            alt: "“Quality & connection” window with measurements and a recommendation."
+          },
+          {
+            img: "r-taken",
+            title: "Applied",
+            body: "Buffer and hotel mode are set.",
+            alt: "The same window with the recommended values filled in."
+          },
+          {
+            img: "settings",
+            title: "Or set it at leisure",
+            body: "Applies to all channels on this device.",
+            alt: "Settings of the StreamCow add-on in Kodi."
+          }
+        ]
+      },
+      corner: {
+        title: "Who’s delivering? Look top right.",
+        lead: "Below the clock, the player shows two things at a glance: how far you can rewind on this channel, and which provider the picture is coming from right now.",
+        labels: [
+          "This is how far back you can go",
+          "This source is playing right now"
+        ],
+        points: [
+          "The depth is for exactly this channel",
+          "When another source takes over, the name follows within a minute",
+          "So you also notice when your backup provider has stepped in"
+        ],
+        shot: {
+          img: "r-corner",
+          title: "Top right in the player",
+          body: "Seven days back, delivered by a custom playlist.",
+          alt: "Close-up of the Kodi player: time, end of the show, below it “7d 0h 0m · Eigene Playlists”."
+        }
+      }
+    },
     chapters: [
       {
         title: "Pair instead of typing",
@@ -313,25 +447,6 @@ const en: LandingContent = {
         ]
       },
       {
-        title: "Always know how far back you can go",
-        lead: "The top right of the player shows the channel’s rewind depth and which source is playing. The rewind bar jumps by seconds or from show to show.",
-        points: [],
-        shots: [
-          {
-            img: "osd",
-            title: "“7d 0h 0m”, top right",
-            body: "Seven days back are possible here.",
-            alt: "Kodi player with controls, the rewind depth of seven days at the top right."
-          },
-          {
-            img: "rewind",
-            title: "Rewind bar",
-            body: "Pick a point, press OK, keep watching.",
-            alt: "Rewind bar over the running picture with target time and start of the window."
-          }
-        ]
-      },
-      {
         title: "Teletext and subtitles",
         lead: "Page 100 lives on. Type numbers, flip pages, follow links, plus subtitles as a regular track in the player.",
         points: [
@@ -350,31 +465,6 @@ const en: LandingContent = {
             title: "Subtitles",
             body: "Coloured by speaker if the source provides it.",
             alt: "Film scene with a yellow subtitle in Kodi."
-          }
-        ]
-      },
-      {
-        title: "Quality and connection",
-        lead: "One setting for HLS and DASH, available during playback.",
-        points: [
-          "Automatic, best, lowest or fixed from 240p to 8K",
-          "Extra buffer up to 60 seconds",
-          "A mode for flaky hotel Wi-Fi",
-          "Test for latency, jitter, loss and speed, with a recommendation to apply",
-          "Check whether the device handles Widevine and HDCP"
-        ],
-        shots: [
-          {
-            img: "quality",
-            title: "Connection test in the player",
-            body: "Measure, apply the recommendation, keep watching.",
-            alt: "“Quality & connection” window over the running film with test results."
-          },
-          {
-            img: "settings",
-            title: "The same in the settings",
-            body: "Applies to all channels on this device.",
-            alt: "Settings of the StreamCow add-on in Kodi."
           }
         ]
       }
@@ -615,7 +705,7 @@ const en: LandingContent = {
       img: "webguide",
       title: "Guide in the browser",
       body: "Search, zoom, watch, record.",
-      alt: "Guide grid in the browser with twelve channels."
+      alt: "Guide grid in the browser."
     }
   ],
   },
@@ -650,7 +740,7 @@ const en: LandingContent = {
             ],
             [
               "yes",
-              "12 services from DE, AT and CH"
+              "Joyn, ORF ON, waipu.tv, Zattoo and more"
             ]
           ],
           [

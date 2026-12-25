@@ -1,6 +1,5 @@
 import "./style.css";
 import { startStation } from "./station";
-import { startTv } from "./tv";
 
 const root = document.documentElement;
 const KEY = "streamcow-theme";
@@ -88,5 +87,33 @@ if (window.matchMedia("(max-width: 760px)").matches) {
   document.querySelectorAll<HTMLDetailsElement>(".versus-group:not(:first-of-type)").forEach((d) => (d.open = false));
 }
 
-startTv();
+// Aufnahmen: laufen nur, solange sie zu sehen sind. Wer Bewegung reduziert, startet sie selbst.
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.querySelectorAll<HTMLVideoElement>("[data-clip]").forEach((v) => {
+  const button = v.parentElement?.querySelector<HTMLButtonElement>("[data-clip-toggle]");
+  let wanted = !calm;
+  v.controls = false;
+  if (button) {
+    button.hidden = false;
+    const sync = (): void => {
+      button.classList.toggle("is-playing", !v.paused);
+      button.setAttribute("aria-label", (v.paused ? button.dataset.play : button.dataset.pause) ?? "");
+    };
+    v.addEventListener("play", sync);
+    v.addEventListener("pause", sync);
+    button.addEventListener("click", () => {
+      wanted = v.paused;
+      if (wanted) void v.play().catch(() => {});
+      else v.pause();
+    });
+  }
+  new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) v.pause();
+      else if (wanted) void v.play().catch(() => {});
+    },
+    { threshold: 0.35 },
+  ).observe(v);
+});
+
 startStation();

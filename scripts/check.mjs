@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Verhaltenstest der gebauten Seite: Fernseher, Menü, Überlauf, Konsole.
+ * Verhaltenstest der gebauten Seite: Aufnahmen, Sendeplan, Überlauf, Konsole.
  *
  *   npm run build && npm run preview -- --port 4321 --strictPort
  *   npm run check          (CHECK_URL prüft eine andere Adresse, z. B. https://streamcow.org/)
@@ -24,43 +24,31 @@ try {
     });
     await page.goto(url + path, { waitUntil: "load" });
     const text = (sel) => page.textContent(sel);
-    const active = () => page.$eval(".plug.is-active", (b) => b.dataset.source);
 
-    await page.click('[data-act="up"]');
-    assert.equal(await text("[data-no]"), "2");
-    await page.click('[data-act="down"]');
-    await page.click('[data-act="down"]');
-    assert.equal(await text("[data-no]"), "4", "vom ersten Sender rückwärts zum letzten");
+    // Aufnahmen aus Kodi laufen erst, wenn sie zu sehen sind, und lassen sich anhalten
+    assert.equal(await page.$$eval("[data-clip]", (l) => l.length), 2);
+    for (const video of await page.$$("[data-clip]")) {
+      assert.ok(await video.evaluate((v) => v.paused), "außerhalb des Bildes angehalten");
+      await video.scrollIntoViewIfNeeded();
+      const button = await video.evaluateHandle((v) => v.parentElement.querySelector("[data-clip-toggle]"));
+      assert.ok(await button.isVisible());
+      // Playwrights Chromium kann kein H.264: dann genügt, dass die Datei wirklich da ist.
+      const h264 = await video.evaluate((v) => v.canPlayType('video/mp4; codecs="avc1.64001f"') !== "");
+      if (h264) {
+        await page.waitForFunction((v) => !v.paused && v.currentTime > 0, video);
+        await button.click();
+        assert.ok(await video.evaluate((v) => v.paused), "Knopf hält an");
+      }
+      const head = await page.request.head(await video.evaluate((v) => v.src));
+      assert.equal(head.status(), 200);
+      assert.ok((await page.request.get(await video.evaluate((v) => v.poster))).ok());
+      await page.evaluate(() => scrollTo(0, 0));
+    }
 
-    assert.equal(await active(), "0");
-    await page.click('[data-source="0"]');
-    assert.equal(await active(), "1", "Ausfall wechselt zur nächsten Quelle");
-    assert.equal(await text("[data-no]"), "4", "Sender bleibt beim Ausfall gleich");
-    await page.click('[data-source="1"]');
-    await page.click('[data-source="2"]');
-    assert.ok(await page.isVisible("[data-message]"), "ohne Quelle erscheint die Meldung");
-    for (const i of [2, 1, 0]) await page.click(`[data-source="${i}"]`);
-    assert.equal(await active(), "0", "erste Quelle hat wieder Vorrang");
-    assert.ok(!(await page.isVisible("[data-message]")));
-
-    await page.click('[data-act="back"]');
-    assert.match(await text("[data-when]"), /10/);
-    await page.click('[data-act="live"]');
-    assert.equal(await text("[data-when]"), "Live");
-
-    await page.click('[data-act="text"]');
-    assert.ok(await page.isVisible("[data-teletext]"));
-    await page.click('[data-act="text"]');
-    assert.ok(!(await page.isVisible("[data-teletext]")));
-
-    await page.focus('[data-digit="4"]');
-    await page.keyboard.type("404");
-    assert.match(await text("[data-message]"), /404/);
-    await page.click('[data-digit="2"]');
-    await page.waitForFunction(() => document.querySelector("[data-no]").textContent === "2");
-    assert.ok(!(await page.isVisible("[data-message]")));
-
-    assert.equal(await page.$$eval(".countries li", (l) => l.length), 12);
+    // Kein Werben mit einer Anzahl: das Angebot ändert sich.
+    assert.ok((await page.$$eval(".countries li", (l) => l.length)) > 0);
+    assert.doesNotMatch(await text("#providers"), /zwölf|twelve/i);
+    for (const id of ["rewind", "connection", "source"]) assert.ok(await page.isVisible(`#${id}`), id);
     assert.equal(await page.$$eval("[data-guide] li", (l) => l.length), 5);
     assert.equal(await page.$$eval("[data-guide] .on-air", (l) => l.length), 1);
     const idle = await text("[data-tune-state]");
@@ -73,9 +61,9 @@ try {
     assert.equal(await page.$$eval(".versus-group[open]", (l) => l.length), 7);
     assert.ok((await page.$$eval(".versus tbody tr", (l) => l.length)) >= 45);
     assert.ok((await page.$$eval(".shot", (l) => l.length)) >= 25);
-    await page.click('[data-zoom][href*="-osd"]');
+    await page.click('[data-zoom][href*="-r-start"]');
     await page.waitForSelector("[data-zoom-dialog] img", { state: "visible" });
-    assert.match(await page.getAttribute("[data-zoom-dialog] img", "src"), path ? /s-de-osd/ : /s-en-osd/);
+    assert.match(await page.getAttribute("[data-zoom-dialog] img", "src"), path ? /s-de-r-start/ : /s-en-r-start/);
     await page.keyboard.press("Escape");
     assert.ok(!(await page.isVisible("[data-zoom-dialog]")));
 
