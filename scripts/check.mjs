@@ -60,7 +60,16 @@ try {
     await page.waitForFunction(() => document.querySelector("[data-no]").textContent === "2");
     assert.ok(!(await page.isVisible("[data-message]")));
 
-    for (const width of [320, 390, 768, 861, 1024, 1440]) {
+    assert.equal(await page.$$eval(".countries li", (l) => l.length), 12);
+    assert.equal(await page.$$eval("[data-guide] li", (l) => l.length), 5);
+    assert.equal(await page.$$eval("[data-guide] .on-air", (l) => l.length), 1);
+    const idle = await text("[data-tune-state]");
+    await page.click("[data-tune]");
+    assert.match(await text("[data-tune-state]"), /\d/);
+    await page.click("[data-tune]");
+    assert.notEqual(await text("[data-tune-state]"), idle);
+
+    for (const width of [320, 390, 768, 861, 1024, 1081, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(over <= 0, `${width}px: ${over}px Überlauf`);

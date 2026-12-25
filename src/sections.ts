@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { LandingContent, Lang, Step } from "./content/types";
+import type { Country, LandingContent, Lang, Step } from "./content/types";
 
 const brandDir = resolve(__dirname, "brand");
 
@@ -49,8 +49,9 @@ export function header(c: LandingContent, base: string, other: Lang, withNav = t
   const home = pagePath(c.lang, base);
   const links: [string, string][] = [
     ["demo", n.demo],
+    ["providers", n.providers],
+    ["plex", n.plex],
     ["features", n.features],
-    ["compare", n.compare],
     ["devices", n.devices],
     ["install", n.install],
     ["faq", n.faq],
@@ -154,13 +155,80 @@ function demo(c: LandingContent, base: string): string {
 </section>`;
 }
 
-function sources(c: LandingContent): string {
-  const s = c.sources;
-  return `<section class="sources" aria-labelledby="sources-title">
+const flags: Record<Country, string> = {
+  de: '<rect width="30" height="7" fill="#000"/><rect y="6.67" width="30" height="7" fill="#d00"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/>',
+  at: '<rect width="30" height="20" fill="#c8102e"/><rect y="6.67" width="30" height="6.67" fill="#fff"/>',
+  ch: '<rect width="30" height="20" fill="#da291c"/><path d="M13 4h4v4h4v4h-4v4h-4v-4H9V8h4z" fill="#fff"/>',
+};
+
+/** Flagge als SVG: Emoji-Flaggen fehlen unter Windows. */
+function flag(code: Country, className: string): string {
+  return `<svg class="${className}" viewBox="0 0 30 20" aria-hidden="true" focusable="false">${flags[code]}</svg>`;
+}
+
+function providers(c: LandingContent, base: string): string {
+  const p = c.providers;
+  return `<section id="providers" class="section section-tint" aria-labelledby="providers-title">
   <div class="wrap">
-    <h2 id="sources-title">${esc(s.title)}</h2>
-    <ul class="names">${s.providers.map((p) => `<li>${esc(p)}</li>`).join("")}${s.extras.map((p) => `<li class="extra">${esc(p)}</li>`).join("")}</ul>
-    <p class="fine">${esc(s.note)}</p>
+    ${sectionHead("providers", p.title, p.lead)}
+    <div class="countries">
+      ${p.countries
+        .map(
+          (land) => `<div>
+        <h3>${flag(land.code, "flag")}${esc(land.name)}</h3>
+        <ul>${land.items
+          .map(
+            (it) => `<li>
+          <span class="logo"><img src="${base}img/logo-${it.logo}.webp" alt="" width="144" height="144" loading="lazy" decoding="async">${flag(land.code, "flag flag-small")}</span>
+          <div><h4>${esc(it.name)}</h4>
+          <p>${esc(p.rewind)} ${esc(it.rewind)}</p>${it.extra ? `<p>${esc(it.extra)}</p>` : ""}
+          <p class="${it.open ? "is-open" : ""}">${esc(it.open ? p.open : p.widevine)}</p></div>
+        </li>`,
+          )
+          .join("")}</ul>
+      </div>`,
+        )
+        .join("")}
+    </div>
+    <h3 class="extras-title">${esc(p.extrasTitle)}</h3>
+    <ul class="extras">${p.extras.map((e) => `<li><h4>${esc(e.title)}</h4><p>${esc(e.body)}</p></li>`).join("")}</ul>
+    <p class="fine">${esc(p.note)}</p>
+  </div>
+</section>`;
+}
+
+function plex(c: LandingContent, base: string): string {
+  const p = c.plex;
+  const st = p.station;
+  const { channel, items, now, watch, leave, idle, running, stopped } = st;
+  const data = esc(JSON.stringify({ channel, items, now, watch, leave, idle, running, stopped }));
+  return `<section id="plex" class="section" aria-labelledby="plex-title">
+  <div class="wrap">
+    <div class="split split-wide-art plex-head">
+      <div>
+        <img class="plex-logo" src="${base}img/logo-plex.webp" alt="Plex" width="144" height="144" loading="lazy" decoding="async">
+        ${sectionHead("plex", p.title, p.lead)}
+      </div>
+      <figure class="art">${scene(base, "plex", p.imageAlt)}</figure>
+    </div>
+    <ul class="plex-points">${p.points.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join("")}</ul>
+    <div class="station" data-station="${data}">
+      <div class="station-head"><h3>${esc(st.title)}</h3><p>${esc(st.lead)}</p></div>
+      <div class="station-list">
+        <h4>${esc(st.playlistTitle)}</h4>
+        <ol>${items.map((x) => `<li><span>${esc(x.title)}</span><span>${x.minutes} min</span></li>`).join("")}</ol>
+      </div>
+      <div class="station-guide">
+        <h4>${esc(st.guideTitle)}: ${esc(channel)}</h4>
+        <ol data-guide></ol>
+        <div class="station-tune">
+          <button type="button" class="btn btn-primary" data-tune>${esc(watch)}</button>
+          <p role="status" data-tune-state>${esc(idle)}</p>
+        </div>
+      </div>
+      <p class="fine">${esc(st.note)}</p>
+    </div>
+    <div class="saving"><h3>${esc(p.savingTitle)}</h3><p>${esc(p.saving)}</p></div>
   </div>
 </section>`;
 }
@@ -174,7 +242,7 @@ function sectionHead(id: string, title: string, lead?: string): string {
 
 function what(c: LandingContent, base: string): string {
   const w = c.what;
-  return `<section id="what" class="section" aria-labelledby="what-title">
+  return `<section id="what" class="section section-tint" aria-labelledby="what-title">
   <div class="wrap split">
     <figure class="art">${scene(base, "barn", w.imageAlt)}</figure>
     <div>
@@ -189,7 +257,7 @@ function what(c: LandingContent, base: string): string {
 
 function features(c: LandingContent): string {
   const f = c.features;
-  return `<section id="features" class="section section-tint" aria-labelledby="features-title">
+  return `<section id="features" class="section" aria-labelledby="features-title">
   <div class="wrap">
     ${sectionHead("features", f.title, f.lead)}
     ${f.groups
@@ -206,7 +274,7 @@ function features(c: LandingContent): string {
 
 function compare(c: LandingContent): string {
   const v = c.compare;
-  return `<section id="compare" class="section" aria-labelledby="compare-title">
+  return `<section id="compare" class="section section-tint" aria-labelledby="compare-title">
   <div class="wrap">
     ${sectionHead("compare", v.title, v.lead)}
     <table class="versus">
@@ -223,7 +291,7 @@ function compare(c: LandingContent): string {
 
 function how(c: LandingContent): string {
   const h = c.how;
-  return `<section id="how" class="section section-tint" aria-labelledby="how-title">
+  return `<section id="how" class="section" aria-labelledby="how-title">
   <div class="wrap">
     ${sectionHead("how", h.title, h.lead)}
     <ol class="steps">
@@ -236,7 +304,7 @@ function how(c: LandingContent): string {
 
 function devices(c: LandingContent, base: string): string {
   const d = c.devices;
-  return `<section id="devices" class="section" aria-labelledby="devices-title">
+  return `<section id="devices" class="section section-tint" aria-labelledby="devices-title">
   <div class="wrap split split-wide-art">
     <div>
       ${sectionHead("devices", d.title, d.lead)}
@@ -273,7 +341,7 @@ function stepList(steps: Step[], copy: string): string {
 
 function install(c: LandingContent): string {
   const i = c.install;
-  return `<section id="install" class="section section-tint" aria-labelledby="install-title" data-copied="${esc(i.copied)}">
+  return `<section id="install" class="section" aria-labelledby="install-title" data-copied="${esc(i.copied)}">
   <div class="wrap">
     ${sectionHead("install", i.title, i.lead)}
     <p class="note">${esc(i.status)}</p>
@@ -299,7 +367,7 @@ function install(c: LandingContent): string {
 
 function faq(c: LandingContent): string {
   const f = c.faq;
-  return `<section id="faq" class="section" aria-labelledby="faq-title">
+  return `<section id="faq" class="section section-tint" aria-labelledby="faq-title">
   <div class="wrap narrow">
     ${sectionHead("faq", f.title)}
     <div class="faq">
@@ -338,7 +406,8 @@ export function page(c: LandingContent, base: string): string {
 <main id="main">
 ${hero(c, base)}
 ${demo(c, base)}
-${sources(c)}
+${providers(c, base)}
+${plex(c, base)}
 ${what(c, base)}
 ${features(c)}
 ${compare(c)}

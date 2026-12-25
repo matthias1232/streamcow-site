@@ -9,6 +9,7 @@ JavaScript bleibt alles lesbar; nur der Vorführ-Fernseher ist dann ein Standbil
 | `src/content/en.ts`, `de.ts` | alle Texte, gleiche Struktur über `types.ts` |
 | `src/sections.ts` | rendert die Abschnitte beim Build zu HTML |
 | `src/tv.ts` | Fernseher zum Ausprobieren |
+| `src/station.ts` | Beispielsender im Plex-Abschnitt |
 | `src/style.css` | Gestaltung, hell und dunkel |
 | `plugins/landing.ts` | Kopfdaten, Sitemap, robots.txt, CSS in die Seite |
 | `public/img/` | Bilder (KI-generiert) |
@@ -38,6 +39,8 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 ## Inhaltliche Regeln
 
 - Nur Funktionen nennen, die es im Code gibt. Keine Rechtsversprechen.
-- Keine Logos von Sendern oder Anbietern; Namen nur als Text.
+- Anbieter, Länder und Rückspulzeiten stammen aus den Adaptern in StreamCow
+  (`providers/`, `catchup_seconds`). Logos sind die offiziellen App-Symbole
+  (`public/img/logo-*.webp`), Rechte bei den Inhabern. Keine Senderlogos.
 - Sobald Quellcode und Add-on öffentlich sind: Hinweis im Hero, Installation und die
   erste Frage in beiden Sprachdateien anpassen.

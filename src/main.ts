@@ -1,4 +1,5 @@
 import "./style.css";
+import { startStation } from "./station";
 import { startTv } from "./tv";
 
 const root = document.documentElement;
@@ -65,3 +66,4 @@ document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
 });
 
 startTv();
+startStation();

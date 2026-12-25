@@ -31,6 +31,32 @@ export interface DemoStrings {
   unplugged: string;
 }
 
+export type Country = "de" | "at" | "ch";
+
+export interface Provider {
+  name: string;
+  /** public/img/logo-<logo>.webp */
+  logo: string;
+  /** Tiefe des Live-Fensters, gemessen im jeweiligen Adapter von StreamCow. */
+  rewind: string;
+  extra?: string;
+  /** true: Sender kommen unverschlüsselt und laufen auch in VLC. */
+  open?: boolean;
+}
+
+/** Beispielsender im Plex-Abschnitt; wird von src/station.ts gelesen. */
+export interface StationStrings {
+  channel: string;
+  items: { title: string; minutes: number }[];
+  now: string;
+  watch: string;
+  leave: string;
+  idle: string;
+  /** {title}, {min} */
+  running: string;
+  stopped: string;
+}
+
 export interface LandingContent {
   lang: Lang;
   meta: { title: string; description: string; ogTitle: string; ogSubtitle: string; locale: string };
@@ -38,7 +64,8 @@ export interface LandingContent {
     skip: string;
     demo: string;
     features: string;
-    compare: string;
+    providers: string;
+    plex: string;
     devices: string;
     install: string;
     faq: string;
@@ -67,7 +94,26 @@ export interface LandingContent {
     teletext: { title: string; lines: [string, string][]; foot: string };
     strings: DemoStrings;
   };
-  sources: { title: string; providers: string[]; extras: string[]; note: string };
+  providers: {
+    title: string;
+    lead: string;
+    countries: { code: Country; name: string; items: Provider[] }[];
+    rewind: string;
+    open: string;
+    widevine: string;
+    extrasTitle: string;
+    extras: TextItem[];
+    note: string;
+  };
+  plex: {
+    title: string;
+    lead: string;
+    imageAlt: string;
+    points: TextItem[];
+    station: StationStrings & { title: string; lead: string; playlistTitle: string; guideTitle: string; note: string };
+    savingTitle: string;
+    saving: string;
+  };
   what: { title: string; lead: string; points: TextItem[]; imageAlt: string };
   features: { title: string; lead: string; groups: { title: string; lead: string; items: TextItem[] }[] };
   compare: {
