@@ -31,6 +31,15 @@ export interface DemoStrings {
   unplugged: string;
 }
 
+/** Bildschirmfoto: public/img/s-<Sprache>-<img>.webp */
+export interface Shot extends TextItem {
+  img: string;
+  alt: string;
+}
+
+export type Tone = "yes" | "part" | "no";
+export type Cell = [Tone, string];
+
 export type Country = "de" | "at" | "ch";
 
 export interface Provider {
@@ -59,14 +68,18 @@ export interface StationStrings {
 
 export interface LandingContent {
   lang: Lang;
+  zoom: string;
+  close: string;
   meta: { title: string; description: string; ogTitle: string; ogSubtitle: string; locale: string };
   nav: {
     skip: string;
     demo: string;
-    features: string;
+    compare: string;
     providers: string;
     plex: string;
-    devices: string;
+    kodi: string;
+    pool: string;
+    recording: string;
     install: string;
     faq: string;
     menu: string;
@@ -102,29 +115,48 @@ export interface LandingContent {
     open: string;
     widevine: string;
     extrasTitle: string;
+    extrasLead: string;
+    extrasAlt: string;
     extras: TextItem[];
+    shots: Shot[];
     note: string;
   };
   plex: {
     title: string;
     lead: string;
     imageAlt: string;
+    buildTitle: string;
+    build: TextItem[];
+    shots: Shot[];
     points: TextItem[];
     station: StationStrings & { title: string; lead: string; playlistTitle: string; guideTitle: string; note: string };
     savingTitle: string;
     saving: string;
   };
-  what: { title: string; lead: string; points: TextItem[]; imageAlt: string };
-  features: { title: string; lead: string; groups: { title: string; lead: string; items: TextItem[] }[] };
+  kodi: { title: string; lead: string; chapters: { title: string; lead: string; points: string[]; shots: Shot[] }[]; note: string };
+  pool: {
+    title: string;
+    lead: string;
+    imageAlt: string;
+    relayTitle: string;
+    relay: { name: string; text: string; state: "off" | "busy" | "on" | "wait" }[];
+    points: TextItem[];
+    shots: Shot[];
+  };
+  recording: { title: string; lead: string; caption: string; cols: [string, string]; rows: [string, Cell, Cell][]; shots: Shot[]; note: string };
+  network: { title: string; lead: string; routes: (TextItem & { via: string })[]; points: TextItem[]; shots: Shot[] };
+  features: { title: string; lead: string; groups: { title: string; lead: string; items: TextItem[] }[]; shots: Shot[] };
   compare: {
     title: string;
     lead: string;
-    caption: string;
-    rows: [string, string, string][];
+    tones: Record<Tone, string>;
+    groups: { title: string; rows: [string, Cell, Cell][] }[];
+    note: string;
     pickOther: string;
     pickUs: string;
   };
-  how: { title: string; lead: string; steps: TextItem[]; note: string };
+  /** Spuren: 1 Gerät, 2 StreamCow, 3 Anbieter */
+  how: { title: string; lead: string; lanes: [string, string, string]; steps: (TextItem & { from: 1 | 2 | 3; to: 1 | 2 | 3 })[]; facts: string[]; note: string };
   devices: { title: string; lead: string; items: (TextItem & { badge: string; tone: "yes" | "partial" })[]; imageAlt: string };
   install: {
     title: string;

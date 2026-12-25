@@ -69,12 +69,22 @@ try {
     await page.click("[data-tune]");
     assert.notEqual(await text("[data-tune-state]"), idle);
 
-    for (const width of [320, 390, 768, 861, 1024, 1081, 1440]) {
+    // Vergleich, Bildschirmfotos, Vergrößern
+    assert.equal(await page.$$eval(".versus-group[open]", (l) => l.length), 7);
+    assert.ok((await page.$$eval(".versus tbody tr", (l) => l.length)) >= 45);
+    assert.ok((await page.$$eval(".shot", (l) => l.length)) >= 25);
+    await page.click('[data-zoom][href*="-osd"]');
+    await page.waitForSelector("[data-zoom-dialog] img", { state: "visible" });
+    assert.match(await page.getAttribute("[data-zoom-dialog] img", "src"), path ? /s-de-osd/ : /s-en-osd/);
+    await page.keyboard.press("Escape");
+    assert.ok(!(await page.isVisible("[data-zoom-dialog]")));
+
+    for (const width of [320, 390, 768, 861, 1024, 1181, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(over <= 0, `${width}px: ${over}px Überlauf`);
     }
-    for (const img of await page.$$("main img")) {
+    for (const img of await page.$$("main img:not(dialog img)")) {
       await img.scrollIntoViewIfNeeded();
       await img.evaluate((i) => i.decode());
     }

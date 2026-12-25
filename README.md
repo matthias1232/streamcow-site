@@ -12,7 +12,7 @@ JavaScript bleibt alles lesbar; nur der Vorführ-Fernseher ist dann ein Standbil
 | `src/station.ts` | Beispielsender im Plex-Abschnitt |
 | `src/style.css` | Gestaltung, hell und dunkel |
 | `plugins/landing.ts` | Kopfdaten, Sitemap, robots.txt, CSS in die Seite |
-| `public/img/` | Bilder (KI-generiert) |
+| `public/img/` | Bilder (KI-generiert); `s-<Sprache>-<Name>.webp` sind echte Bildschirmfotos |
 | `src/fonts/` | Bricolage Grotesque und Figtree (SIL OFL, Lizenztexte liegen bei) |
 
 ## Befehle
@@ -42,5 +42,10 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 - Anbieter, Länder und Rückspulzeiten stammen aus den Adaptern in StreamCow
   (`providers/`, `catchup_seconds`). Logos sind die offiziellen App-Symbole
   (`public/img/logo-*.webp`), Rechte bei den Inhabern. Keine Senderlogos.
+- Bildschirmfotos stammen aus echtem Kodi mit `pvr.streamcow` und einem echten Server,
+  aber nur mit erfundenen Sendern und Beispieladressen. Nie echte Sender, Konten,
+  IP-Adressen oder Tokens zeigen. Jedes Bild gibt es als `.webp` und `-720.webp`.
+- Der Vergleich nennt auch, was StreamCow nicht kann. Aussagen zu Tvheadend vor
+  Änderungen prüfen.
 - Sobald Quellcode und Add-on öffentlich sind: Hinweis im Hero, Installation und die
   erste Frage in beiden Sprachdateien anpassen.

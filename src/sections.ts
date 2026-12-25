@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { Country, LandingContent, Lang, Step } from "./content/types";
+import type { Country, LandingContent, Lang, Shot, Step } from "./content/types";
 
 const brandDir = resolve(__dirname, "brand");
 
@@ -44,15 +44,31 @@ function scene(base: string, name: string, alt: string): string {
   return `<img class="scene" src="${base}img/${name}.webp" srcset="${base}img/${name}-640.webp 640w, ${base}img/${name}.webp 1200w" sizes="(max-width: 860px) 92vw, 600px" alt="${esc(alt)}" width="1200" height="800" loading="lazy" decoding="async">`;
 }
 
+/** Echtes Bildschirmfoto je Sprache; Klick vergrößert (ohne JavaScript öffnet sich die Datei). */
+function shot(c: LandingContent, base: string, s: Shot, sizes = "(max-width: 860px) 92vw, 560px"): string {
+  const file = `${base}img/s-${c.lang}-${s.img}`;
+  const [w, h] = shotSize(c.lang, s.img);
+  return `<figure class="shot"><a href="${file}.webp" data-zoom aria-label="${esc(`${c.zoom}: ${s.title}`)}"><img src="${file}.webp" srcset="${file}-720.webp 720w, ${file}.webp ${w}w" sizes="${sizes}" alt="${esc(s.alt)}" width="${w}" height="${h}" loading="lazy" decoding="async"></a><figcaption><strong>${esc(s.title)}</strong> ${esc(s.body)}</figcaption></figure>`;
+}
+
+/** Breite und Höhe aus dem WebP-Kopf (verlustbehaftet, VP8), damit nichts springt. */
+function shotSize(lang: Lang, name: string): [number, number] {
+  const b = readFileSync(resolve(__dirname, `../public/img/s-${lang}-${name}.webp`));
+  const at = b.indexOf(Buffer.from([0x9d, 0x01, 0x2a]));
+  return [b.readUInt16LE(at + 3) & 0x3fff, b.readUInt16LE(at + 5) & 0x3fff];
+}
+
 export function header(c: LandingContent, base: string, other: Lang, withNav = true): string {
   const n = c.nav;
   const home = pagePath(c.lang, base);
   const links: [string, string][] = [
+    ["compare", n.compare],
     ["demo", n.demo],
     ["providers", n.providers],
     ["plex", n.plex],
-    ["features", n.features],
-    ["devices", n.devices],
+    ["kodi", n.kodi],
+    ["pool", n.pool],
+    ["recording", n.recording],
     ["install", n.install],
     ["faq", n.faq],
   ];
@@ -90,7 +106,7 @@ function hero(c: LandingContent, base: string): string {
     <p class="lead">${esc(h.lead)}</p>
     <div class="cta">
       <a class="btn btn-primary" href="#demo">${esc(h.primary)}${ui.arrow}</a>
-      <a class="btn btn-ghost" href="#features">${esc(h.secondary)}</a>
+      <a class="btn btn-ghost" href="#compare">${esc(h.secondary)}</a>
     </div>
     <p class="hero-status">${esc(h.status)}</p>
   </div>
@@ -190,9 +206,15 @@ function providers(c: LandingContent, base: string): string {
         )
         .join("")}
     </div>
-    <h3 class="extras-title">${esc(p.extrasTitle)}</h3>
-    <ul class="extras">${p.extras.map((e) => `<li><h4>${esc(e.title)}</h4><p>${esc(e.body)}</p></li>`).join("")}</ul>
     <p class="fine">${esc(p.note)}</p>
+    <div class="beyond">
+      <div class="split split-wide-art">
+        <div><h3>${esc(p.extrasTitle)}</h3><p class="lead">${esc(p.extrasLead)}</p></div>
+        <figure class="art">${scene(base, "patch", p.extrasAlt)}</figure>
+      </div>
+      <ul class="extras">${p.extras.map((e) => `<li><h4>${esc(e.title)}</h4><p>${esc(e.body)}</p></li>`).join("")}</ul>
+      <div class="shots shots-2">${p.shots.map((x) => shot(c, base, x)).join("")}</div>
+    </div>
   </div>
 </section>`;
 }
@@ -211,6 +233,11 @@ function plex(c: LandingContent, base: string): string {
       </div>
       <figure class="art">${scene(base, "plex", p.imageAlt)}</figure>
     </div>
+    <div class="build">
+      <h3>${esc(p.buildTitle)}</h3>
+      <ol class="build-steps">${p.build.map((x) => `<li><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p></li>`).join("")}</ol>
+    </div>
+    <div class="shots shots-2">${p.shots.map((x) => shot(c, base, x)).join("")}</div>
     <ul class="plex-points">${p.points.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join("")}</ul>
     <div class="station" data-station="${data}">
       <div class="station-head"><h3>${esc(st.title)}</h3><p>${esc(st.lead)}</p></div>
@@ -240,22 +267,7 @@ function sectionHead(id: string, title: string, lead?: string): string {
     </header>`;
 }
 
-function what(c: LandingContent, base: string): string {
-  const w = c.what;
-  return `<section id="what" class="section section-tint" aria-labelledby="what-title">
-  <div class="wrap split">
-    <figure class="art">${scene(base, "barn", w.imageAlt)}</figure>
-    <div>
-      ${sectionHead("what", w.title, w.lead)}
-      <ul class="points">
-        ${w.points.map((p) => `<li><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p></li>`).join("")}
-      </ul>
-    </div>
-  </div>
-</section>`;
-}
-
-function features(c: LandingContent): string {
+function features(c: LandingContent, base: string): string {
   const f = c.features;
   return `<section id="features" class="section" aria-labelledby="features-title">
   <div class="wrap">
@@ -268,35 +280,124 @@ function features(c: LandingContent): string {
     </div>`,
       )
       .join("")}
+    <div class="shots shots-2 feat-shots">${f.shots.map((x) => shot(c, base, x)).join("")}</div>
   </div>
 </section>`;
 }
+
+const mark = {
+  yes: '<svg class="m m-yes" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg>',
+  part: '<svg class="m m-part" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg>',
+  no: '<svg class="m m-no" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>',
+};
 
 function compare(c: LandingContent): string {
   const v = c.compare;
+  const cell = (col: string, [tone, text]: [keyof typeof mark, string]) =>
+    `<td data-col="${col}" class="is-${tone}">${mark[tone]}<span><span class="sr">${esc(v.tones[tone])}${text ? ": " : ""}</span>${esc(text)}</span></td>`;
   return `<section id="compare" class="section section-tint" aria-labelledby="compare-title">
   <div class="wrap">
     ${sectionHead("compare", v.title, v.lead)}
-    <table class="versus">
-      <caption class="sr">${esc(v.caption)}</caption>
-      <thead><tr><td></td><th scope="col">Tvheadend</th><th scope="col">StreamCow</th></tr></thead>
-      <tbody>${v.rows
-        .map(([k, a, b]) => `<tr><th scope="row">${esc(k)}</th><td data-col="Tvheadend">${esc(a)}</td><td data-col="StreamCow">${esc(b)}</td></tr>`)
-        .join("")}</tbody>
-    </table>
+    <div class="versus-cols" aria-hidden="true"><span></span><span>Tvheadend</span><span>StreamCow</span></div>
+    ${v.groups
+      .map(
+        (g) => `<details class="versus-group" open><summary><h3>${esc(g.title)}</h3><span class="plus" aria-hidden="true"></span></summary>
+      <table class="versus">
+        <thead class="sr"><tr><td></td><th scope="col">Tvheadend</th><th scope="col">StreamCow</th></tr></thead>
+        <tbody>${g.rows.map(([k, x, y]) => `<tr><th scope="row">${esc(k)}</th>${cell("Tvheadend", x)}${cell("StreamCow", y)}</tr>`).join("")}</tbody>
+      </table></details>`,
+      )
+      .join("")}
     <p class="verdict"><span>${esc(v.pickOther)}</span> <strong>${esc(v.pickUs)}</strong></p>
+    <p class="fine">${esc(v.note)}</p>
   </div>
 </section>`;
 }
 
+/** Rundgang durch das Kodi-Add-on, je Kapitel ein Text und die passenden Bildschirmfotos. */
+function kodi(c: LandingContent, base: string): string {
+  const k = c.kodi;
+  return `<section id="kodi" class="section section-night" aria-labelledby="kodi-title">
+  <div class="wrap">
+    ${sectionHead("kodi", k.title, k.lead)}
+    ${k.chapters
+      .map(
+        (ch) => `<div class="chapter">
+      <div class="chapter-text"><h3>${esc(ch.title)}</h3><p>${esc(ch.lead)}</p>${ch.points.length ? `<ul>${ch.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
+      <div class="shots shots-${ch.shots.length}">${ch.shots.map((x) => shot(c, base, x, ch.shots.length === 1 ? "(max-width: 860px) 92vw, 1100px" : undefined)).join("")}</div>
+    </div>`,
+      )
+      .join("")}
+    <p class="fine">${esc(k.note)}</p>
+  </div>
+</section>`;
+}
+
+function pool(c: LandingContent, base: string): string {
+  const p = c.pool;
+  return `<section id="pool" class="section" aria-labelledby="pool-title">
+  <div class="wrap">
+    <div class="split">
+      <figure class="art">${scene(base, "barn", p.imageAlt)}</figure>
+      <div>${sectionHead("pool", p.title, p.lead)}</div>
+    </div>
+    <ol class="relay" aria-label="${esc(p.relayTitle)}">
+      ${p.relay.map((r) => `<li class="relay-${r.state}"><span class="relay-name">${esc(r.name)}</span><span class="relay-state">${esc(r.text)}</span></li>`).join("")}
+    </ol>
+    <ul class="plex-points">${p.points.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join("")}</ul>
+    <div class="shots shots-2">${p.shots.map((x) => shot(c, base, x)).join("")}</div>
+  </div>
+</section>`;
+}
+
+function recording(c: LandingContent, base: string): string {
+  const r = c.recording;
+  return `<section id="recording" class="section section-tint" aria-labelledby="recording-title">
+  <div class="wrap">
+    ${sectionHead("recording", r.title, r.lead)}
+    <table class="can">
+      <caption class="sr">${esc(r.caption)}</caption>
+      <thead><tr><td></td>${r.cols.map((x) => `<th scope="col">${esc(x)}</th>`).join("")}</tr></thead>
+      <tbody>${r.rows
+        .map(
+          ([k, ...cells]) =>
+            `<tr><th scope="row">${esc(k)}</th>${cells.map(([tone, text], i) => `<td data-col="${esc(r.cols[i]!)}" class="is-${tone}">${mark[tone]}<span>${esc(text)}</span></td>`).join("")}</tr>`,
+        )
+        .join("")}</tbody>
+    </table>
+    <div class="shots shots-3">${r.shots.map((x) => shot(c, base, x, "(max-width: 860px) 92vw, 370px")).join("")}</div>
+    <p class="fine">${esc(r.note)}</p>
+  </div>
+</section>`;
+}
+
+function network(c: LandingContent, base: string): string {
+  const n = c.network;
+  return `<section id="network" class="section" aria-labelledby="network-title">
+  <div class="wrap">
+    ${sectionHead("network", n.title, n.lead)}
+    <dl class="routes">${n.routes.map((r) => `<div><dt>${esc(r.title)}</dt><dd>${esc(r.body)}</dd><dd class="via">${esc(r.via)}</dd></div>`).join("")}</dl>
+    <div class="shots shots-2">${n.shots.map((x) => shot(c, base, x)).join("")}</div>
+    <ul class="plex-points">${n.points.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join("")}</ul>
+  </div>
+</section>`;
+}
+
+/** Lizenzweg als Ablauf mit drei Spuren: Gerät, StreamCow, Anbieter. */
 function how(c: LandingContent): string {
   const h = c.how;
-  return `<section id="how" class="section" aria-labelledby="how-title">
+  return `<section id="how" class="section section-tint" aria-labelledby="how-title">
   <div class="wrap">
     ${sectionHead("how", h.title, h.lead)}
-    <ol class="steps">
-      ${h.steps.map((s, i) => `<li><span class="step-no" aria-hidden="true">${i + 1}</span><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join("")}
-    </ol>
+    <div class="flow">
+      <div class="flow-lanes" aria-hidden="true">${h.lanes.map((l) => `<span>${esc(l)}</span>`).join("")}</div>
+      <ol>${h.steps
+        .map(
+          (s) => `<li class="f-${s.from}-${s.to}"><div class="flow-arrow" aria-hidden="true"></div><div class="flow-text"><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></div></li>`,
+        )
+        .join("")}</ol>
+    </div>
+    <ul class="flow-facts">${h.facts.map((x) => `<li>${ui.check}<span>${esc(x)}</span></li>`).join("")}</ul>
     <p class="note">${esc(h.note)}</p>
   </div>
 </section>`;
@@ -405,16 +506,20 @@ export function page(c: LandingContent, base: string): string {
   return `${header(c, base, other)}
 <main id="main">
 ${hero(c, base)}
+${compare(c)}
 ${demo(c, base)}
 ${providers(c, base)}
 ${plex(c, base)}
-${what(c, base)}
-${features(c)}
-${compare(c)}
+${kodi(c, base)}
+${pool(c, base)}
+${recording(c, base)}
+${network(c, base)}
 ${how(c)}
+${features(c, base)}
 ${devices(c, base)}
 ${install(c)}
 ${faq(c)}
+<dialog class="zoom" data-zoom-dialog aria-label="${esc(c.zoom)}"><form method="dialog"><button class="icon-btn" aria-label="${esc(c.close)}">✕</button></form><img alt=""></dialog>
 </main>
 ${footer(c, base)}`;
 }

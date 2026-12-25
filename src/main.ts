@@ -65,5 +65,28 @@ document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
   });
 });
 
+// Bildschirmfotos vergrößern
+const zoom = document.querySelector<HTMLDialogElement>("[data-zoom-dialog]");
+const zoomed = zoom?.querySelector("img");
+if (zoom && zoomed) {
+  document.querySelectorAll<HTMLAnchorElement>("[data-zoom]").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      zoomed.src = a.href;
+      zoomed.alt = a.querySelector("img")?.alt ?? "";
+      zoom.showModal();
+    }),
+  );
+  zoom.addEventListener("click", (e) => {
+    if (e.target === zoom || e.target === zoomed) zoom.close();
+  });
+}
+
+// Der Vergleich ist lang: auf dem Handy bleibt nur die erste Gruppe aufgeklappt.
+if (window.matchMedia("(max-width: 760px)").matches) {
+  document.querySelectorAll<HTMLDetailsElement>(".versus-group:not(:first-of-type)").forEach((d) => (d.open = false));
+}
+
 startTv();
 startStation();
