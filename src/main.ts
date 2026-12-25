@@ -1,5 +1,4 @@
 import "./style.css";
-import { startStation } from "./station";
 
 const root = document.documentElement;
 const KEY = "streamcow-theme";
@@ -116,4 +115,28 @@ document.querySelectorAll<HTMLVideoElement>("[data-clip]").forEach((v) => {
   ).observe(v);
 });
 
-startStation();
+// Abschnitte stehen anfangs auf "content-visibility: auto" (schneller Start). In Ruhepausen
+// werden sie einzeln fertig berechnet, vor einem Sprung alle: sonst stimmt das Ziel nicht.
+const waiting = [...document.querySelectorAll<HTMLElement>("main > .section")];
+const settle = (): void => {
+  const next = waiting.shift();
+  if (next) next.style.contentVisibility = "visible";
+};
+const settleAll = (): void => {
+  while (waiting.length) settle();
+};
+const later = (): void => {
+  if (!waiting.length) return;
+  const step = (): void => {
+    settle();
+    later();
+  };
+  if ("requestIdleCallback" in window) requestIdleCallback(step, { timeout: 1500 });
+  else setTimeout(step, 60);
+};
+if (location.hash.length > 1) {
+  settleAll();
+  document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+} else if (document.readyState === "complete") later();
+else window.addEventListener("load", later);
+document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", settleAll));

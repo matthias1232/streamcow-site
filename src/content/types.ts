@@ -34,19 +34,6 @@ export interface Provider {
   open?: boolean;
 }
 
-/** Beispielsender im Plex-Abschnitt; wird von src/station.ts gelesen. */
-export interface StationStrings {
-  channel: string;
-  items: { title: string; minutes: number }[];
-  now: string;
-  watch: string;
-  leave: string;
-  idle: string;
-  /** {title}, {min} */
-  running: string;
-  stopped: string;
-}
-
 export interface LandingContent {
   lang: Lang;
   zoom: string;
@@ -96,7 +83,6 @@ export interface LandingContent {
     build: TextItem[];
     shots: Shot[];
     points: TextItem[];
-    station: StationStrings & { title: string; lead: string; playlistTitle: string; guideTitle: string; note: string };
     savingTitle: string;
     saving: string;
   };

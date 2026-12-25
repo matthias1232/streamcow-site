@@ -98,10 +98,6 @@ export function header(c: LandingContent, base: string, other: Lang, withNav = t
 function hero(c: LandingContent, base: string): string {
   const h = c.hero;
   return `<section class="hero" aria-labelledby="hero-title">
-  <picture class="hero-pic">
-    <source media="(max-width: 860px)" srcset="${base}img/hero-mobile.webp" width="900" height="825">
-    <img src="${base}img/hero.webp" srcset="${base}img/hero-1280.webp 1280w, ${base}img/hero.webp 1920w" sizes="100vw" alt="${esc(h.imageAlt)}" width="1920" height="1280" fetchpriority="high">
-  </picture>
   <div class="wrap hero-text">
     <h1 id="hero-title">${esc(h.title)}</h1>
     <p class="lead">${esc(h.lead)}</p>
@@ -111,6 +107,10 @@ function hero(c: LandingContent, base: string): string {
     </div>
     <p class="hero-status">${esc(h.status)}</p>
   </div>
+  <picture class="hero-pic">
+    <source media="(max-width: 860px)" srcset="${base}img/hero-mobile.webp" width="900" height="825">
+    <img src="${base}img/hero.webp" srcset="${base}img/hero-1280.webp 1280w, ${base}img/hero.webp 1920w" sizes="100vw" alt="${esc(h.imageAlt)}" width="1920" height="1280" fetchpriority="high">
+  </picture>
 </section>`;
 }
 
@@ -186,9 +186,6 @@ function providers(c: LandingContent, base: string): string {
 
 function plex(c: LandingContent, base: string): string {
   const p = c.plex;
-  const st = p.station;
-  const { channel, items, now, watch, leave, idle, running, stopped } = st;
-  const data = esc(JSON.stringify({ channel, items, now, watch, leave, idle, running, stopped }));
   return `<section id="plex" class="section" aria-labelledby="plex-title">
   <div class="wrap">
     <div class="split split-wide-art plex-head">
@@ -204,22 +201,6 @@ function plex(c: LandingContent, base: string): string {
     </div>
     <div class="shots shots-2">${p.shots.map((x) => shot(c, base, x)).join("")}</div>
     <ul class="plex-points">${p.points.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join("")}</ul>
-    <div class="station" data-station="${data}">
-      <div class="station-head"><h3>${esc(st.title)}</h3><p>${esc(st.lead)}</p></div>
-      <div class="station-list">
-        <h4>${esc(st.playlistTitle)}</h4>
-        <ol>${items.map((x) => `<li><span>${esc(x.title)}</span><span>${x.minutes} min</span></li>`).join("")}</ol>
-      </div>
-      <div class="station-guide">
-        <h4>${esc(st.guideTitle)}: ${esc(channel)}</h4>
-        <ol data-guide></ol>
-        <div class="station-tune">
-          <button type="button" class="btn btn-primary" data-tune>${esc(watch)}</button>
-          <p role="status" data-tune-state>${esc(idle)}</p>
-        </div>
-      </div>
-      <p class="fine">${esc(st.note)}</p>
-    </div>
     <div class="saving"><h3>${esc(p.savingTitle)}</h3><p>${esc(p.saving)}</p></div>
   </div>
 </section>`;

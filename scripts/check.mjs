@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Verhaltenstest der gebauten Seite: Aufnahmen, Sendeplan, Überlauf, Konsole.
+ * Verhaltenstest der gebauten Seite: Aufnahmen, Überlauf, Konsole.
  *
  *   npm run build && npm run preview -- --port 4321 --strictPort
  *   npm run check          (CHECK_URL prüft eine andere Adresse, z. B. https://streamcow.org/)
@@ -49,14 +49,6 @@ try {
     assert.ok((await page.$$eval(".countries li", (l) => l.length)) > 0);
     assert.doesNotMatch(await text("#providers"), /zwölf|twelve/i);
     for (const id of ["rewind", "connection", "source"]) assert.ok(await page.isVisible(`#${id}`), id);
-    assert.equal(await page.$$eval("[data-guide] li", (l) => l.length), 5);
-    assert.equal(await page.$$eval("[data-guide] .on-air", (l) => l.length), 1);
-    const idle = await text("[data-tune-state]");
-    await page.click("[data-tune]");
-    assert.match(await text("[data-tune-state]"), /\d/);
-    await page.click("[data-tune]");
-    assert.notEqual(await text("[data-tune-state]"), idle);
-
     // Vergleich, Bildschirmfotos, Vergrößern
     assert.equal(await page.$$eval(".versus-group[open]", (l) => l.length), 7);
     assert.ok((await page.$$eval(".versus tbody tr", (l) => l.length)) >= 45);
@@ -66,6 +58,17 @@ try {
     assert.match(await page.getAttribute("[data-zoom-dialog] img", "src"), path ? /s-de-r-start/ : /s-en-r-start/);
     await page.keyboard.press("Escape");
     assert.ok(!(await page.isVisible("[data-zoom-dialog]")));
+
+    // Jeder Menüpunkt landet auf seinem Abschnitt (Abschnitte werden erst beim Zeigen berechnet)
+    for (const id of await page.$$eval("#site-nav a", (as) => as.map((a) => a.hash.slice(1)))) {
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await page.click(`#site-nav a[href="#${id}"]`);
+      const top = () => page.$eval(`#${id}`, (e) => Math.round(e.getBoundingClientRect().top));
+      let last;
+      for (let n = 0; n < 40 && (last !== (last = await top()) || n < 4); n++) await page.waitForTimeout(150);
+      assert.ok(Math.abs(last - 84) <= 6 || Math.abs(last) <= 6, `#${id} landet bei ${last}px`);
+    }
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 
     for (const width of [320, 390, 768, 861, 1024, 1181, 1440]) {
       await page.setViewportSize({ width, height: 800 });
