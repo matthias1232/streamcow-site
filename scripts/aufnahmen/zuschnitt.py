@@ -20,7 +20,7 @@ if L!="es":
        "pool":("pool",(SIDE,.058,1,.97)),"prio":("prio",(SIDE,.058,1,.97)),"autorec":("autorec",(SIDE,.058,1,.62)),"proxy":("proxy",(.24,.2,.76,.76)),"dns":("dns",(SIDE,.058,1,.97)),"now":("now",None),"webguide":("guide",None)}
     J|={k:(f"g-{L}-{a}",c) for k,(a,c) in G.items()}
     # Portal für Zuschauer: w-d-* Desktop, w-m-* Handy
-    J|={f"w-{k}":(f"w-{L}-d-{k}",c) for k,c in {"player":None,"back":None,"panel":None,"guide":None,"devices":(0,0,1,.66),"downloads":(0,0,1,.61)}.items()}
+    J|={f"w-{k}":(f"w-{L}-d-{k}",c) for k,c in {"player":None,"back":None,"panel":None,"guide":None,"devices":(0,0,1,.66),"downloads":(0,0,1,.665)}.items()}
     J|={f"m-{k}":(f"w-{L}-m-{k}",None) for k in ("login","rail","player","guide")}
 nur=set(sys.argv[3:]); fehlt=[]
 for n,(f,c) in J.items():

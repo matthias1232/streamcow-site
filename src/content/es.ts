@@ -280,7 +280,7 @@ const es: LandingContent = {
           img: "r-corner",
           title: "Arriba a la derecha en el reproductor",
           body: "Siete días hacia atrás, desde una lista propia.",
-          alt: "Detalle del reproductor de Kodi: hora, final del programa y, debajo, “7d 0h 0m · Eigene Playlists”."
+          alt: "Detalle del reproductor de Kodi: hora, final del programa y, debajo, “7d 0h 0m · Mis listas”."
         },
       },
       limit: {

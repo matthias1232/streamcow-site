@@ -369,7 +369,7 @@ const en: LandingContent = {
           img: "r-corner",
           title: "Top right in the player",
           body: "Seven days back, delivered by a custom playlist.",
-          alt: "Close-up of the Kodi player: time, end of the show, below it “7d 0h 0m · Eigene Playlists”."
+          alt: "Close-up of the Kodi player: time, end of the show, below it “7d 0h 0m · My playlists”."
         }
       },
       limit: {
