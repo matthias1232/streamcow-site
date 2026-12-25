@@ -22,6 +22,7 @@ const en: LandingContent = {
     providers: "Providers",
     plex: "Plex",
     kodi: "Kodi",
+    web: "Browser",
     pool: "Failover",
     recording: "Recording",
     install: "Install",
@@ -118,6 +119,15 @@ const en: LandingContent = {
       },
     ],
     rewind: "Rewind: about",
+    text: {
+      title: "Subtitles and teletext with the Kodi plugin",
+      body: "You pick subtitles in the player; teletext opens on top of the channel. Both depend on the channel, because not every one offers them. Teletext is switched on at the server.",
+      inKodi: "In the Kodi plugin",
+      subtitles: "Subtitles",
+      teletext: "Teletext",
+      depends: "depends on the channel",
+      fromTeletext: "some channels, from teletext",
+    },
     open: "Unencrypted, plays in VLC too",
     widevine: "Widevine: Kodi or browser",
     extrasTitle: "Yours isn’t there? Bring it along.",
@@ -216,7 +226,12 @@ const en: LandingContent = {
     lead: "pvr.streamcow puts channels, guide, recordings and player into one add-on. All pictures are real screenshots from Kodi 21; only the channels are made up.",
     languages: {
       title: "Speaks English, German and Spanish",
-      body: "The whole plugin, rewind bar included, follows the language you’ve set in Kodi."
+      body: "The whole plugin, rewind bar included, follows the language you’ve set in Kodi.",
+      shots: [
+        { img: "r-lang", lang: "en", title: "English", body: "The same rewind bar with Kodi set to English.", alt: "Rewind bar in Kodi with English labels." },
+        { img: "r-lang", lang: "de", title: "Deutsch", body: "The same rewind bar with Kodi set to German.", alt: "Rewind bar in Kodi with German labels." },
+        { img: "r-lang", lang: "es", title: "Español", body: "The same rewind bar with Kodi set to Spanish.", alt: "Rewind bar in Kodi with Spanish labels." },
+      ],
     },
     highlights: {
       rewind: {
@@ -286,7 +301,7 @@ const en: LandingContent = {
           },
           {
             title: "Apply the recommendation",
-            body: "Quality, buffer and hotel mode are set to match."
+            body: "Quality, buffer and the unstable-connection setting are adjusted to match."
           },
           {
             title: "Keep watching",
@@ -299,12 +314,12 @@ const en: LandingContent = {
             "Automatic, best, lowest or fixed from 240p to 8K"
           ],
           [
-            "Extra buffer",
+            "Additional buffer",
             "0 to 60 seconds in reserve against short dropouts"
           ],
           [
-            "Hotel mode",
-            "Retries more patiently when the Wi-Fi is shaky"
+            "Unstable connection",
+            "In a hotel, say: retries more patiently"
           ],
           [
             "Automatic",
@@ -327,8 +342,8 @@ const en: LandingContent = {
           {
             img: "r-taken",
             title: "Applied",
-            body: "Buffer and hotel mode are set.",
-            alt: "The same window with the recommended values filled in."
+            body: "The recommended values are filled in.",
+            alt: "The same window, picture quality and buffer changed to the recommendation."
           },
           {
             img: "settings",
@@ -356,7 +371,26 @@ const en: LandingContent = {
           body: "Seven days back, delivered by a custom playlist.",
           alt: "Close-up of the Kodi player: time, end of the show, below it “7d 0h 0m · Eigene Playlists”."
         }
-      }
+      },
+      limit: {
+        title: "Limit reached? Kodi tells you who’s watching.",
+        lead: "If you’ve set a stream limit and it’s used up, you’re not left guessing at a black screen. Within a few seconds, the reason appears at the top right, with the device and channel using the slot.",
+        points: [
+          "When a slot frees up, the channel starts by itself",
+          "The other device keeps playing, nobody gets kicked out",
+          "Don’t want to wait? Back cancels",
+        ],
+        shot: {
+          img: "limit",
+          title: "One stream allowed, the kitchen has it",
+          body: "Meadow Two HD is on there. This is the top right of the screen, enlarged.",
+          alt: "Close-up from Kodi, small text on black: limit reached, 1 of 1 stream in use, in use: Kitchen (Meadow Two HD).",
+        },
+      },
+      live: {
+        title: "Live keeps running.",
+        lead: "The plugin never jumps forwards or backwards by itself; only you do that. If a channel really does freeze, it gets a moment to recover and is then reopened.",
+      },
     },
     chapters: [
       {
@@ -448,12 +482,42 @@ const en: LandingContent = {
             img: "subs",
             title: "Subtitles",
             body: "Coloured by speaker if the source provides it.",
-            alt: "Film scene with a yellow subtitle in Kodi."
+            alt: "Film scene with a subtitle in Kodi."
           }
         ]
       }
     ],
     note: "Dots, rewind depth and extra buttons appear in Kodi’s default skin, Estuary. The screen’s HDCP level can only be measured on Android."
+  },
+  web: {
+    title: "No Kodi at hand? Open the browser.",
+    lead: "Your viewers get a site of their own, separate from the admin area. They sign in, pick a channel and watch. No app, no add-on.",
+    main: { img: "w-player", title: "Channels left, picture right", body: "Search by name, number or show. The bar under each channel shows how far the show has got.", alt: "Web player in the browser: channel list with made-up channels, next to it the running picture with timeline and controls." },
+    player: [
+      { img: "w-back", title: "Rewind along the timeline", body: "Hover to see which show was on, click to start it from the beginning.", alt: "Web player in catch-up: on the timeline, a preview shows picture, title and time of an earlier show." },
+      { img: "w-panel", title: "The channel’s guide, right there", body: "Pick a show that has already aired and it plays.", alt: "Web player with the guide open; earlier shows are marked Replay." },
+    ],
+    points: [
+      { title: "Everything on one bar", body: "Pause, 10 seconds back, back to live, next channel, volume, picture in picture and full screen." },
+      { title: "Teletext and subtitles, too", body: "For channels that have them. Teletext opens on top of the picture, with page number and colour keys." },
+      { title: "Your own space", body: "See your package, what is playing right now and your own recordings. Whatever is running can be stopped from here." },
+      { title: "Access for other apps", body: "If the package allows it, viewers create their own access for VLC and IPTV apps." },
+    ],
+    phoneTitle: "Fits in your pocket",
+    phoneLead: "On the phone, the menu moves to the bottom and the channel list slides in from the side.",
+    phone: [
+      { img: "m-login", title: "Sign in", body: "Name and password, that’s all.", alt: "Sign-in page of the viewers’ site on a phone, with user name and password." },
+      { img: "m-rail", title: "Channel list", body: "One tap switches.", alt: "Channel list of the web player on a phone." },
+      { img: "m-player", title: "Player", body: "With timeline and all the buttons.", alt: "Web player on a phone with the picture running, timeline and controls." },
+      { img: "m-guide", title: "Now and next", body: "Straight to the channel.", alt: "Guide on a phone with current and next shows and a watch button." },
+    ],
+    moreTitle: "And everything around it",
+    more: [
+      { img: "w-guide", title: "Guide for all channels", body: "Now and next, or the whole day as a grid.", alt: "Guide page with current and next shows on nine made-up channels." },
+      { img: "w-devices", title: "Link your TV yourself", body: "Enter the code from the screen, done. Rename or remove devices here.", alt: "Devices page with a field for the code and two linked devices." },
+      { img: "w-downloads", title: "Get the Kodi plugin", body: "The address for Kodi, with step-by-step instructions.", alt: "Downloads page with the example address of the Kodi repository and four installation steps." },
+    ],
+    note: "Which areas a viewer sees depends on the package you assign. The site is available in English and German. Encrypted channels need a browser with Widevine.",
   },
   pool: {
     title: "Source gone? The picture stays.",
@@ -1341,7 +1405,7 @@ const en: LandingContent = {
     lead: "Pair a device once, and channels, guide and recordings are there.",
     items: [
       { title: "Kodi", body: "Its own add-on for TV boxes, sticks and PCs. Updates come from your server.", badge: "Widevine channels too", tone: "yes" },
-      { title: "Browser", body: "The web player is part of the interface, with rewind, teletext and Dolby audio. For protected channels use Chrome or Edge, for example.", badge: "Widevine channels too", tone: "yes" },
+      { title: "Browser", body: "Viewers get their own site with a web player, with rewind, teletext and Dolby audio. For protected channels use Chrome or Edge, for example.", badge: "Widevine channels too", tone: "yes" },
       { title: "VLC and IPTV apps", body: "Through M3U or an Xtream login, for TiviMate or IPTV Smarters, say.", badge: "Unencrypted channels only", tone: "partial" },
     ],
     imageAlt: "A cow lies on the sofa with a blanket and popcorn. TV, laptop and phone show the same picture.",
@@ -1373,8 +1437,8 @@ const en: LandingContent = {
     pluginNote: `The plugin is in use on ${usedOn("en")}.${ifLikely(" More systems are being prepared, see the device list.")}`,
     portsTitle: "Ports",
     ports: [
-      { port: "443", body: "Devices and streams" },
-      { port: "8443", body: "Admin and web player" },
+      { port: "443", body: "Devices, streams and the viewers’ site with the web player" },
+      { port: "8443", body: "Admin area, with its own web player" },
       { port: "5000", body: "Telerising interface" },
       { port: "4000", body: "easyEPG interface" },
     ],
@@ -1393,6 +1457,7 @@ const en: LandingContent = {
       { q: "Does my pvr.hts in Kodi work with it?", a: "No. StreamCow does not speak HTSP. Kodi gets its own add-on, pvr.streamcow." },
       { q: "Can I connect my satellite or DVB card?", a: "No, StreamCow does not support tuners. Tvheadend is the right choice for that." },
       { q: "Does StreamCow decrypt anything?", a: "No. Widevine runs in the player on your device. The server only passes the license request to the provider and the answer back." },
+      { q: "Are there subtitles and teletext?", a: "Yes, with the Kodi plugin and all listed providers, as long as the channel offers them. You choose subtitles in the player. PŸUR sends its own only as images, which the plugin does not show; for some channels StreamCow takes them from teletext instead. Teletext has to be switched on at the server." },
       { q: "Why don’t all channels play in VLC?", a: "VLC and most IPTV apps cannot do Widevine. Watch protected channels in Kodi or in the browser." },
       { q: "Do I have to open ports to the internet?", a: "Not at home. To watch while travelling, forward only device port 443. Admin, Telerising and easyEPG are limited to local networks and your allow list." },
     ],

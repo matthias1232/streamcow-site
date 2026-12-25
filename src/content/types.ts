@@ -16,6 +16,8 @@ export interface Clip {
 export interface Shot extends TextItem {
   img: string;
   alt: string;
+  /** Aufnahme in genau dieser Sprache statt in der Sprache der Seite. */
+  lang?: Lang;
 }
 
 export type Tone = "yes" | "part" | "no";
@@ -48,6 +50,7 @@ export interface LandingContent {
     providers: string;
     plex: string;
     kodi: string;
+    web: string;
     pool: string;
     recording: string;
     install: string;
@@ -65,6 +68,8 @@ export interface LandingContent {
     points: TextItem[];
     countries: { code: Country; name: string; items: Provider[] }[];
     rewind: string;
+    /** Untertitel und Videotext mit dem Kodi-Plugin; welcher Anbieter was kann, steht in provider-text.ts. */
+    text: { title: string; body: string; inKodi: string; subtitles: string; teletext: string; depends: string; fromTeletext: string };
     open: string;
     widevine: string;
     extrasTitle: string;
@@ -89,15 +94,19 @@ export interface LandingContent {
     title: string;
     lead: string;
     /** Sprachen des Plugins (nicht der Web-Oberfläche, die kann nur Deutsch und Englisch). */
-    languages: TextItem;
+    languages: TextItem & { shots: Shot[] };
     highlights: {
       rewind: { title: string; lead: string; video: Clip; keysTitle: string; keys: [string, string][]; points: string[]; shots: Shot[] };
       test: { title: string; lead: string; steps: TextItem[]; settings: [string, string][]; shots: Shot[] };
       corner: { title: string; lead: string; labels: [string, string]; points: string[]; shot: Shot };
+      limit: { title: string; lead: string; points: string[]; shot: Shot };
+      live: { title: string; lead: string };
     };
     chapters: { title: string; lead: string; points: string[]; shots: Shot[] }[];
     note: string;
   };
+  /** Seite für Zuschauer (Port 443) mit Webplayer, nicht die Verwaltung. */
+  web: { title: string; lead: string; main: Shot; player: Shot[]; points: TextItem[]; phoneTitle: string; phoneLead: string; phone: Shot[]; moreTitle: string; more: Shot[]; note: string };
   pool: {
     title: string;
     lead: string;

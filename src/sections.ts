@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { content, langNames, langs } from "./content";
 import { mediaLang } from "./content/media";
+import { providerText } from "./content/provider-text";
 import { platformNames } from "./content/platforms";
 import type { Clip, Country, LandingContent, Lang, Shot, Step, TextItem } from "./content/types";
 
@@ -51,8 +52,9 @@ function scene(base: string, name: string, alt: string): string {
 
 /** Echtes Bildschirmfoto je Sprache; Klick vergrößert (ohne JavaScript öffnet sich die Datei). */
 function shot(c: LandingContent, base: string, s: Shot, sizes = "(max-width: 860px) 92vw, 560px"): string {
-  const file = `${base}img/s-${mediaLang(c.lang, s.img)}-${s.img}`;
-  const [w, h] = shotSize(mediaLang(c.lang, s.img), s.img);
+  const from = s.lang ?? mediaLang(c.lang, s.img);
+  const file = `${base}img/s-${from}-${s.img}`;
+  const [w, h] = shotSize(from, s.img);
   return `<figure class="shot"><a href="${file}.webp" data-zoom aria-label="${esc(`${c.zoom}: ${s.title}`)}"><img src="${file}.webp" srcset="${file}-720.webp 720w, ${file}.webp ${w}w" sizes="${sizes}" alt="${esc(s.alt)}" width="${w}" height="${h}" loading="lazy" decoding="async"></a><figcaption><strong>${esc(s.title)}</strong> ${esc(s.body)}</figcaption></figure>`;
 }
 
@@ -79,6 +81,7 @@ export function header(c: LandingContent, base: string, withNav = true): string 
     ["providers", n.providers],
     ["plex", n.plex],
     ["kodi", n.kodi],
+    ["web", n.web],
     ["pool", n.pool],
     ["recording", n.recording],
     ["install", n.install],
@@ -158,12 +161,23 @@ function flag(code: Country, className: string): string {
   return `<svg class="${className}" viewBox="0 0 30 20" aria-hidden="true" focusable="false">${flags[code]}</svg>`;
 }
 
+/** Zwei kurze Zeilen je Anbieter: Untertitel und Videotext mit dem Kodi-Plugin. */
+function textLines(c: LandingContent, name: string): string {
+  const x = c.providers.text;
+  const has = providerText[name];
+  if (!has) throw new Error(`Untertitel/Videotext fehlen in provider-text.ts: ${name}`);
+  const line = (mark: string, label: string, value: string) =>
+    `<li><span class="mark" aria-hidden="true">${mark}</span><span>${esc(label)}: ${esc(value)}</span></li>`;
+  return `<p class="in-kodi">${esc(x.inKodi)}</p><ul class="text-lines">${line("CC", x.subtitles, has.subtitles === "tracks" ? x.depends : x.fromTeletext)}${line("TXT", x.teletext, x.depends)}</ul>`;
+}
+
 function providers(c: LandingContent, base: string): string {
   const p = c.providers;
   return `<section id="providers" class="section section-tint" aria-labelledby="providers-title">
   <div class="wrap">
     ${sectionHead("providers", p.title, p.lead)}
     ${pointList(p.points, "provider-points")}
+    <p class="text-note"><strong>${esc(p.text.title)}</strong> ${esc(p.text.body)}</p>
     <div class="countries">
       ${p.countries
         .map(
@@ -175,7 +189,8 @@ function providers(c: LandingContent, base: string): string {
           <span class="logo"><img src="${base}img/logo-${it.logo}.webp" alt="" width="144" height="144" loading="lazy" decoding="async">${flag(land.code, "flag flag-small")}</span>
           <div><h4>${esc(it.name)}</h4>
           <p>${esc(p.rewind)} ${esc(it.rewind)}</p>${it.extra ? `<p>${esc(it.extra)}</p>` : ""}
-          <p class="${it.open ? "is-open" : ""}">${esc(it.open ? p.open : p.widevine)}</p></div>
+          <p class="${it.open ? "is-open" : ""}">${esc(it.open ? p.open : p.widevine)}</p>
+          ${textLines(c, it.name)}</div>
         </li>`,
           )
           .join("")}</ul>
@@ -272,9 +287,9 @@ function compare(c: LandingContent): string {
 </section>`;
 }
 
-/** Die drei Aushängeschilder des Add-ons: Rewind-Leiste, Verbindungstest, Anzeige rechts oben. */
+/** Die Aushängeschilder des Add-ons: Rewind-Leiste, Verbindungstest, Anzeige rechts oben, Limit-Hinweis. */
 function highlights(c: LandingContent, base: string): string {
-  const { rewind: r, test: t, corner: o } = c.kodi.highlights;
+  const { rewind: r, test: t, corner: o, limit: l, live } = c.kodi.highlights;
   const list = (items: string[]) => `<ul class="dots">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const head = (title: string, lead: string) => `<div class="high-head"><h3>${esc(title)}</h3><p>${esc(lead)}</p></div>`;
   return `<div id="rewind" class="high">
@@ -298,6 +313,12 @@ function highlights(c: LandingContent, base: string): string {
       <div class="corner"><p class="corner-line" aria-hidden="true"><span>3h 0m</span><i>·</i><span>Zattoo AT</span></p>
         <ol>${o.labels.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
         ${shot(c, base, o.shot)}</div>
+    </div>
+    <div id="limit" class="high">
+      ${head(l.title, l.lead)}
+      <div class="notice">${shot(c, base, l.shot, "(max-width: 1200px) 92vw, 1100px")}</div>
+      ${list(l.points)}
+      <div class="aside"><h4>${esc(live.title)}</h4><p>${esc(live.lead)}</p></div>
     </div>`;
 }
 
@@ -308,6 +329,7 @@ function kodi(c: LandingContent, base: string): string {
   <div class="wrap">
     ${sectionHead("kodi", k.title, k.lead)}
     <p class="speaks"><strong>${esc(k.languages.title)}</strong> ${esc(k.languages.body)}</p>
+    <div class="shots shots-3 tongues">${k.languages.shots.map((x) => shot(c, base, x, "(max-width: 860px) 92vw, 370px")).join("")}</div>
     ${highlights(c, base)}
     ${k.chapters
       .map(
@@ -318,6 +340,26 @@ function kodi(c: LandingContent, base: string): string {
       )
       .join("")}
     <p class="fine">${esc(k.note)}</p>
+  </div>
+</section>`;
+}
+
+/** Seite für Zuschauer: Webplayer am Rechner und am Handy, dazu Programm, Geräte und Downloads. */
+function web(c: LandingContent, base: string): string {
+  const w = c.web;
+  return `<section id="web" class="section section-tint" aria-labelledby="web-title">
+  <div class="wrap">
+    ${sectionHead("web", w.title, w.lead)}
+    <div class="web-main">${shot(c, base, w.main, "(max-width: 1200px) 92vw, 1160px")}</div>
+    <div class="shots shots-2">${w.player.map((x) => shot(c, base, x)).join("")}</div>
+    <ul class="plex-points web-points">${w.points.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join("")}</ul>
+    <div class="phones">
+      <div><h3>${esc(w.phoneTitle)}</h3><p>${esc(w.phoneLead)}</p></div>
+      <div class="phone-shots">${w.phone.map((x) => shot(c, base, x, "(max-width: 760px) 70vw, 260px")).join("")}</div>
+    </div>
+    <h3 class="web-more">${esc(w.moreTitle)}</h3>
+    <div class="shots shots-3">${w.more.map((x) => shot(c, base, x, "(max-width: 760px) 92vw, 370px")).join("")}</div>
+    <p class="fine">${esc(w.note)}</p>
   </div>
 </section>`;
 }
@@ -518,6 +560,7 @@ ${demo(c, base)}
 ${providers(c, base)}
 ${plex(c, base)}
 ${kodi(c, base)}
+${web(c, base)}
 ${pool(c, base)}
 ${recording(c, base)}
 ${network(c, base)}

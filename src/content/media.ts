@@ -8,11 +8,16 @@ import type { Lang } from "./types";
  *   Bild  "r-open" → public/img/s-es-r-open.webp und s-es-r-open-720.webp
  *   Video "rewind" → public/video/es-rewind.mp4 und es-rewind.webp
  * Die Web-Oberfläche des Servers gibt es nur auf Deutsch und Englisch, ihre Bilder
- * (add, providers, plexlist, devices, pool, prio, autorec, proxy, dns, now, webguide)
+ * (add, providers, plexlist, devices, pool, prio, autorec, proxy, dns, now, webguide und
+ * die Zuschauerseite mit w-… und m-…)
  * bleiben daher englisch.
  */
 const borrowed: Partial<Record<Lang, { from: Lang; own: string[] }>> = {
-  es: { from: "en", own: [] },
+  es: { from: "en", own: [
+    "zap", "rewind",
+    "pair", "channels", "guide", "past", "show", "pastplay", "247", "teletext", "subs", "settings", "recordings", "timers",
+    "r-open", "r-start", "r-prev", "r-btn", "r-result", "r-taken", "r-corner", "limit",
+  ] },
 };
 
 /** Sprache, aus der Bild oder Video `name` für die Fassung `lang` kommt. */

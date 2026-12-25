@@ -86,7 +86,7 @@ try {
     }
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 
-    for (const width of [320, 390, 768, 861, 1024, 1181, 1440]) {
+    for (const width of [320, 390, 768, 861, 1024, 1181, 1201, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(over <= 0, `${width}px: ${over}px Überlauf`);

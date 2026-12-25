@@ -1,0 +1,27 @@
+// Bilder der Web-Oberfläche: gui.mjs <de|en> (PLAYWRIGHT_MODULE, CHROME_PATH)
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE); const lang=process.argv[2]||'de', D=lang==='de'; if(!D&&lang!=='en') throw new Error('Web-Oberfläche nur de/en');
+process.chdir(process.env.AUFNAHME_DIR);
+const b=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--host-resolver-rules=MAP tv.example.org 127.0.0.1','--no-sandbox']});
+const x=await b.newContext({viewport:{width:1360,height:850},deviceScaleFactor:1.5,ignoreHTTPSErrors:true,locale:D?'de-DE':'en-GB',timezoneId:'Europe/Vienna'}); const p=await x.newPage(); p.setDefaultTimeout(8000);
+await p.addInitScript(l=>{localStorage.setItem('sf.theme','dark');localStorage.setItem('sf.lang',l)},lang);
+const U='https://tv.example.org:8443'; await p.goto(U+'/login'); await p.fill('#username','demo'); await p.fill('#password',process.env.DEMO_PASSWORD); await p.press('#password','Enter'); await p.waitForSelector('.sf-sidebar');
+const S=async(n,f)=>{try{await f();await p.waitForTimeout(700);await p.screenshot({path:`shots/g-${lang}-${n}.png`});console.log('ok',n)}catch(e){console.log('FEHLER',n,String(e).split('\n')[0]);await p.screenshot({path:`shots/g-${lang}-${n}.png`})}};
+const go=async u=>{await p.goto(U+u);await p.waitForTimeout(2200)};
+await S('pool',async()=>{await go('/channels');await p.locator(`button[aria-label*="${D?'Weide 1 HD':'Meadow One HD'}"],button[title*="${D?'Weide 1 HD':'Meadow One HD'}"]`).last().click()});
+await S('proxy',async()=>{await go('/providers');await p.getByRole('button',{name:'Proxy'}).first().click()});
+await S('add',async()=>{await go('/providers');await p.getByRole('button',{name:D?/Provider hinzufügen/:/Add provider/}).first().click()});
+await S('dns',()=>go('/dns'));
+await S('p247',()=>go('/24-7'));
+await S('plexlist',async()=>{await go('/playlists');await p.getByText(D?'24x7 Muhvie Night':'24x7 Moovie Night').first().click();await p.waitForTimeout(1200)});
+await S('live',()=>go('/live'));
+await S('prio',async()=>{await go('/channels');await p.getByRole('tab',{name:D?/Prioritäten/:/Priorit/}).click()});
+await S('guide',()=>go('/guide'));
+await S('lists',()=>go('/channel-lists'));
+await S('now',()=>go('/'));
+await S('autorec',async()=>{await go('/recordings');await p.getByRole('tab',{name:D?/Serienregeln/:/rules/i}).click()});
+await S('rec',()=>go('/recordings'));
+await S('kodi',()=>go('/kodi'));
+await S('devices',()=>go('/devices'));
+await S('teletext',()=>go('/teletext'));
+await S('providers',async()=>{await go('/providers');await p.getByRole('tab',{name:D?/Eigene Quellen/:/Own sources/}).click()});
+await b.close();

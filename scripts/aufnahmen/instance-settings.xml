@@ -1,0 +1,6 @@
+<settings version="2">
+    <setting id="kodi_addon_instance_name">StreamCow</setting>
+    <setting id="kodi_addon_instance_enabled" default="true">true</setting>
+    <setting id="server_url">https://tv.example.org:8443</setting>
+    <setting id="trust_all_certs">true</setting>
+</settings>

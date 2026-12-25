@@ -16,6 +16,7 @@ JavaScript bleibt alles lesbar; die Aufnahmen startet man dann selbst.
 | `plugins/landing.ts` | Kopfdaten, Sitemap, robots.txt, CSS in die Seite |
 | `public/img/` | Bilder (KI-generiert); `s-<Sprache>-<Name>.webp` sind echte Bildschirmfotos |
 | `public/video/` | echte Aufnahmen aus Kodi je Sprache (H.264, stumm) mit Standbild |
+| `scripts/aufnahmen/` | nimmt Bildschirmfotos und Videos aus einem Demo-Kodi neu auf |
 | `src/fonts/` | Bricolage Grotesque und Figtree (SIL OFL, Lizenztexte liegen bei) |
 
 ## Befehle
@@ -49,8 +50,9 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 - Bildschirmfotos und Videos stammen aus echtem Kodi mit `pvr.streamcow` und einem echten Server,
   aber nur mit erfundenen Sendern und Beispieladressen. Nie echte Sender, Konten,
   IP-Adressen oder Tokens zeigen. Jedes Bild gibt es als `.webp` und `-720.webp`.
-- Spanisch zeigt vorerst die englischen Aufnahmen. Neue spanische Dateien ablegen und ihren
-  Namen in `src/content/media.ts` eintragen.
+- Aufnahmen aus Kodi entstehen mit `scripts/aufnahmen/` (Anleitung dort), je Sprache eigene.
+  Bilder der Web-Oberfläche zeigt Spanisch auf Englisch; was es auf Spanisch gibt, steht in
+  `src/content/media.ts`.
 - Das Kodi-Plugin gibt es auf Deutsch, Englisch und Spanisch, die Web-Oberfläche des Servers
   nur auf Deutsch und Englisch. Spanische Texte: neutral, tú-Form.
 - Geräte nur in `src/content/platforms.ts` pflegen, als Gerätenamen statt Architektur-Kürzel.

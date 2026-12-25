@@ -22,6 +22,7 @@ const es: LandingContent = {
     providers: "Proveedores",
     plex: "Plex",
     kodi: "Kodi",
+    web: "Navegador",
     pool: "Respaldo",
     recording: "Grabaciones",
     install: "Instalación",
@@ -58,7 +59,7 @@ const es: LandingContent = {
     title: "Joyn, ORF ON, waipu.tv, Zattoo y tu lista. Todo junto.",
     lead: "Entras con tu propia cuenta y StreamCow trae los canales y la guía. A partir de ahí solo importa qué dan, no en qué aplicación.",
     points: [
-      { title: "Retroceder", body: "Hasta donde permita el proveedor: horas en unos, días en otros." },
+      { title: "Rebobinar", body: "Hasta donde permita el proveedor: horas en unos, días en otros." },
       { title: "Guía incluida", body: "La programación viene con los canales y se completa con otras fuentes." },
       { title: "Se cubren entre sí", body: "Si varios proveedores tienen un canal y uno falla, sigue el siguiente." },
       { title: "Su propia ruta de red", body: "Directa, por proxy o con SmartDNS, a elegir para cada proveedor." },
@@ -95,7 +96,16 @@ const es: LandingContent = {
         ],
       },
     ],
-    rewind: "Retroceso: unos",
+    rewind: "Rebobinado: unos",
+    text: {
+      title: "Subtítulos y teletexto con el plugin de Kodi",
+      body: "Los subtítulos se eligen en el reproductor; el teletexto se abre sobre el canal. Ambos dependen del canal, porque no todos los ofrecen. El teletexto se activa en el servidor.",
+      inKodi: "En el plugin de Kodi",
+      subtitles: "Subtítulos",
+      teletext: "Teletexto",
+      depends: "según el canal",
+      fromTeletext: "algunos canales, desde el teletexto",
+    },
     open: "Sin cifrar, también funciona en VLC",
     widevine: "Widevine: Kodi o navegador",
     extrasTitle: "¿Falta el tuyo? Tráelo.",
@@ -118,11 +128,11 @@ const es: LandingContent = {
       {
         img: "providers",
         title: "Tres listas propias",
-        body: "Cada fuente tiene su tarjeta con estado, canales y tiempo de retroceso.",
+        body: "Cada fuente tiene su tarjeta con estado, canales y tiempo de rebobinado.",
         alt: "Página de proveedores con tres listas propias en forma de tarjetas."
       },
     ],
-    note: "La selección sigue creciendo. Los tiempos de retroceso se midieron durante el desarrollo y pueden variar según el canal y la suscripción. Tu suscripción determina qué canales ves. Los nombres y logos pertenecen a sus dueños; StreamCow es independiente y no está vinculado a ningún proveedor.",
+    note: "La selección sigue creciendo. Los tiempos de rebobinado se midieron durante el desarrollo y pueden variar según el canal y la suscripción. Tu suscripción determina qué canales ves. Los nombres y logos pertenecen a sus dueños; StreamCow es independiente y no está vinculado a ningún proveedor.",
   },
   plex: {
     title: "Crea tu propio canal de TV.",
@@ -163,18 +173,23 @@ const es: LandingContent = {
   },
   kodi: {
     title: "Un plugin de Kodi que va un paso por delante.",
-    lead: "pvr.streamcow reúne canales, guía, grabaciones y reproductor en un solo complemento. Todas las imágenes son capturas reales de Kodi 21; solo los canales son inventados.",
+    lead: "pvr.streamcow reúne canales, guía, grabaciones y reproductor en un solo add-on. Todas las imágenes son capturas reales de Kodi 21; solo los canales son inventados.",
     languages: {
       title: "Habla español, inglés y alemán",
-      body: "Todo el plugin, incluida la barra de retroceso, sigue el idioma que tengas en Kodi.",
+      body: "Todo el plugin, incluida la barra de rebobinado, sigue el idioma que tengas en Kodi.",
+      shots: [
+        { img: "r-lang", lang: "es", title: "Español", body: "La misma barra de rebobinado con Kodi en español.", alt: "Barra de rebobinado en Kodi con textos en español." },
+        { img: "r-lang", lang: "en", title: "English", body: "La misma barra de rebobinado con Kodi en inglés.", alt: "Barra de rebobinado en Kodi con textos en inglés." },
+        { img: "r-lang", lang: "de", title: "Deutsch", body: "La misma barra de rebobinado con Kodi en alemán.", alt: "Barra de rebobinado en Kodi con textos en alemán." },
+      ],
     },
     highlights: {
       rewind: {
-        title: "La barra de retroceso. Vuelve a lo bueno.",
-        lead: "Pulsa una vez a la izquierda y todo el programa aparece como línea de tiempo bajo la imagen. Ves dónde estás, a dónde vas a saltar y hasta dónde puedes retroceder.",
+        title: "La barra de rebobinado. Vuelve a lo bueno.",
+        lead: "Pulsa una vez a la izquierda y todo el programa aparece como línea de tiempo bajo la imagen. Ves dónde estás, a dónde vas a saltar y hasta dónde puedes rebobinar.",
         video: {
           name: "rewind",
-          alt: "Grabación de pantalla de Kodi: se abre la barra de retroceso, la marca de destino va hacia atrás, salta al inicio del programa anterior y la reproducción sigue desde ahí.",
+          alt: "Grabación de pantalla de Kodi: se abre la barra de rebobinado, la marca de destino va hacia atrás, salta al inicio del programa anterior y la reproducción sigue desde ahí.",
           caption: "Abre la barra, elige un punto y pulsa OK. Grabación real de Kodi.",
         },
         keysTitle: "Cómo se usa",
@@ -187,7 +202,7 @@ const es: LandingContent = {
         ],
         points: [
           "Se detiene en cada cambio de programa, para que no te pases del inicio",
-          "Abarca todo el tiempo de retroceso, mucho más allá del programa actual",
+          "Abarca todo el tiempo de rebobinado, mucho más allá del programa actual",
           "También funciona con la rueda del ratón; “Atrás” cancela",
         ],
         shots: [
@@ -195,35 +210,35 @@ const es: LandingContent = {
             img: "r-open",
             title: "Elige el destino",
             body: "Blanco es la reproducción, amarillo el destino, rojo el directo.",
-            alt: "Barra de retroceso con la hora de reproducción, la marca amarilla de destino, el tamaño del salto y el inicio de la ventana."
+            alt: "Barra de rebobinado con la hora de reproducción, la marca amarilla de destino, el tamaño del salto y el inicio de la ventana."
           },
           {
             img: "r-start",
             title: "▲ Inicio del programa",
             body: "Una pulsación y el destino está en el primer minuto.",
-            alt: "Barra de retroceso con la marca de destino a la izquierda del todo, al inicio del programa."
+            alt: "Barra de rebobinado con la marca de destino a la izquierda del todo, al inicio del programa."
           },
           {
             img: "r-prev",
             title: "▲ ▲ El programa anterior",
             body: "Más atrás, sin abrir la guía.",
-            alt: "Barra de retroceso con el programa anterior y su hora de inicio."
+            alt: "Barra de rebobinado con el programa anterior y su hora de inicio."
           },
         ],
       },
       test: {
         title: "¿Se corta? Haz una prueba y sigue viendo.",
-        lead: "El botón de calidad está en la barra del reproductor. Mide la conexión con tu servidor, sugiere los valores adecuados y los aplica con solo pulsar un botón, en pleno programa.",
+        lead: "El botón de calidad está en la barra del reproductor. Mide la conexión con tu servidor, recomienda los valores adecuados y los aplica con solo pulsar un botón, en pleno programa.",
         steps: [
           { title: "Probar", body: "Latencia, variación, pérdidas y velocidad, medidas hasta tu servidor." },
-          { title: "Aplicar la recomendación", body: "La calidad, el búfer y el modo hotel se ajustan a tu conexión." },
+          { title: "Aplicar la recomendación", body: "La calidad, el búfer y el modo para conexiones inestables se ajustan solos." },
           { title: "Seguir viendo", body: "El canal se reabre un momento. Un programa ya emitido sigue en el mismo punto." },
         ],
         settings: [
           ["Calidad", "Automática, la mejor, la más baja o fija, de 240p a 8K"],
           ["Búfer adicional", "De 0 a 60 segundos de reserva contra cortes breves"],
-          ["Modo hotel", "Reintenta con más paciencia cuando el wifi falla"],
-          ["Automático", "Baja un nivel por sí solo tras varias pausas de carga"],
+          ["Conexión inestable", "Por ejemplo, en un hotel: reintenta con más paciencia"],
+          ["Automática", "Baja un nivel por sí solo tras varias pausas de carga"],
         ],
         shots: [
           {
@@ -241,21 +256,21 @@ const es: LandingContent = {
           {
             img: "r-taken",
             title: "Aplicado",
-            body: "El búfer y el modo hotel ya están ajustados.",
-            alt: "La misma ventana con los valores recomendados."
+            body: "Los valores recomendados ya están puestos.",
+            alt: "La misma ventana, con la calidad y el búfer según la recomendación."
           },
           {
             img: "settings",
             title: "O ajústalo con calma",
             body: "Vale para todos los canales de este dispositivo.",
-            alt: "Ajustes del complemento StreamCow en Kodi."
+            alt: "Ajustes del add-on StreamCow en Kodi."
           },
         ],
       },
       corner: {
         title: "¿Quién emite ahora? Mira arriba a la derecha.",
-        lead: "Debajo del reloj, el reproductor muestra dos cosas de un vistazo: cuánto puedes retroceder en este canal y de qué proveedor viene la imagen en este momento.",
-        labels: ["Hasta aquí puedes retroceder", "Esta fuente se está reproduciendo"],
+        lead: "Debajo del reloj, el reproductor muestra dos cosas de un vistazo: cuánto puedes rebobinar en este canal y de qué proveedor viene la imagen en este momento.",
+        labels: ["Hasta aquí puedes rebobinar", "Esta fuente se está reproduciendo"],
         points: [
           "El tiempo corresponde exactamente a este canal",
           "Si otra fuente toma el relevo, el nombre cambia en menos de un minuto",
@@ -267,6 +282,25 @@ const es: LandingContent = {
           body: "Siete días hacia atrás, desde una lista propia.",
           alt: "Detalle del reproductor de Kodi: hora, final del programa y, debajo, “7d 0h 0m · Eigene Playlists”."
         },
+      },
+      limit: {
+        title: "¿Límite alcanzado? Kodi te dice quién está viendo.",
+        lead: "Si has puesto un límite de transmisiones y está agotado, no te quedas adivinando ante una pantalla negra. En pocos segundos aparece el motivo arriba a la derecha, con el dispositivo y el canal que ocupan la plaza.",
+        points: [
+          "Cuando queda una plaza libre, el canal empieza solo",
+          "El otro dispositivo sigue reproduciendo, no se echa a nadie",
+          "¿No quieres esperar? Atrás cancela",
+        ],
+        shot: {
+          img: "limit",
+          title: "Una transmisión permitida, la tiene la cocina",
+          body: "Allí se ve Pradera 2 HD. Es la esquina superior derecha de la pantalla, ampliada.",
+          alt: "Detalle de Kodi, texto pequeño sobre negro: límite alcanzado, 1 de 1 transmisión en uso, en uso: Cocina (Pradera 2 HD).",
+        },
+      },
+      live: {
+        title: "El directo sigue su curso.",
+        lead: "El plugin nunca avanza ni rebobina por su cuenta; eso solo lo haces tú. Si un canal se bloquea de verdad, espera un momento y lo vuelve a abrir.",
       },
     },
     chapters: [
@@ -359,12 +393,42 @@ const es: LandingContent = {
             img: "subs",
             title: "Subtítulos",
             body: "Con un color por personaje si la fuente lo ofrece.",
-            alt: "Escena de película con un subtítulo amarillo en Kodi."
+            alt: "Escena de película con un subtítulo en Kodi."
           },
         ],
       },
     ],
-    note: "Los puntos, el tiempo de retroceso y los botones adicionales aparecen en Estuary, la apariencia estándar de Kodi. El nivel HDCP de la pantalla solo se puede medir en Android.",
+    note: "Los puntos, el tiempo de rebobinado y los botones adicionales aparecen en Estuary, la apariencia estándar de Kodi. El nivel HDCP de la pantalla solo se puede medir en Android.",
+  },
+  web: {
+    title: "¿Sin Kodi a mano? Abre el navegador.",
+    lead: "Tus espectadores tienen su propia página, separada de la administración. Inician sesión, eligen un canal y a ver la tele. Sin aplicación ni add-on.",
+    main: { img: "w-player", title: "A la izquierda los canales, a la derecha la imagen", body: "Busca por nombre, número o programa. La barra bajo cada canal muestra cuánto lleva el programa.", alt: "Reproductor web en el navegador, en inglés: lista con canales inventados y, al lado, la imagen con línea de tiempo y controles." },
+    player: [
+      { img: "w-back", title: "Rebobina en la línea de tiempo", body: "Pasa el ratón para ver qué se emitió; un clic lo reproduce desde el principio.", alt: "Reproductor web con un programa ya emitido: en la línea de tiempo se ven la imagen, el título y la hora de un programa anterior." },
+      { img: "w-panel", title: "La guía del canal, al lado", body: "Elige un programa ya emitido y empieza.", alt: "Reproductor web con la guía abierta; los programas anteriores llevan la marca Replay." },
+    ],
+    points: [
+      { title: "Todo en una barra", body: "Pausa, 10 segundos atrás, volver al directo, canal siguiente, volumen, imagen en imagen y pantalla completa." },
+      { title: "También teletexto y subtítulos", body: "En los canales que los tienen. El teletexto se abre sobre la imagen, con número de página y teclas de colores." },
+      { title: "Un espacio propio", body: "Tu paquete, lo que se está reproduciendo y tus propias grabaciones. Desde aquí puedes detener lo que esté en marcha." },
+      { title: "Acceso para otras aplicaciones", body: "Si el paquete lo permite, cada espectador crea sus accesos para VLC y aplicaciones IPTV." },
+    ],
+    phoneTitle: "Cabe en el bolsillo",
+    phoneLead: "En el móvil, el menú baja al pie de la pantalla y la lista de canales entra desde un lado.",
+    phone: [
+      { img: "m-login", title: "Iniciar sesión", body: "Nombre y contraseña, nada más.", alt: "Página de inicio de sesión en un móvil, en inglés, con usuario y contraseña." },
+      { img: "m-rail", title: "Lista de canales", body: "Un toque y cambias.", alt: "Lista de canales del reproductor web en un móvil, en inglés." },
+      { img: "m-player", title: "Reproductor", body: "Con línea de tiempo y todos los botones.", alt: "Reproductor web en un móvil con la imagen en marcha, línea de tiempo y controles." },
+      { img: "m-guide", title: "Ahora y después", body: "De aquí, directo al canal.", alt: "Guía en un móvil, en inglés, con los programas actuales y siguientes." },
+    ],
+    moreTitle: "Y todo lo demás",
+    more: [
+      { img: "w-guide", title: "Guía de todos los canales", body: "Ahora y después, o el día entero en una parrilla.", alt: "Página de la guía, en inglés, con los programas actuales y siguientes de nueve canales inventados." },
+      { img: "w-devices", title: "Vincula tu televisor", body: "Escribe el código de la pantalla y listo. Aquí también cambias el nombre o quitas dispositivos.", alt: "Página de dispositivos, en inglés, con un campo para el código y dos dispositivos vinculados." },
+      { img: "w-downloads", title: "Consigue el plugin de Kodi", body: "La dirección para Kodi, con instrucciones paso a paso.", alt: "Página de descargas, en inglés, con la dirección de ejemplo del repositorio de Kodi y cuatro pasos de instalación." },
+    ],
+    note: "Las secciones que ve cada espectador dependen del paquete que le asignes. La página de los espectadores está en inglés y alemán, todavía no en español; por eso las imágenes están en inglés. Los canales cifrados necesitan un navegador con Widevine.",
   },
   pool: {
     title: "¿Se fue la fuente? La imagen se queda.",
@@ -381,13 +445,13 @@ const es: LandingContent = {
       { title: "Al sintonizar", body: "Si la primera fuente tarda en responder, la siguiente ya se prueba en paralelo." },
       { title: "En plena película", body: "Si falla una fuente, el reproductor continúa con la siguiente. Puede haber un corte breve." },
       { title: "Cuando todo está ocupado", body: "StreamCow sabe cuántos streams permite cada acceso y pasa al siguiente acceso o a la siguiente fuente." },
-      { title: "Al retroceder", body: "Si la primera fuente no llega lo bastante atrás, entra una que sí llegue." },
+      { title: "Al rebobinar", body: "Si la primera fuente no llega lo bastante atrás, entra una que sí llegue." },
     ],
     shots: [
       {
         img: "pool",
         title: "Un canal, tres fuentes",
-        body: "Arrastra para cambiar el orden; cada fuente muestra su calidad y su tiempo de retroceso.",
+        body: "Arrastra para cambiar el orden; cada fuente muestra su calidad y su tiempo de rebobinado.",
         alt: "Lista de canales en el navegador con un canal abierto que muestra tres fuentes por prioridad."
       },
       {
@@ -405,7 +469,7 @@ const es: LandingContent = {
     cols: ["Fuente sin cifrar", "Solo con Widevine"],
     rows: [
       ["Programa futuro", ["yes", "Se programa desde Kodi o el navegador"], ["no", "Ver sí, grabar no"]],
-      ["Programa en curso", ["yes", "El comienzo que te perdiste se añade después"], ["no", "Ver y retroceder"]],
+      ["Programa en curso", ["yes", "El comienzo que te perdiste se añade después"], ["no", "Ver y rebobinar"]],
       ["Ya emitido", ["yes", "Desde la guía de Kodi, hasta 3 días atrás, según el alcance de la fuente"], ["no", "Ver mientras la fuente lo ofrezca"]],
       ["Serie completa", ["yes", "Regla por título, canal y día de la semana en el navegador"], ["no", "Sin grabación"]],
     ],
@@ -524,7 +588,7 @@ const es: LandingContent = {
         ],
       },
       {
-        title: "Retroceder y grabar",
+        title: "Rebobinar y grabar",
         rows: [
           ["Pausa y timeshift", ["yes", "Desde que sintonizas, con búfer en el servidor"], ["yes", "También antes de sintonizar, desde la ventana de la fuente"]],
           ["Ver un programa pasado desde la guía", ["no", "Solo lo que se grabó"], ["yes", "De horas a días atrás, según la fuente"]],
@@ -542,7 +606,7 @@ const es: LandingContent = {
           ["Varias fuentes por canal", ["yes", "Varios servicios con prioridad"], ["yes", "Un grupo; los canales iguales se encuentran solos"]],
           ["Fuente ocupada", ["yes", "Siguiente sintonizador libre"], ["yes", "Siguiente acceso, luego siguiente fuente"]],
           ["Falla la fuente", ["yes", "Prueba el siguiente servicio"], ["yes", "Al sintonizar y durante la reproducción"]],
-          ["Ordenar fuentes por calidad", ["part", "Prioridad a mano"], ["yes", "Por resolución, fotogramas, bitrate, audio y retroceso"]],
+          ["Ordenar fuentes por calidad", ["part", "Prioridad a mano"], ["yes", "Por resolución, fotogramas, bitrate, audio y rebobinado"]],
           ["Números fijos y favoritos", ["yes", "Números y etiquetas"], ["yes", "Números, favoritos, rango 24/7"]],
           ["Canales desaparecidos", ["part", "Quedan como servicio"], ["yes", "Conservan su lugar y vuelven solos"]],
           ["Sugerencias con IA", ["no", "No"], ["yes", "Opcional, con tu propio servicio"]],
@@ -570,14 +634,14 @@ const es: LandingContent = {
       {
         title: "Dispositivos y reproducción",
         rows: [
-          ["Kodi", ["yes", "pvr.hts"], ["yes", "Complemento propio, pvr.streamcow"]],
-          ["Idiomas del plugin de Kodi", ["yes", "Muchos, traducidos por la comunidad de Kodi"], ["yes", "Español, inglés y alemán, también en la barra de retroceso"]],
-          ["Dispositivos para el plugin de Kodi", ["yes", "Donde Kodi ofrezca el complemento"], ["part", usedOn("es")]],
+          ["Kodi", ["yes", "pvr.hts"], ["yes", "Add-on propio, pvr.streamcow"]],
+          ["Idiomas del plugin de Kodi", ["yes", "Muchos, traducidos por la comunidad de Kodi"], ["yes", "Español, inglés y alemán, también en la barra de rebobinado"]],
+          ["Dispositivos para el plugin de Kodi", ["yes", "Donde Kodi ofrezca el add-on"], ["part", usedOn("es")]],
           ["Conectar un dispositivo", ["part", "Dirección, usuario, contraseña"], ["yes", "Confirmas un código o código QR"]],
           ["Camino al dispositivo", ["yes", "HTSP y HTTP"], ["yes", "DASH y HLS por HTTPS"]],
           ["Elegir la calidad", ["part", "Mediante perfiles de streaming"], ["yes", "Automática, de 240p a 8K, para HLS y DASH"]],
           ["Prueba de conexión en el reproductor", ["no", "No"], ["yes", "Latencia, variación, pérdidas, velocidad y recomendación"]],
-          ["Reproductor web", ["part", "Sencillo, depende del navegador y el perfil"], ["yes", "Retroceso, teletexto, Widevine, audio Dolby"]],
+          ["Reproductor web", ["part", "Sencillo, depende del navegador y el perfil"], ["yes", "Rebobinado, teletexto, Widevine, audio Dolby"]],
           ["Otras aplicaciones", ["yes", "HTSP, M3U, XMLTV"], ["yes", "M3U, XMLTV y un acceso Xtream"]],
           ["Transcodificación en vivo", ["yes", "Sí, con perfiles"], ["part", "Los canales de TV van tal cual; solo Plex si hace falta"]],
         ],
@@ -624,8 +688,8 @@ const es: LandingContent = {
     title: "Mira donde quieras.",
     lead: "Vincula un dispositivo una vez y ahí están los canales, la guía y las grabaciones.",
     items: [
-      { title: "Kodi", body: "Complemento propio para dispositivos de TV, sticks y PC. Las actualizaciones llegan de tu servidor.", badge: "También canales con Widevine", tone: "yes" },
-      { title: "Navegador", body: "El reproductor web forma parte de la interfaz, con retroceso, teletexto y audio Dolby. Para canales protegidos usa, por ejemplo, Chrome o Edge.", badge: "También canales con Widevine", tone: "yes" },
+      { title: "Kodi", body: "Add-on propio para dispositivos de TV, sticks y PC. Las actualizaciones llegan de tu servidor.", badge: "También canales con Widevine", tone: "yes" },
+      { title: "Navegador", body: "Los espectadores tienen su propia página con reproductor web, con rebobinado, teletexto y audio Dolby. Para canales protegidos usa, por ejemplo, Chrome o Edge.", badge: "También canales con Widevine", tone: "yes" },
       { title: "VLC y aplicaciones IPTV", body: "Por M3U o con un acceso Xtream, por ejemplo para TiviMate o IPTV Smarters.", badge: "Solo canales sin cifrar", tone: "partial" },
     ],
     imageAlt: "Una vaca descansa en el sofá con una manta y palomitas. La TV, el portátil y el teléfono muestran la misma imagen.",
@@ -640,7 +704,7 @@ const es: LandingContent = {
   install: {
     title: "Así de fácil será la instalación.",
     lead: "Necesitas un equipo Linux con Docker y Docker Compose al que lleguen tus dispositivos.",
-    status: "Aún no disponible: el código fuente y el complemento de Kodi no se han publicado. Así será la instalación cuando lo estén.",
+    status: "Aún no disponible: el código fuente y el add-on de Kodi no se han publicado. Así será la instalación cuando lo estén.",
     serverTitle: "Servidor",
     server: [
       { title: "Obtener StreamCow", body: "Clona el repositorio y entra en la carpeta deploy. La dirección aparecerá aquí cuando sea público." },
@@ -651,14 +715,14 @@ const es: LandingContent = {
     pluginTitle: "Kodi",
     plugin: [
       { title: "Añadir el repositorio", body: "Introduce https://<server>/repo/ como fuente de archivos e instala StreamCow desde ahí." },
-      { title: "Indicar el servidor", body: "En los ajustes del complemento, por ejemplo https://<server>." },
+      { title: "Indicar el servidor", body: "En los ajustes del add-on, por ejemplo https://<server>." },
       { title: "Confirmar el código", body: "Kodi muestra un código y tú lo confirmas en la interfaz. Listo." },
     ],
     pluginNote: `El plugin ya se usa en ${usedOn("es")}.${ifLikely(" Hay más sistemas en preparación, mira la lista de dispositivos.")}`,
     portsTitle: "Puertos",
     ports: [
-      { port: "443", body: "Dispositivos y streams" },
-      { port: "8443", body: "Administración y reproductor web" },
+      { port: "443", body: "Dispositivos, streams y la página de los espectadores con el reproductor web" },
+      { port: "8443", body: "Administración, con su propio reproductor web" },
       { port: "5000", body: "Interfaz de Telerising" },
       { port: "4000", body: "Interfaz de easyEPG" },
     ],
@@ -670,13 +734,14 @@ const es: LandingContent = {
     items: [
       { q: "¿Qué proveedores son compatibles?", a: "Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV de A1 en Austria, Teleboy y Yallo. A eso se suman fuentes M3U y Xtream y los proveedores que configures en Telerising." },
       { q: "¿En qué dispositivos funciona el plugin de Kodi?", a: `Ya se usa en ${usedOn("es")}.${ifLikely(` También debería funcionar aquí, aunque no está probado y aún no hay paquete: ${platformNames("likely", "es").join(", ")}.`)} Los canales cifrados necesitan Widevine en el dispositivo.` },
-      { q: "¿En qué idiomas está StreamCow?", a: "El plugin de Kodi está en español, inglés y alemán, incluida la barra de retroceso, y sigue el idioma de Kodi. La interfaz web del servidor está en inglés y alemán; por ahora no hay versión en español." },
+      { q: "¿En qué idiomas está StreamCow?", a: "El plugin de Kodi está en español, inglés y alemán, incluida la barra de rebobinado, y sigue el idioma de Kodi. La interfaz web del servidor está en inglés y alemán; por ahora no hay versión en español." },
       { q: "¿Los canales de Plex emiten todo el tiempo y gastan tráfico?", a: "No. Solo se mantienen la programación y un pequeño índice de lo que viene. El stream empieza cuando alguien lo pide y termina poco después de que se apague el último dispositivo." },
-      { q: "¿Cuándo podré descargar StreamCow?", a: "Todavía no hay fecha. En cuanto el código fuente y el complemento de Kodi sean públicos, los enlaces estarán en esta página." },
+      { q: "¿Cuándo podré descargar StreamCow?", a: "Todavía no hay fecha. En cuanto el código fuente y el add-on de Kodi sean públicos, los enlaces estarán en esta página." },
       { q: "¿Necesito una suscripción?", a: "Para los canales de un proveedor, sí, si ese proveedor la exige. StreamCow no incluye canales. Usa tus propias cuentas, tus listas y tu servidor Plex." },
-      { q: "¿Sirve mi pvr.hts de Kodi?", a: "No. StreamCow no habla HTSP. Para Kodi existe un complemento propio, pvr.streamcow." },
+      { q: "¿Sirve mi pvr.hts de Kodi?", a: "No. StreamCow no habla HTSP. Para Kodi existe un add-on propio, pvr.streamcow." },
       { q: "¿Puedo conectar mi tarjeta de satélite o DVB?", a: "No, StreamCow no admite sintonizadores. Para eso, Tvheadend es la opción correcta." },
       { q: "¿StreamCow descifra algo?", a: "No. Widevine funciona en el reproductor de tu dispositivo. El servidor solo pasa la petición de licencia al proveedor y te devuelve la respuesta." },
+      { q: "¿Hay subtítulos y teletexto?", a: "Sí, con el plugin de Kodi y con todos los proveedores de la lista, siempre que el canal los ofrezca. Los subtítulos se eligen en el reproductor. PŸUR envía los suyos solo como imágenes, que el plugin no muestra; en algunos canales, StreamCow los toma del teletexto. El teletexto hay que activarlo en el servidor." },
       { q: "¿Por qué no todos los canales funcionan en VLC?", a: "VLC y la mayoría de las aplicaciones IPTV no admiten Widevine. Los canales protegidos se ven en Kodi o en el navegador." },
       { q: "¿Tengo que abrir puertos a internet?", a: "En casa no. Si quieres ver la TV cuando estás fuera, redirige solo el puerto 443 de los dispositivos. La administración, Telerising y easyEPG están limitados a redes locales y a tu lista de permitidos." },
     ],

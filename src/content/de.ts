@@ -22,6 +22,7 @@ const de: LandingContent = {
     providers: "Anbieter",
     plex: "Plex",
     kodi: "Kodi",
+    web: "Browser",
     pool: "Ausfallschutz",
     recording: "Aufnahmen",
     install: "Installation",
@@ -118,6 +119,15 @@ const de: LandingContent = {
       },
     ],
     rewind: "Zurückspulen: rund",
+    text: {
+      title: "Untertitel und Videotext mit dem Kodi-Plugin",
+      body: "Untertitel wählst du im Player, der Videotext öffnet sich über dem Sender. Beides hängt vom Sender ab, denn nicht jeder bietet es an. Videotext schaltest du auf dem Server ein.",
+      inKodi: "Im Kodi-Plugin",
+      subtitles: "Untertitel",
+      teletext: "Videotext",
+      depends: "je nach Sender",
+      fromTeletext: "einige Sender, aus dem Videotext",
+    },
     open: "Unverschlüsselt, läuft auch in VLC",
     widevine: "Widevine: Kodi oder Browser",
     extrasTitle: "Dein Anbieter fehlt? Bring ihn mit.",
@@ -199,7 +209,7 @@ const de: LandingContent = {
       img: "247",
       title: "Der Sender im Kodi-Programm",
       body: "Kanal 10 bis 12 kommen aus Plex, mit eigener Gruppe und eigenem Programm.",
-      alt: "Kodi-Programmführer mit drei 24/7-Sender aus Plex mit Folgen und Filmen."
+      alt: "Kodi-Programmführer mit drei 24/7-Sendern aus Plex mit Folgen und Filmen."
     }
   ],
     points: [
@@ -216,7 +226,12 @@ const de: LandingContent = {
     lead: "pvr.streamcow bringt Sender, Programm, Aufnahmen und Player in einem Add-on mit. Alle Bilder sind echte Aufnahmen aus Kodi 21, nur die Sender sind erfunden.",
     languages: {
       title: "Spricht Deutsch, Englisch und Spanisch",
-      body: "Das ganze Plugin samt Rewind-Leiste folgt der Sprache, die du in Kodi eingestellt hast."
+      body: "Das ganze Plugin samt Rewind-Leiste folgt der Sprache, die du in Kodi eingestellt hast.",
+      shots: [
+        { img: "r-lang", lang: "de", title: "Deutsch", body: "Dieselbe Rewind-Leiste, Kodi auf Deutsch gestellt.", alt: "Rewind-Leiste in Kodi, Beschriftung auf Deutsch." },
+        { img: "r-lang", lang: "en", title: "English", body: "Dieselbe Rewind-Leiste, Kodi auf Englisch gestellt.", alt: "Rewind-Leiste in Kodi, Beschriftung auf Englisch." },
+        { img: "r-lang", lang: "es", title: "Español", body: "Dieselbe Rewind-Leiste, Kodi auf Spanisch gestellt.", alt: "Rewind-Leiste in Kodi, Beschriftung auf Spanisch." },
+      ],
     },
     highlights: {
       rewind: {
@@ -286,7 +301,7 @@ const de: LandingContent = {
           },
           {
             title: "Empfehlung übernehmen",
-            body: "Qualität, Puffer und Hotel-Modus stellen sich passend ein."
+            body: "Qualität, Puffer und „Instabile Verbindung“ stellen sich passend ein."
           },
           {
             title: "Weiterschauen",
@@ -303,7 +318,7 @@ const de: LandingContent = {
             "0 bis 60 Sekunden Vorrat gegen kurze Aussetzer"
           ],
           [
-            "Hotel-Modus",
+            "Instabile Verbindung",
             "Lädt geduldiger nach, wenn das WLAN wackelt"
           ],
           [
@@ -327,8 +342,8 @@ const de: LandingContent = {
           {
             img: "r-taken",
             title: "Übernommen",
-            body: "Puffer und Hotel-Modus sind gesetzt.",
-            alt: "Dasselbe Fenster, die empfohlenen Werte sind eingetragen."
+            body: "Die empfohlenen Werte sind eingetragen.",
+            alt: "Dasselbe Fenster, Qualität und Puffer stehen auf der Empfehlung."
           },
           {
             img: "settings",
@@ -356,7 +371,26 @@ const de: LandingContent = {
           body: "Sieben Tage zurück, geliefert von einer eigenen Playlist.",
           alt: "Ausschnitt aus dem Kodi-Player: Uhrzeit, Ende der Sendung, darunter „7d 0h 0m · Eigene Playlists“."
         }
-      }
+      },
+      limit: {
+        title: "Limit erreicht? Kodi sagt dir, wer gerade schaut.",
+        lead: "Hast du ein Stream-Limit gesetzt und es ist ausgeschöpft, rätselst du nicht vor einem schwarzen Bild. Nach wenigen Sekunden steht rechts oben der Grund, samt Gerät und Sender, die den Platz belegen.",
+        points: [
+          "Wird ein Platz frei, startet der Sender von selbst",
+          "Das andere Gerät läuft weiter, niemand fliegt raus",
+          "Keine Lust zu warten? Zurück bricht ab",
+        ],
+        shot: {
+          img: "limit",
+          title: "Ein Stream erlaubt, die Küche hat ihn",
+          body: "Dort läuft Weide 2 HD. Zu sehen ist die Ecke rechts oben, vergrößert.",
+          alt: "Ausschnitt aus Kodi, kleiner Text auf Schwarz: Limit erreicht, 1 von 1 Stream aktiv, läuft auf: Küche (Weide 2 HD).",
+        },
+      },
+      live: {
+        title: "Live läuft durch.",
+        lead: "Das Plugin spult nie von selbst vor oder zurück, das machst nur du. Hängt ein Sender wirklich, bekommt er kurz Zeit und wird dann neu geöffnet.",
+      },
     },
     chapters: [
       {
@@ -448,12 +482,42 @@ const de: LandingContent = {
             img: "subs",
             title: "Untertitel",
             body: "Farbig nach Sprecher, wenn die Quelle es liefert.",
-            alt: "Filmszene mit gelbem Untertitel in Kodi."
+            alt: "Filmszene mit Untertitel in Kodi."
           }
         ]
       }
     ],
     note: "Punkte, Rückspultiefe und Zusatzknöpfe erscheinen in Kodis Standard-Skin Estuary. Der HDCP-Wert des Bildschirms ist nur unter Android messbar."
+  },
+  web: {
+    title: "Kein Kodi zur Hand? Dann im Browser.",
+    lead: "Deine Zuschauer bekommen eine eigene Seite, getrennt von der Verwaltung. Anmelden, Sender wählen, schauen. Ohne App und ohne Add-on.",
+    main: { img: "w-player", title: "Links die Sender, rechts das Bild", body: "Suche nach Name, Nummer oder Sendung. Der Balken unter jedem Sender zeigt, wie weit die Sendung ist.", alt: "Webplayer im Browser: Senderliste mit erfundenen Sendern, daneben das laufende Bild mit Zeitleiste und Bedienknöpfen." },
+    player: [
+      { img: "w-back", title: "Zurückspulen auf der Zeitleiste", body: "Mit der Maus siehst du, was wann lief. Ein Klick startet die Sendung von vorn.", alt: "Webplayer in der Rückschau: Auf der Zeitleiste zeigt eine Vorschau Bild, Titel und Uhrzeit einer früheren Sendung." },
+      { img: "w-panel", title: "Das Programm des Senders daneben", body: "Such dir eine gelaufene Sendung aus, und sie läuft.", alt: "Webplayer mit geöffnetem Programm; frühere Sendungen tragen den Hinweis Rückschau." },
+    ],
+    points: [
+      { title: "Alles auf einer Leiste", body: "Pause, 10 Sekunden zurück, wieder live, nächster Sender, Lautstärke, Bild im Bild und Vollbild." },
+      { title: "Auch Videotext und Untertitel", body: "Bei Sendern, die sie haben. Der Videotext öffnet sich über dem Bild, mit Seitenzahl und Farbtasten." },
+      { title: "Ein eigener Bereich", body: "Dein Paket, was gerade läuft und deine eigenen Aufnahmen. Laufende Wiedergaben lassen sich hier beenden." },
+      { title: "Zugang für andere Apps", body: "Wenn das Paket es erlaubt, legen Zuschauer selbst Zugänge für VLC und IPTV-Apps an." },
+    ],
+    phoneTitle: "Passt in die Hosentasche",
+    phoneLead: "Am Handy rutscht das Menü nach unten, und die Senderliste kommt von der Seite.",
+    phone: [
+      { img: "m-login", title: "Anmelden", body: "Name und Passwort, mehr nicht.", alt: "Anmeldeseite für Zuschauer am Handy mit Benutzername und Passwort." },
+      { img: "m-rail", title: "Senderliste", body: "Antippen schaltet um.", alt: "Senderliste des Webplayers am Handy." },
+      { img: "m-player", title: "Player", body: "Mit Zeitleiste und allen Knöpfen.", alt: "Webplayer am Handy mit laufendem Bild, Zeitleiste und Bedienknöpfen." },
+      { img: "m-guide", title: "Jetzt und danach", body: "Von hier direkt zum Sender.", alt: "Programm am Handy mit laufenden und folgenden Sendungen und dem Knopf Ansehen." },
+    ],
+    moreTitle: "Und alles drum herum",
+    more: [
+      { img: "w-guide", title: "Programm für alle Sender", body: "Jetzt und danach oder der ganze Tag als Raster.", alt: "Programmseite mit laufenden und folgenden Sendungen auf neun erfundenen Sendern." },
+      { img: "w-devices", title: "Den Fernseher selbst koppeln", body: "Code vom Bildschirm eingeben, fertig. Geräte umbenennen oder entfernen geht auch hier.", alt: "Geräteseite mit Eingabefeld für den Code und zwei gekoppelten Geräten." },
+      { img: "w-downloads", title: "Das Kodi-Plugin holen", body: "Die Adresse für Kodi, mit Anleitung Schritt für Schritt.", alt: "Download-Seite mit der Beispieladresse des Kodi-Repositorys und vier Schritten zur Installation." },
+    ],
+    note: "Welche Bereiche ein Zuschauer sieht, bestimmt das Paket, das du ihm gibst. Die Seite gibt es auf Deutsch und Englisch. Verschlüsselte Sender brauchen einen Browser mit Widevine.",
   },
   pool: {
     title: "Quelle weg? Das Bild bleibt.",
@@ -1341,7 +1405,7 @@ const de: LandingContent = {
     lead: "Gerät einmal koppeln, danach sind Sender, Programm und Aufnahmen da.",
     items: [
       { title: "Kodi", body: "Eigenes Add-on für TV-Boxen, Sticks und PCs. Updates kommen von deinem Server.", badge: "Auch Widevine-Sender", tone: "yes" },
-      { title: "Browser", body: "Der Webplayer steckt in der Oberfläche und kann zurückspulen, Videotext und Dolby-Ton. Für geschützte Sender nimmst du etwa Chrome oder Edge.", badge: "Auch Widevine-Sender", tone: "yes" },
+      { title: "Browser", body: "Zuschauer bekommen eine eigene Seite mit Webplayer: zurückspulen, Videotext und Dolby-Ton. Für geschützte Sender nimmst du etwa Chrome oder Edge.", badge: "Auch Widevine-Sender", tone: "yes" },
       { title: "VLC und IPTV-Apps", body: "Per M3U oder Xtream-Zugang, etwa für TiviMate und IPTV Smarters.", badge: "Nur unverschlüsselte Sender", tone: "partial" },
     ],
     imageAlt: "Eine Kuh liegt mit Decke und Popcorn auf dem Sofa. Fernseher, Laptop und Handy zeigen dasselbe Bild.",
@@ -1373,8 +1437,8 @@ const de: LandingContent = {
     pluginNote: `Das Plugin ist im Einsatz auf ${usedOn("de")}.${ifLikely(" Weitere Systeme sind in Vorbereitung, siehe Geräteliste.")}`,
     portsTitle: "Ports",
     ports: [
-      { port: "443", body: "Geräte und Streams" },
-      { port: "8443", body: "Verwaltung und Webplayer" },
+      { port: "443", body: "Geräte, Streams und die Zuschauerseite mit Webplayer" },
+      { port: "8443", body: "Verwaltung, mit eigenem Webplayer" },
       { port: "5000", body: "Telerising-Oberfläche" },
       { port: "4000", body: "easyEPG-Oberfläche" },
     ],
@@ -1393,6 +1457,7 @@ const de: LandingContent = {
       { q: "Funktioniert mein pvr.hts in Kodi damit?", a: "Nein. StreamCow spricht kein HTSP. Für Kodi gibt es das eigene Add-on pvr.streamcow." },
       { q: "Kann ich meine SAT- oder DVB-Karte anschließen?", a: "Nein, Tuner unterstützt StreamCow nicht. Dafür ist Tvheadend die richtige Wahl." },
       { q: "Entschlüsselt StreamCow etwas?", a: "Nein. Widevine läuft im Player auf deinem Gerät. Der Server reicht nur die Lizenzanfrage an den Anbieter und die Antwort zurück." },
+      { q: "Gibt es Untertitel und Videotext?", a: "Ja, mit dem Kodi-Plugin und bei allen genannten Anbietern, sofern der Sender sie hat. Untertitel wählst du im Player. PŸUR schickt eigene nur als Bilder, die das Plugin nicht anzeigt; bei einigen Sendern nimmt StreamCow sie stattdessen aus dem Videotext. Videotext musst du auf dem Server einschalten." },
       { q: "Warum laufen in VLC nicht alle Sender?", a: "VLC und die meisten IPTV-Apps können kein Widevine. Geschützte Sender schaust du in Kodi oder im Browser." },
       { q: "Muss ich Ports ins Internet öffnen?", a: "Zu Hause nicht. Willst du von unterwegs schauen, leite nur den Geräte-Port 443 weiter. Verwaltung, Telerising und easyEPG sind auf lokale Netze und deine Freigabeliste beschränkt." },
     ],
