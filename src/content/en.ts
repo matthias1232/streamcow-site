@@ -38,8 +38,7 @@ const en: LandingContent = {
       "What Tvheadend is to the dish, StreamCow is to your streaming subscriptions: one server at home, one channel list, every device.",
     primary: "See it in action",
     secondary: "Compare with Tvheadend",
-    status: "Free and open source, MIT license.",
-    code: "Source code on GitHub",
+    status: "The source code is not public yet. The release will be announced here.",
     devices: `The Kodi plugin is in use on ${usedOn("en")}.`,
     imageAlt: "A brown and white cow stands in a flower meadow at night, looking up at an arc of glowing televisions in the sky.",
   },
@@ -1372,7 +1371,7 @@ const en: LandingContent = {
               "yes",
               "Yes, open source"
             ],
-            ["yes", "Yes, open source"]
+            ["no", "Not released yet"]
           ]
         ]
       }
@@ -1465,12 +1464,12 @@ const en: LandingContent = {
     },
   },
   install: {
-    title: "On air in three steps.",
+    title: "This is how simple setup will be.",
     lead: "You need a Linux machine (64-bit, Intel/AMD or ARM) with Docker and Docker Compose that your devices can reach.",
-    status: "Telerising, easyEPG, database and HTTPS are included. There is nothing else to install.",
+    status: "Not available yet: the source code is not public. Later, your own server will deliver the Kodi plugin. This is how setup will work.",
     serverTitle: "Server",
     server: [
-      { title: "Get the Compose file", body: "One file is enough, nothing needs to be built.", code: "mkdir -p streamcow && cd streamcow\ncurl -fsSLO \\\n  https://raw.githubusercontent.com/matthias1232/streamcow/main/docker-compose.yml" },
+      { title: "Get the Compose file", body: "One file is enough, nothing needs to be built. The address will appear here once StreamCow is released." },
       { title: "Set the basics", body: "Generates password and key and fills in the machine’s address. Keep the .env file safe.", code: "cat > .env <<EOF\nSTREAMCOW_DB_PASSWORD=$(openssl rand -hex 24)\nSTREAMCOW_SECRET_KEY=$(openssl rand -hex 48)\nSTREAMCOW_PUBLIC_HOST=$(hostname -I | awk '{print $1}')\nEOF\nchmod 600 .env" },
       { title: "Start", body: "The first start downloads the images and takes a few minutes.", code: "docker compose up -d" },
       { title: "Open the interface", body: "At https://<server>:8443 you create your administrator account, then add providers, playlists and Plex. The warning about the self-signed certificate is normal the first time." },
@@ -1500,7 +1499,7 @@ const en: LandingContent = {
       { q: "Which devices does the Kodi plugin run on?", a: `It is in use on ${usedOn("en")}.${ifLikely(` There are packages for these too, though they haven’t been tried there yet: ${platformNames("likely", "en").join(", ")}.`)} You need Kodi 21; Kodi 22 is not supported yet. It won’t work on Xbox, iPhone, iPad or Apple TV, because Kodi doesn’t allow plugins like this to be added there. For encrypted channels, Android has Widevine on board; on Linux and Windows the module has to be set up in Kodi.` },
       { q: "Which languages does StreamCow speak?", a: "The Kodi plugin comes in English, German and Spanish, rewind bar included, and follows Kodi’s language. The server’s web interface is available in English and German." },
       { q: "Do Plex channels run all the time and use traffic?", a: "No. Only the schedule and a small index of the next items are kept ready. The stream starts on request and ends shortly after the last device switches off." },
-      { q: "Where do I get StreamCow?", a: "On GitHub, free and open source. The quickest way is the Docker Compose file from the installation section. Your server brings the Kodi plugin along." },
+      { q: "When can I download StreamCow?", a: "There is no date yet. As soon as the source code is public, the link will be on this page. Your server then brings the Kodi plugin with it." },
       { q: "Do I have to install Telerising or easyEPG separately?", a: "No. Both are preinstalled and preconfigured in the image. If you don’t need one, turn it off under Settings > Services." },
       { q: "Do I need a subscription?", a: "For a provider’s channels, yes, if that provider requires one. StreamCow does not include any channels. It uses your own accounts, your playlists and your Plex server." },
       { q: "Does my pvr.hts in Kodi work with it?", a: "No. StreamCow does not speak HTSP. Kodi gets its own add-on, pvr.streamcow." },

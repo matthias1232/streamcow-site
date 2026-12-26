@@ -57,5 +57,3 @@ export const telerisingProviders: TelerisingProvider[] = [
   { name: "epic TV Cyprus", logo: "emt", country: "cy" },
   { name: "Fision Go", logo: "fgo", country: "us" },
 ];
-
-export const repoUrl = "https://github.com/matthias1232/streamcow";

@@ -2,7 +2,7 @@
  * Rendert die Landingpage zur Build-Zeit zu reinem HTML.
  * Wird nur vom Vite-Plugin (plugins/landing.ts) in Node ausgeführt.
  */
-import { partnerLinks, repoUrl, telerisingProviders, type TelerisingProvider } from "./content/partners";
+import { partnerLinks, telerisingProviders, type TelerisingProvider } from "./content/partners";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { content, langNames, langs } from "./content";
@@ -121,7 +121,7 @@ function hero(c: LandingContent, base: string): string {
       <a class="btn btn-ghost" href="#compare">${esc(h.secondary)}</a>
     </div>
     <p class="hero-status">${esc(h.devices)}</p>
-    <p class="hero-status">${esc(h.status)} <a href="${repoUrl}" rel="noopener">${esc(h.code)}</a></p>
+    <p class="hero-status">${esc(h.status)}</p>
   </div>
   <picture class="hero-pic">
     <source media="(max-width: 860px)" srcset="${base}img/hero-mobile.webp" width="900" height="825">

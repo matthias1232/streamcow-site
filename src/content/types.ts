@@ -68,7 +68,7 @@ export interface LandingContent {
     language: string;
     home: string;
   };
-  hero: { title: string; lead: string; primary: string; secondary: string; status: string; code: string; devices: string; imageAlt: string };
+  hero: { title: string; lead: string; primary: string; secondary: string; status: string; devices: string; imageAlt: string };
   demo: { title: string; lead: string; video: Clip; points: TextItem[] };
   providers: {
     title: string;
