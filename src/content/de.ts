@@ -1472,8 +1472,8 @@ const de: LandingContent = {
     ],
     pluginTitle: "Kodi",
     plugin: [
-      { title: "Repository hinzufügen", body: "https://<server>/repo/ als Dateiquelle eintragen und StreamCow daraus installieren. CoreELEC und andere 32-Bit-ARM-Systeme brauchen stattdessen das Repository-Add-on https://<server>/repo/linux-arm/repository.streamcow.zip." },
-      { title: "Server eintragen", body: "In den Add-on-Einstellungen, zum Beispiel https://<server>." },
+      { title: "Repository hinzufügen", body: "https://<server>/repo/ als Dateiquelle eintragen und StreamCow daraus installieren. CoreELEC und andere 32-Bit-ARM-Systeme brauchen stattdessen das Repository-Add-on https://<server>/repo/linux-arm/repository.streamcow.zip. Bei selbst signiertem Zertifikat hängst du |verifypeer=false an, die Seite „Kodi einrichten“ zeigt dir die passende Adresse." },
+      { title: "Server eintragen", body: "In den Add-on-Einstellungen, zum Beispiel https://<server>. Bei selbst signiertem Zertifikat zusätzlich „Jedem Zertifikat vertrauen“ einschalten." },
       { title: "Code bestätigen", body: "Kodi zeigt einen Code, du bestätigst ihn in der Oberfläche. Fertig." },
     ],
     pluginNote: `Nötig ist Kodi 21. Das Plugin ist im Einsatz auf ${usedOn("de")}.${ifLikely(" Pakete für weitere Systeme gibt es auch, siehe Geräteliste.")}`,

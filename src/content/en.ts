@@ -1472,8 +1472,8 @@ const en: LandingContent = {
     ],
     pluginTitle: "Kodi",
     plugin: [
-      { title: "Add the repository", body: "Enter https://<server>/repo/ as a file source and install StreamCow from it. CoreELEC and other 32-bit ARM systems need the repository add-on https://<server>/repo/linux-arm/repository.streamcow.zip instead." },
-      { title: "Enter the server", body: "In the add-on settings, for example https://<server>." },
+      { title: "Add the repository", body: "Enter https://<server>/repo/ as a file source and install StreamCow from it. CoreELEC and other 32-bit ARM systems need the repository add-on https://<server>/repo/linux-arm/repository.streamcow.zip instead. With a self-signed certificate, append |verifypeer=false; the “Set up Kodi” page shows you the right address." },
+      { title: "Enter the server", body: "In the add-on settings, for example https://<server>. With a self-signed certificate, also turn on “Trust any certificate”." },
       { title: "Confirm the code", body: "Kodi shows a code, you confirm it in the interface. Done." },
     ],
     pluginNote: `You need Kodi 21. The plugin is in use on ${usedOn("en")}.${ifLikely(" There are packages for more systems too, see the device list.")}`,
