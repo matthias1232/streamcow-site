@@ -49,3 +49,12 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      # Bing, DuckDuckGo, Yandex und andere sofort auf neue Fassungen hinweisen (Google nutzt die Sitemap).
+      - name: IndexNow
+        continue-on-error: true
+        run: |
+          sleep 20
+          curl -fsS https://streamcow.org/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' \
+            | jq -Rn '{host: "streamcow.org", key: "c0f5b7e29a4d4c1f8e63d2a17b905e48", urlList: [inputs]}' \
+            | curl -fsS -H 'Content-Type: application/json; charset=utf-8' -d @- https://api.indexnow.org/indexnow

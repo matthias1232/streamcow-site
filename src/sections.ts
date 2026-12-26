@@ -6,6 +6,8 @@ import { partnerLinks, telerisingProviders, type TelerisingProvider } from "./co
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { content, langNames, langs } from "./content";
+import { guideKeys, guideNav, guides, type GuideKey } from "./content/guides";
+import { released, repoUrl } from "./content/release";
 import { mediaLang } from "./content/media";
 import { providerText } from "./content/provider-text";
 import { platformNames } from "./content/platforms";
@@ -67,13 +69,20 @@ function shotSize(lang: Lang, name: string): [number, number] {
 }
 
 /** Links auf alle Sprachfassungen, die aktuelle ist markiert. */
-function langLinks(c: LandingContent, base: string, sep = ""): string {
+/** Adresse einer Themenseite */
+export function guidePath(lang: Lang, key: GuideKey, base: string): string {
+  return `${pagePath(lang, base)}${guides[key][lang].slug}/`;
+}
+
+type PathOf = (lang: Lang) => string;
+
+function langLinks(c: LandingContent, base: string, sep = "", path: PathOf = (l) => pagePath(l, base)): string {
   return langs
-    .map((l) => `<a href="${pagePath(l, base)}" hreflang="${l}" lang="${l}"${l === c.lang ? ' aria-current="true"' : ""}>${esc(langNames[l])}</a>`)
+    .map((l) => `<a href="${path(l)}" hreflang="${l}" lang="${l}"${l === c.lang ? ' aria-current="true"' : ""}>${esc(langNames[l])}</a>`)
     .join(sep);
 }
 
-export function header(c: LandingContent, base: string, withNav = true): string {
+export function header(c: LandingContent, base: string, withNav = true, path?: PathOf): string {
   const n = c.nav;
   const home = pagePath(c.lang, base);
   const links: [string, string][] = [
@@ -102,7 +111,7 @@ export function header(c: LandingContent, base: string, withNav = true): string 
     <a class="brand" href="${home}" aria-label="${esc(n.home)}">${cowMark("brand-mark")}<span class="wordmark">Stream<span>Cow</span></span></a>
     ${nav}
     <div class="tools">
-      <details class="lang-menu" data-lang-menu><summary class="lang" title="${esc(n.language)}"><span class="sr">${esc(n.language)}: ${esc(langNames[c.lang])}</span><span aria-hidden="true">${c.lang.toUpperCase()}</span>${ui.down}</summary><div>${langLinks(c, base)}</div></details>
+      <details class="lang-menu" data-lang-menu><summary class="lang" title="${esc(n.language)}"><span class="sr">${esc(n.language)}: ${esc(langNames[c.lang])}</span><span aria-hidden="true">${c.lang.toUpperCase()}</span>${ui.down}</summary><div>${langLinks(c, base, "", path)}</div></details>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="${esc(n.theme)}" aria-pressed="false">${ui.sun}${ui.moon}</button>
       ${menuButton}
     </div>
@@ -121,7 +130,7 @@ function hero(c: LandingContent, base: string): string {
       <a class="btn btn-ghost" href="#compare">${esc(h.secondary)}</a>
     </div>
     <p class="hero-status">${esc(h.devices)}</p>
-    <p class="hero-status">${esc(h.status)}</p>
+    <p class="hero-status">${esc(h.status)}${released ? ` <a href="${repoUrl}" rel="noopener">GitHub</a>` : ""}</p>
   </div>
   <picture class="hero-pic">
     <source media="(max-width: 860px)" srcset="${base}img/hero-mobile.webp" width="900" height="825">
@@ -598,7 +607,14 @@ function faq(c: LandingContent): string {
 </section>`;
 }
 
-export function footer(c: LandingContent, base: string): string {
+function guideLinks(c: LandingContent, base: string, except?: GuideKey): string {
+  return guideKeys
+    .filter((k) => k !== except)
+    .map((k) => `<li><a href="${guidePath(c.lang, k, base)}">${esc(guides[k][c.lang].label)}</a></li>`)
+    .join("");
+}
+
+export function footer(c: LandingContent, base: string, path?: PathOf): string {
   const f = c.footer;
   const n = c.nav;
   return `<footer class="footer">
@@ -606,11 +622,12 @@ export function footer(c: LandingContent, base: string): string {
     <div>
       <a class="brand" href="${pagePath(c.lang, base)}" aria-label="${esc(n.home)}">${cowMark("brand-mark")}<span class="wordmark">Stream<span>Cow</span></span></a>
       <p class="footer-tag">${esc(f.tagline)}</p>
+      <nav class="footer-guides" aria-label="${esc(guideNav[c.lang].title)}"><strong>${esc(guideNav[c.lang].title)}</strong><ul>${guideLinks(c, base)}</ul></nav>
     </div>
     <div class="footer-text">
       <p>${esc(f.disclaimer)}</p>
       <p>${esc(f.privacy)}</p>
-      <p>${langLinks(c, base, " · ")}</p>
+      <p>${langLinks(c, base, " · ", path)}</p>
     </div>
   </div>
 </footer>`;
@@ -637,6 +654,56 @@ ${faq(c)}
 <dialog class="zoom" data-zoom-dialog aria-label="${esc(c.zoom)}"><form method="dialog"><button class="icon-btn" aria-label="${esc(c.close)}">✕</button></form><img alt=""></dialog>
 </main>
 ${footer(c, base)}`;
+}
+
+/** Bildschirmfoto der Startseite mit seinen Texten, gesucht nach Dateiname. */
+function findShot(node: unknown, img: string): Shot | undefined {
+  if (!node || typeof node !== "object") return undefined;
+  if ((node as Shot).img === img && (node as Shot).alt) return node as Shot;
+  for (const value of Object.values(node)) {
+    const hit = findShot(value, img);
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
+/** Themenseite */
+export function guidePage(c: LandingContent, key: GuideKey, base: string): string {
+  const g = guides[key][c.lang];
+  const nav = guideNav[c.lang];
+  const home = pagePath(c.lang, base);
+  const path: PathOf = (l) => guidePath(l, key, base);
+  const picture = (img: string): string => {
+    const s = findShot(c, img);
+    if (!s) throw new Error(`Themenseite ${c.lang}/${key}: Bild ${img} fehlt`);
+    return shot(c, base, s, "(max-width: 860px) 92vw, 760px");
+  };
+  return `${header(c, base, false, path)}
+<main id="main" class="guide">
+  <article class="wrap">
+    <p class="crumbs"><a href="${home}">${esc(nav.home)}</a> › ${esc(g.label)}</p>
+    <h1>${esc(g.h1)}</h1>
+    <p class="lead">${esc(g.lead)}</p>
+    ${g.sections
+      .map(
+        (s) => `<section>
+      <h2>${esc(s.title)}</h2>
+      ${s.body.map((x) => `<p>${esc(x)}</p>`).join("")}
+      ${s.points ? `<ul class="guide-points">${s.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${s.shot ? picture(s.shot) : ""}
+    </section>`,
+      )
+      .join("\n    ")}
+    <div class="cta">
+      <a class="btn btn-primary" href="${home}#install">${esc(nav.install)}${ui.arrow}</a>
+      <a class="btn btn-ghost" href="${home}#${g.more.anchor}">${esc(g.more.label)}</a>
+    </div>
+    <p class="fine">${esc(c.hero.status)}</p>
+    <nav aria-label="${esc(nav.title)}"><h2>${esc(nav.title)}</h2><ul class="guide-points">${guideLinks(c, base, key)}</ul></nav>
+  </article>
+  <dialog class="zoom" data-zoom-dialog aria-label="${esc(c.zoom)}"><form method="dialog"><button class="icon-btn" aria-label="${esc(c.close)}">✕</button></form><img alt=""></dialog>
+</main>
+${footer(c, base, path)}`;
 }
 
 export function notFoundPage(base: string): string {

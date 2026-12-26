@@ -1,46 +1,131 @@
 import type { Plugin } from "vite";
 import type { LandingContent, Lang } from "../src/content/types";
+import { execFileSync } from "node:child_process";
 import { content, langs } from "../src/content";
+import { guideKeys, guides, type GuideKey } from "../src/content/guides";
+import { mediaLang } from "../src/content/media";
+import { composeUrl, released, repoUrl, version } from "../src/content/release";
 import { operatingSystem } from "../src/content/platforms";
-import { esc, notFoundPage, page, pagePath } from "../src/sections";
+import { esc, guidePage, guidePath, notFoundPage, page, pagePath } from "../src/sections";
 
 interface Options {
   /** z. B. https://matthias1232.github.io – ohne Schrägstrich am Ende */
   origin: string;
 }
 
-function head(c: LandingContent, base: string, origin: string): string {
-  const url = (lang: Lang) => `${origin}${pagePath(lang, base)}`;
-  const canonical = url(c.lang);
-  const ogImage = `${origin}${base}og-${c.lang}.jpg`;
-  const jsonLd = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "StreamCow",
-    applicationCategory: "MultimediaApplication",
-    operatingSystem,
-    description: c.meta.description,
-    url: canonical,
-    inLanguage: c.lang,
-  }).replace(/</g, "\\u003c");
+interface Page {
+  lang: Lang;
+  title: string;
+  description: string;
+  imageAlt: string;
+  /** Pfad derselben Seite in jeder Sprache */
+  paths: Record<Lang, string>;
+  graph: object[];
+}
 
-  return `<title>${esc(c.meta.title)}</title>
-<meta name="description" content="${esc(c.meta.description)}">
-<link rel="canonical" href="${canonical}">
+const clipDate = "2026-12-25T12:00:00+01:00";
+
+/** Seite, Programm, Fragen und Videos der Startseite für Suchmaschinen (schema.org). */
+function homeGraph(c: LandingContent, base: string, origin: string): object[] {
+  const url = origin + pagePath(c.lang, base);
+  const clips = [c.demo.video, c.kodi.highlights.rewind.video];
+  const titles = [c.demo.title, c.kodi.highlights.rewind.title];
+  return [
+    { "@type": "WebSite", "@id": `${origin}${base}#website`, name: "StreamCow", url: `${origin}${base}`, inLanguage: langs },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${origin}${base}#app`,
+      name: "StreamCow",
+      applicationCategory: "MultimediaApplication",
+      operatingSystem,
+      description: c.meta.description,
+      url,
+      image: `${origin}${base}og-${c.lang}.jpg`,
+      screenshot: `${origin}${base}img/s-${c.lang}-channels.webp`,
+      inLanguage: c.lang,
+      featureList: c.features.groups.flatMap((g) => g.items.map((x) => x.title)),
+      ...(released
+        ? { softwareVersion: version, isAccessibleForFree: true, downloadUrl: composeUrl(c.lang), installUrl: `${url}#install`, sameAs: repoUrl, offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" } }
+        : {}),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${url}#faq`,
+      inLanguage: c.lang,
+      mainEntity: c.faq.items.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
+    },
+    ...clips.map((v, n) => ({
+      "@type": "VideoObject",
+      name: titles[n],
+      description: v.alt,
+      thumbnailUrl: `${origin}${base}video/${mediaLang(c.lang, v.name)}-${v.name}.webp`,
+      contentUrl: `${origin}${base}video/${mediaLang(c.lang, v.name)}-${v.name}.mp4`,
+      uploadDate: clipDate,
+      inLanguage: c.lang,
+    })),
+  ];
+}
+
+function homePage(c: LandingContent, base: string, origin: string): Page {
+  return {
+    lang: c.lang,
+    title: c.meta.title,
+    description: c.meta.description,
+    imageAlt: c.meta.ogTitle,
+    paths: byLang((l) => pagePath(l, base)),
+    graph: homeGraph(c, base, origin),
+  };
+}
+
+function guidePageMeta(lang: Lang, key: GuideKey, base: string, origin: string): Page {
+  const g = guides[key][lang];
+  const url = origin + guidePath(lang, key, base);
+  return {
+    lang,
+    title: g.title,
+    description: g.description,
+    imageAlt: content[lang].meta.ogTitle,
+    paths: byLang((l) => guidePath(l, key, base)),
+    graph: [
+      { "@type": "WebPage", "@id": url, url, name: g.h1, description: g.description, inLanguage: lang, isPartOf: { "@id": `${origin}${base}#website` }, about: { "@id": `${origin}${base}#app` } },
+      { "@type": "SoftwareApplication", "@id": `${origin}${base}#app`, name: "StreamCow", applicationCategory: "MultimediaApplication", operatingSystem, url: `${origin}${base}` },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "StreamCow", item: origin + pagePath(lang, base) },
+          { "@type": "ListItem", position: 2, name: g.label, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+function byLang<T>(make: (l: Lang) => T): Record<Lang, T> {
+  return Object.fromEntries(langs.map((l) => [l, make(l)])) as Record<Lang, T>;
+}
+
+function head(p: Page, base: string, origin: string): string {
+  const url = (lang: Lang) => origin + p.paths[lang];
+  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": p.graph }).replace(/</g, "\\u003c");
+
+  return `<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.description)}">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="${url(p.lang)}">
 ${langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l)}">`).join("\n")}
 <link rel="alternate" hreflang="x-default" href="${url("en")}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StreamCow">
-<meta property="og:title" content="${esc(c.meta.title)}">
-<meta property="og:description" content="${esc(c.meta.description)}">
-<meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${ogImage}">
+<meta property="og:title" content="${esc(p.title)}">
+<meta property="og:description" content="${esc(p.description)}">
+<meta property="og:url" content="${url(p.lang)}">
+<meta property="og:image" content="${origin}${base}og-${p.lang}.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(c.meta.ogTitle)}">
-<meta property="og:locale" content="${c.meta.locale}">
-${langs.filter((l) => l !== c.lang).map((l) => `<meta property="og:locale:alternate" content="${content[l].meta.locale}">`).join("\n")}
+<meta property="og:image:alt" content="${esc(p.imageAlt)}">
+<meta property="og:locale" content="${content[p.lang].meta.locale}">
+${langs.filter((l) => l !== p.lang).map((l) => `<meta property="og:locale:alternate" content="${content[l].meta.locale}">`).join("\n")}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fbf7ef" media="(prefers-color-scheme: light)">
@@ -60,20 +145,26 @@ function notFoundHead(base: string): string {
 <link rel="apple-touch-icon" href="${base}apple-touch-icon.png">`;
 }
 
+/** Datum der letzten Änderung laut Git, nicht des Builds. */
+function lastChange(): string {
+  try {
+    return execFileSync("git", ["log", "-1", "--format=%cs"], { encoding: "utf8" }).trim();
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
 function sitemap(base: string, origin: string): string {
-  const today = new Date().toISOString().slice(0, 10);
-  const alt = langs
-    .map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${origin}${pagePath(l, base)}"/>`)
-    .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${origin}${pagePath("en", base)}"/>`)
-    .join("\n");
-  const entry = (l: Lang) => `  <url>
-    <loc>${origin}${pagePath(l, base)}</loc>
-    <lastmod>${today}</lastmod>
-${alt}
+  const date = lastChange();
+  const sets = [byLang((l) => pagePath(l, base)), ...guideKeys.map((k) => byLang((l) => guidePath(l, k, base)))];
+  const entry = (paths: Record<Lang, string>, l: Lang) => `  <url>
+    <loc>${origin}${paths[l]}</loc>
+    <lastmod>${date}</lastmod>
+${[...langs.map((x) => [x, paths[x]]), ["x-default", paths.en]].map(([x, path]) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${origin}${path}"/>`).join("\n")}
   </url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${langs.map(entry).join("\n")}
+${sets.flatMap((paths) => langs.map((l) => entry(paths, l))).join("\n")}
 </urlset>
 `;
 }
@@ -95,10 +186,11 @@ export function landingPlugin(opts: Options): Plugin {
             .replace("<!--APP-->", notFoundPage(base))
             .replaceAll("%LANG%", "en");
         }
+        if (file.endsWith("/guide.html")) return html; // wird in writeBundle gefüllt
         const lang = langs.find((l) => file.endsWith(`/${l}/index.html`)) ?? "en";
         const c = content[lang];
         return html
-          .replace("<!--HEAD-->", head(c, base, opts.origin))
+          .replace("<!--HEAD-->", head(homePage(c, base, opts.origin), base, opts.origin))
           .replace("<!--APP-->", page(c, base))
           .replaceAll("%LANG%", lang);
       },
@@ -106,7 +198,7 @@ export function landingPlugin(opts: Options): Plugin {
     // Das kleine Stylesheet direkt in die Seite: keine render-blockierende Anfrage.
     // Die CSS-Datei bleibt zusätzlich in dist/assets/ liegen (wird nicht geladen).
     async writeBundle(outOpts, bundle) {
-      const { readFile, writeFile } = await import("node:fs/promises");
+      const { mkdir, readFile, rm, writeFile } = await import("node:fs/promises");
       const { join } = await import("node:path");
       const dir = outOpts.dir ?? "dist";
       const css = Object.values(bundle).filter((f) => f.type === "asset" && f.fileName.endsWith(".css"));
@@ -124,6 +216,20 @@ export function landingPlugin(opts: Options): Plugin {
         }
         await writeFile(file, html);
       }
+      // Themenseiten aus der fertig gebauten Vorlage
+      const template = await readFile(join(dir, "guide.html"), "utf8");
+      for (const key of guideKeys) {
+        for (const lang of langs) {
+          const target = join(dir, guidePath(lang, key, "/"));
+          await mkdir(target, { recursive: true });
+          const html = template
+            .replace("<!--HEAD-->", () => head(guidePageMeta(lang, key, base, opts.origin), base, opts.origin))
+            .replace("<!--APP-->", () => guidePage(content[lang], key, base))
+            .replaceAll("%LANG%", lang);
+          await writeFile(join(target, "index.html"), html);
+        }
+      }
+      await rm(join(dir, "guide.html"));
     },
     generateBundle() {
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap(base, opts.origin) });

@@ -104,8 +104,55 @@ try {
     const dead = await page.$$eval('a[href^="#"]', (as) => as.map((a) => a.getAttribute("href")).filter((h) => !document.querySelector(h)));
     assert.deepEqual(dead, []);
     assert.deepEqual(problems, []);
+    // Strukturierte Daten: lesbar, Fragen vollständig
+    const graph = JSON.parse(await text('script[type="application/ld+json"]'))["@graph"];
+    assert.equal(graph.find((x) => x["@type"] === "FAQPage").mainEntity.length, await page.$$eval(".faq details", (l) => l.length));
+    for (const v of graph.filter((x) => x["@type"] === "VideoObject"))
+      for (const file of [v.contentUrl, v.thumbnailUrl]) assert.ok((await page.request.head(url + new URL(file).pathname.slice(1))).ok(), file);
+    const guides = await page.$$eval(".footer-guides a", (l) => l.map((a) => a.getAttribute("href")));
+    assert.equal(guides.length, 4);
     await page.close();
     console.log(`ok: ${url}${path}`);
+
+    // Themenseiten
+    for (const guide of guides) {
+      const g = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      g.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+      g.on("pageerror", (e) => problems.push(String(e)));
+      g.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
+      await g.goto(new URL(guide, url).href);
+      assert.equal(await g.getAttribute("html", "lang"), lang);
+      assert.equal(await g.$$eval("h1", (l) => l.length), 1);
+      assert.equal(new URL(await g.getAttribute('link[rel="canonical"]', "href")).pathname, guide);
+      const title = await g.title();
+      const description = await g.getAttribute('meta[name="description"]', "content");
+      assert.ok(title.length <= 70, `${guide}: Titel ${title.length} Zeichen`);
+      assert.ok(description.length >= 100 && description.length <= 165, `${guide}: Beschreibung ${description.length} Zeichen`);
+      JSON.parse(await g.textContent('script[type="application/ld+json"]'));
+      const alternates = await g.$$eval('link[rel="alternate"][hreflang]', (l) => l.map((x) => new URL(x.href).pathname));
+      assert.equal(alternates.length, 4);
+      for (const to of [...alternates, ...(await g.$$eval("main a[href^='/'], footer a[href^='/']", (l) => l.map((a) => a.pathname)))])
+        assert.ok((await g.request.head(new URL(to, url).href)).ok(), `${guide} -> ${to}`);
+      for (const img of await g.$$("main img:not(dialog img)")) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate((i) => i.decode());
+      }
+      for (const width of [320, 768, 1440]) {
+        await g.setViewportSize({ width, height: 800 });
+        assert.ok((await g.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${guide} ${width}px: Überlauf`);
+      }
+      assert.deepEqual(problems, []);
+      await g.close();
+      console.log(`ok: ${guide}`);
+    }
+
+    // Herkunft: wandert mit und steht nach der Veröffentlichung im Download-Befehl
+    const visit = await browser.newPage();
+    await visit.goto(url + path, { referer: "https://www.kodinerds.net/thread/1" });
+    assert.match(await visit.getAttribute("[data-lang-menu] a", "href"), /[?]from=kodinerds[.]net$/);
+    const command = (await visit.$$eval("#install code", (l) => l.map((x) => x.textContent))).find((x) => x.includes("get.streamcow.org"));
+    if (command) assert.ok(command.endsWith(`https://get.streamcow.org/${lang}/kodinerds.net/docker-compose.yml`), command);
+    await visit.close();
   }
 } finally {
   await browser.close();

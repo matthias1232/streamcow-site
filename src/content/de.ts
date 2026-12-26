@@ -1,3 +1,4 @@
+import { composeCommand, released } from "./release";
 import { ifLikely, platformNames, usedOn } from "./platforms";
 import type { LandingContent } from "./types";
 
@@ -8,9 +9,9 @@ const de: LandingContent = {
   pause: "Video anhalten",
   close: "Schließen",
   meta: {
-    title: "StreamCow – das TV-Backend für Streaming-Abos",
+    title: "StreamCow: TV-Abos, IPTV und Plex in Kodi, selbst gehostet",
     description:
-      "StreamCow bündelt deine TV-Abos, M3U- und Xtream-Playlists und Plex in einer Senderliste: mit Programmführer, Rückschau, Aufnahmen und Videotext. Selbst betrieben mit Docker.",
+      "TV-Backend für zu Hause mit Docker: Zattoo, waipu.tv, Joyn, M3U, Xtream und Plex in einer Senderliste, mit Programmführer, Rückschau und Aufnahmen.",
     ogTitle: "Das TV-Backend für die Zeit nach der Antenne.",
     ogSubtitle: "TV-Abos, Playlists und Plex in einer Senderliste. Auf deinem Server.",
     locale: "de_DE",
@@ -38,7 +39,9 @@ const de: LandingContent = {
       "Was Tvheadend für die Schüssel ist, ist StreamCow für deine Streaming-Abos: ein Server bei dir zu Hause, eine Senderliste, alle Geräte.",
     primary: "In Aktion sehen",
     secondary: "Vergleich mit Tvheadend",
-    status: "Der Quellcode ist noch nicht öffentlich. Die Freigabe wird hier angekündigt.",
+    status: released
+      ? "Quelloffen und kostenlos, unter MIT-Lizenz."
+      : "Der Quellcode ist noch nicht öffentlich. Die Freigabe wird hier angekündigt.",
     devices: `Das Kodi-Plugin ist im Einsatz auf ${usedOn("de")}.`,
     imageAlt: "Eine braun-weiße Kuh steht nachts auf einer Blumenwiese und schaut zu einem Bogen aus leuchtenden Fernsehern am Himmel.",
   },
@@ -1371,7 +1374,7 @@ const de: LandingContent = {
               "yes",
               "Ja, quelloffen"
             ],
-            ["no", "Noch nicht veröffentlicht"]
+            released ? ["yes", "Ja, quelloffen"] : ["no", "Noch nicht veröffentlicht"]
           ]
         ]
       }
@@ -1464,12 +1467,18 @@ const de: LandingContent = {
     },
   },
   install: {
-    title: "So einfach wird die Installation.",
+    title: released
+      ? "In drei Schritten auf Sendung."
+      : "So einfach wird die Installation.",
     lead: "Du brauchst einen Linux-Rechner (64 Bit, Intel/AMD oder ARM) mit Docker und Docker Compose, den deine Geräte erreichen.",
-    status: "Noch nicht verfügbar: Der Quellcode ist noch nicht öffentlich. Das Kodi-Plugin liefert dir später dein eigener Server. So läuft die Einrichtung dann ab.",
+    status: released
+      ? "Telerising, easyEPG, Datenbank und HTTPS sind dabei. Zusätzlich installieren musst du nichts."
+      : "Noch nicht verfügbar: Der Quellcode ist noch nicht öffentlich. Das Kodi-Plugin liefert dir später dein eigener Server. So läuft die Einrichtung dann ab.",
     serverTitle: "Server",
     server: [
-      { title: "Compose-Datei holen", body: "Eine Datei genügt, gebaut wird nichts. Die Adresse steht hier, sobald StreamCow veröffentlicht ist." },
+      released
+        ? { title: "Compose-Datei holen", body: "Eine Datei genügt, gebaut wird nichts.", code: composeCommand("de") }
+        : { title: "Compose-Datei holen", body: "Eine Datei genügt, gebaut wird nichts. Die Adresse steht hier, sobald StreamCow veröffentlicht ist." },
       { title: "Grundwerte setzen", body: "Erzeugt Passwort und Schlüssel und trägt die Adresse des Rechners ein. Heb die Datei .env gut auf.", code: "cat > .env <<EOF\nSTREAMCOW_DB_PASSWORD=$(openssl rand -hex 24)\nSTREAMCOW_SECRET_KEY=$(openssl rand -hex 48)\nSTREAMCOW_PUBLIC_HOST=$(hostname -I | awk '{print $1}')\nEOF\nchmod 600 .env" },
       { title: "Starten", body: "Der erste Start lädt die Images und dauert ein paar Minuten.", code: "docker compose up -d" },
       { title: "Oberfläche öffnen", body: "Unter https://<server>:8443 legst du dein Administrator-Konto an, danach Anbieter, Playlists und Plex. Die Warnung zum selbst signierten Zertifikat ist beim ersten Mal normal." },
@@ -1499,7 +1508,9 @@ const de: LandingContent = {
       { q: "Auf welchen Geräten läuft das Kodi-Plugin?", a: `Im Einsatz ist es auf ${usedOn("de")}.${ifLikely(` Pakete gibt es auch hierfür, ausprobiert sind sie dort noch nicht: ${platformNames("likely", "de").join(", ")}.`)} Nötig ist Kodi 21, Kodi 22 wird noch nicht unterstützt. Auf Xbox, iPhone, iPad und Apple TV geht es nicht, weil Kodi dort solche Plugins nicht nachinstallieren lässt. Für verschlüsselte Sender hat Android Widevine an Bord, unter Linux und Windows muss das Modul in Kodi eingerichtet sein.` },
       { q: "Welche Sprachen spricht StreamCow?", a: "Das Kodi-Plugin gibt es auf Deutsch, Englisch und Spanisch, samt Rewind-Leiste. Es folgt der Sprache von Kodi. Die Web-Oberfläche des Servers gibt es auf Deutsch und Englisch." },
       { q: "Laufen Plex-Sender ständig und verbrauchen Traffic?", a: "Nein. Bereit liegen nur der Sendeplan und ein kleiner Index der nächsten Folgen. Der Stream startet auf Abruf und endet, kurz nachdem das letzte Gerät abgeschaltet hat." },
-      { q: "Wann kann ich StreamCow herunterladen?", a: "Einen Termin gibt es noch nicht. Sobald der Quellcode öffentlich ist, steht der Link auf dieser Seite. Das Kodi-Plugin bringt dein Server dann gleich mit." },
+      released
+        ? { q: "Wo bekomme ich StreamCow?", a: "Auf GitHub, kostenlos und quelloffen. Der schnellste Weg ist die Docker-Compose-Datei aus dem Abschnitt Installation. Das Kodi-Plugin bringt dein Server gleich mit." }
+        : { q: "Wann kann ich StreamCow herunterladen?", a: "Einen Termin gibt es noch nicht. Sobald der Quellcode öffentlich ist, steht der Link auf dieser Seite. Das Kodi-Plugin bringt dein Server dann gleich mit." },
       { q: "Muss ich Telerising oder easyEPG extra installieren?", a: "Nein. Beide sind im Image vorinstalliert und voreingerichtet. Brauchst du eines nicht, schaltest du es unter Einstellungen > Dienste ab." },
       { q: "Brauche ich ein Abo?", a: "Für die Sender eines Anbieters ja, sofern er eines verlangt. StreamCow bringt keine Sender mit. Es nutzt deine eigenen Konten, deine Playlists und deinen Plex-Server." },
       { q: "Funktioniert mein pvr.hts in Kodi damit?", a: "Nein. StreamCow spricht kein HTSP. Für Kodi gibt es das eigene Add-on pvr.streamcow." },
@@ -1515,7 +1526,9 @@ const de: LandingContent = {
     tagline: "Das TV-Backend für Streaming-Abos.",
     disclaimer:
       "StreamCow ist ein unabhängiges Projekt ohne Verbindung zu Tvheadend, Kodi, Plex oder einem TV-Anbieter. Namen und Marken gehören ihren Inhabern. StreamCow stellt keine Sender oder Inhalte bereit. Die Kuhbilder sind KI-generiert, die Bildschirmfotos echt, mit erfundenen Sendern.",
-    privacy: "Diese Seite setzt keine Cookies und lädt nichts von Dritten nach. Gehostet wird sie bei GitHub Pages; GitHub verarbeitet dabei technische Zugriffsdaten wie deine IP-Adresse.",
+    privacy:
+      "Diese Seite setzt keine Cookies und lädt nichts von Dritten nach. Gehostet wird sie bei GitHub Pages; GitHub verarbeitet dabei technische Zugriffsdaten wie deine IP-Adresse." +
+      (released ? " Beim Herunterladen über get.streamcow.org zählen wir Zeitpunkt, Datei, Version, Land, das ladende Programm und die Seite, von der du kamst. Deine IP-Adresse speichern wir dabei nicht." : ""),
   },
   notFound: {
     title: "Diese Weide ist leer.",

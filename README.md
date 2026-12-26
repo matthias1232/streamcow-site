@@ -9,11 +9,13 @@ JavaScript bleibt alles lesbar; die Aufnahmen startet man dann selbst.
 |---|---|
 | `src/content/en.ts`, `de.ts`, `es.ts` | alle Texte, gleiche Struktur über `types.ts` |
 | `src/content/index.ts` | Liste der Sprachen; Umschalter, hreflang und Sitemap folgen ihr |
+| `src/content/guides.ts` | Themenseiten (`/de/kodi-live-tv/` …), je Thema und Sprache eine Adresse |
+| `src/content/release.ts` | Schalter `released`: stellt die ganze Seite auf „veröffentlicht“ um |
 | `src/content/platforms.ts` | Geräte und Systeme mit Stufe, einzeln abschaltbar; speist alle Stellen der Seite |
 | `src/content/media.ts` | welche Fassung (noch) Aufnahmen einer anderen Sprache zeigt |
 | `src/sections.ts` | rendert die Abschnitte beim Build zu HTML |
 | `src/style.css` | Gestaltung, hell und dunkel |
-| `plugins/landing.ts` | Kopfdaten, Sitemap, robots.txt, CSS in die Seite |
+| `plugins/landing.ts` | Kopfdaten, strukturierte Daten, Themenseiten (aus `guide.html`), Sitemap, robots.txt, CSS in die Seite |
 | `public/img/` | Bilder (KI-generiert); `s-<Sprache>-<Name>.webp` sind echte Bildschirmfotos |
 | `public/video/` | echte Aufnahmen aus Kodi je Sprache (H.264, stumm) mit Standbild |
 | `scripts/aufnahmen/` | nimmt Bildschirmfotos und Videos aus einem Demo-Kodi neu auf |
@@ -60,5 +62,9 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
   Gerätenamen, keine Partnerschaft andeuten.
 - Der Vergleich nennt auch, was StreamCow nicht kann. Aussagen zu Tvheadend vor
   Änderungen prüfen.
-- Sobald Quellcode und Add-on öffentlich sind: Hinweis im Hero, Installation und die
-  erste Frage in allen Sprachdateien anpassen.
+- Zur Veröffentlichung nur `released` in `src/content/release.ts` auf `true` stellen. Ansehen geht vorher mit
+  `RELEASED=1 npm run build`. Vorher muss der Download-Zähler `get.streamcow.org` laufen
+  (Repo `streamcow`, `tools/downloads/README.md`).
+- Woher ein Besucher kam, steht nur als `?from=` in den Links und im Download-Befehl, ohne Cookies
+  oder Speicher. Eigene Links lassen sich mit `?from=name` kennzeichnen, z. B. `https://streamcow.org/de/?from=kodinerds`.
+- Titel höchstens 70, Beschreibungen 100 bis 165 Zeichen (`npm run check` prüft die Themenseiten).

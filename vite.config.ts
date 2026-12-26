@@ -21,6 +21,8 @@ export default defineConfig({
         en: resolve(__dirname, "index.html"),
         de: resolve(__dirname, "de/index.html"),
         es: resolve(__dirname, "es/index.html"),
+        // Vorlage: plugins/landing.ts macht daraus alle Themenseiten
+        guide: resolve(__dirname, "guide.html"),
         notFound: resolve(__dirname, "404.html"),
       },
     },

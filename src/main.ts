@@ -54,6 +54,35 @@ document.addEventListener("keydown", (e) => {
   langMenu.querySelector("summary")?.focus();
 });
 
+// Von welcher Seite kam der Besucher? Nur der Name der Seite, nichts wird gespeichert: Er wandert
+// beim Wechsel der Sprache oder Themenseite als ?from= mit und steht am Ende im Download-Befehl.
+const query = new URLSearchParams(location.search);
+const refHost = ((): string => {
+  try {
+    return new URL(document.referrer).hostname;
+  } catch {
+    return "";
+  }
+})();
+const from = (query.get("from") ?? query.get("utm_source") ?? (refHost === location.hostname ? "" : refHost))
+  .toLowerCase()
+  .replace(/^www\./, "")
+  .replace(/[^a-z0-9.-]/g, "")
+  .replace(/^[.-]+/, "")
+  .slice(0, 60);
+if (from) {
+  document.querySelectorAll<HTMLAnchorElement>("a[href^='/']:not([data-zoom])").forEach((a) => {
+    const to = new URL(a.href);
+    to.searchParams.set("from", from);
+    a.href = to.pathname + to.search + to.hash;
+  });
+  document.querySelectorAll<HTMLElement>("[data-copy]").forEach((b) => {
+    const code = b.parentElement?.querySelector("code");
+    if (code?.textContent?.includes("//get.streamcow.org/"))
+      code.textContent = code.textContent.replace(/(\/\/get\.streamcow\.org\/\w\w\/)(?=docker-compose\.yml)/, `$1${from}/`);
+  });
+}
+
 // Befehle kopieren
 const copiedLabel = document.querySelector<HTMLElement>("[data-copied]")?.dataset.copied ?? "OK";
 document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
