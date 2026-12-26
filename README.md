@@ -45,7 +45,7 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 - Nur Funktionen nennen, die es im Code gibt. Keine Rechtsversprechen.
 - Anbieter, Länder und Rückspulzeiten stammen aus den Adaptern in StreamCow
   (`providers/`, `catchup_seconds`). Logos sind die offiziellen App-Symbole
-  (`public/img/logo-*.webp`), Rechte bei den Inhabern. Keine Senderlogos.
+  (`public/img/logo-*.webp`, über Telerising `logo-tr-*.webp`), Rechte bei den Inhabern. Keine Senderlogos.
 - Keine Anzahl der Anbieter nennen, sie ändert sich.
 - Bildschirmfotos und Videos stammen aus echtem Kodi mit `pvr.streamcow` und einem echten Server,
   aber nur mit erfundenen Sendern und Beispieladressen. Nie echte Sender, Konten,

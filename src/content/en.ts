@@ -67,8 +67,8 @@ const en: LandingContent = {
     ]
   },
   providers: {
-    title: "Joyn, ORF ON, waipu.tv, Zattoo and your playlist. In one list.",
-    lead: "You sign in with your own account, StreamCow fetches channels and guide. From then on it only matters what’s on, not which app it’s in.",
+    title: "Joyn, ORF ON, waipu.tv, Zattoo, o2 TV, blue TV and many more. In one list.",
+    lead: "You sign in with your own account, StreamCow fetches channels and guide. From then on it only matters what’s on, not which app it’s in. Providers marked “via Telerising add-on” are set up in the included Telerising; their channels then sit in your list just the same.",
     points: [
       {
         title: "Rewind",
@@ -119,6 +119,11 @@ const en: LandingContent = {
         ],
       },
     ],
+    viaTelerising: "via Telerising add-on",
+    others: {
+      title: "More countries",
+      names: { lu: "Luxembourg", nl: "Netherlands", ie: "Ireland", mc: "Monaco", mt: "Malta", cy: "Cyprus", us: "USA" },
+    },
     rewind: "Rewind: about",
     text: {
       title: "Subtitles and teletext with the Kodi plugin",
@@ -148,10 +153,11 @@ const en: LandingContent = {
           shot: { img: "easyepg", title: "easyEPG", body: "Pick channels, fetch the guide.", alt: "easyEPG lite with a channel list while guide data is downloading.", lang: "en" },
         },
       ],
-      listTitle: "Providers you gain with Telerising",
-      listLead: "On top of the built-in providers above. You need your own account for each.",
       extend: { title: "We add a little extra", body: "StreamCow extends the Telerising integration. What Telerising doesn’t hand over, such as subtitles, audio description, more picture qualities or preview images, StreamCow requests itself and adds if the source has it. This is verified with Teleboy." },
-      shot: { img: "services", title: "All under Settings > Services", body: "Start, stop, turn off, change password and API code. StreamCow bridges running channels.", alt: "Services tab with Telerising and easyEPG, both running." },
+      shots: [
+        { img: "trcard", title: "How it shows up in StreamCow", body: "The provider from Telerising with status, channels and catch-up. Here Teleboy with 319 imported channels.", alt: "StreamCow’s provider page: card of the built-in Telerising with the provider Teleboy, status OK." },
+        { img: "services", title: "All under Settings > Services", body: "Start, stop, turn off, change password and API code. StreamCow bridges running channels.", alt: "Services tab with Telerising and easyEPG, both running." },
+      ],
       thanks: "Thanks to sunsettrack4 and DEvmIb for both projects. Questions and news about them live in the Kodinerds forum (German).",
       original: "Original project",
       forum: "Kodinerds forum",
@@ -1490,7 +1496,7 @@ const en: LandingContent = {
   faq: {
     title: "Questions from the pasture",
     items: [
-      { q: "Which providers are supported?", a: "Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, A1’s xploreTV in Austria, Teleboy and Yallo. On top of that come M3U and Xtream sources and providers you set up in Telerising." },
+      { q: "Which providers are supported?", a: "Built in: Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV by A1 in Austria, Teleboy and Yallo. The included Telerising adds many more, such as o2 TV, 1&1 TV, M-net, blue TV Air and Salt TV; the providers section has the full list. M3U and Xtream sources work too." },
       { q: "Which devices does the Kodi plugin run on?", a: `It is in use on ${usedOn("en")}.${ifLikely(` There are packages for these too, though they haven’t been tried there yet: ${platformNames("likely", "en").join(", ")}.`)} You need Kodi 21; Kodi 22 is not supported yet. It won’t work on Xbox, iPhone, iPad or Apple TV, because Kodi doesn’t allow plugins like this to be added there. For encrypted channels, Android has Widevine on board; on Linux and Windows the module has to be set up in Kodi.` },
       { q: "Which languages does StreamCow speak?", a: "The Kodi plugin comes in English, German and Spanish, rewind bar included, and follows Kodi’s language. The server’s web interface is available in English and German." },
       { q: "Do Plex channels run all the time and use traffic?", a: "No. Only the schedule and a small index of the next items are kept ready. The stream starts on request and ends shortly after the last device switches off." },

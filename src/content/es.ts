@@ -57,8 +57,8 @@ const es: LandingContent = {
     ],
   },
   providers: {
-    title: "Joyn, ORF ON, waipu.tv, Zattoo y tu lista. Todo junto.",
-    lead: "Entras con tu propia cuenta y StreamCow trae los canales y la guía. A partir de ahí solo importa qué dan, no en qué aplicación.",
+    title: "Joyn, ORF ON, waipu.tv, Zattoo, o2 TV, blue TV y muchos más. Todo junto.",
+    lead: "Entras con tu propia cuenta y StreamCow trae los canales y la guía. A partir de ahí solo importa qué dan, no en qué aplicación. Los proveedores con la nota «con el complemento Telerising» se configuran en el Telerising incluido; sus canales aparecen igual en tu lista.",
     points: [
       { title: "Rebobinar", body: "Hasta donde permita el proveedor: horas en unos, días en otros." },
       { title: "Guía incluida", body: "La programación viene con los canales y se completa con otras fuentes." },
@@ -97,6 +97,11 @@ const es: LandingContent = {
         ],
       },
     ],
+    viaTelerising: "con el complemento Telerising",
+    others: {
+      title: "Más países",
+      names: { lu: "Luxemburgo", nl: "Países Bajos", ie: "Irlanda", mc: "Mónaco", mt: "Malta", cy: "Chipre", us: "EE. UU." },
+    },
     rewind: "Rebobinado: unos",
     text: {
       title: "Subtítulos y teletexto con el plugin de Kodi",
@@ -126,10 +131,11 @@ const es: LandingContent = {
           shot: { img: "easyepg", title: "easyEPG", body: "Elige canales y descarga la guía.", alt: "easyEPG lite con la lista de canales mientras descarga la guía.", lang: "en" },
         },
       ],
-      listTitle: "Proveedores que se suman con Telerising",
-      listLead: "Además de los integrados de arriba. Para cada uno necesitas tu propia cuenta.",
       extend: { title: "Y añadimos algo más", body: "StreamCow amplía la integración de Telerising. Lo que Telerising no entrega, como subtítulos, audiodescripción, más calidades de imagen o miniaturas, lo pide StreamCow por su cuenta y lo añade si la fuente lo tiene. Está comprobado con Teleboy." },
-      shot: { img: "services", title: "Todo en Settings > Services", body: "Iniciar, detener, desactivar, cambiar la contraseña y el código API. StreamCow mantiene los canales en marcha.", alt: "Pestaña de servicios con Telerising y easyEPG en funcionamiento." },
+      shots: [
+        { img: "trcard", title: "Así aparece en StreamCow", body: "El proveedor de Telerising con estado, canales y programas ya emitidos. Aquí Teleboy, con 319 canales importados.", alt: "Página de proveedores de StreamCow: tarjeta del Telerising integrado con el proveedor Teleboy, estado OK." },
+        { img: "services", title: "Todo en Settings > Services", body: "Iniciar, detener, desactivar, cambiar la contraseña y el código API. StreamCow mantiene los canales en marcha.", alt: "Pestaña de servicios con Telerising y easyEPG en funcionamiento." },
+      ],
       thanks: "Gracias a sunsettrack4 y DEvmIb por ambos proyectos. Las preguntas y novedades están en el foro Kodinerds (en alemán).",
       original: "Proyecto original",
       forum: "Foro Kodinerds",
@@ -777,7 +783,7 @@ const es: LandingContent = {
   faq: {
     title: "Preguntas desde el prado",
     items: [
-      { q: "¿Qué proveedores son compatibles?", a: "Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV de A1 en Austria, Teleboy y Yallo. A eso se suman fuentes M3U y Xtream y los proveedores que configures en Telerising." },
+      { q: "¿Qué proveedores son compatibles?", a: "Integrados: Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV de A1 en Austria, Teleboy y Yallo. El Telerising incluido suma muchos más, como o2 TV, 1&1 TV, M-net, blue TV Air y Salt TV; la lista completa está en la sección de proveedores. También funcionan fuentes M3U y Xtream." },
       { q: "¿En qué dispositivos funciona el plugin de Kodi?", a: `Ya se usa en ${usedOn("es")}.${ifLikely(` También hay paquetes para estos, aunque aún no se han probado ahí: ${platformNames("likely", "es").join(", ")}.`)} Necesitas Kodi 21; Kodi 22 todavía no es compatible. En Xbox, iPhone, iPad y Apple TV no funciona, porque allí Kodi no permite instalar plugins de este tipo. Para los canales cifrados, Android trae Widevine incluido; en Linux y Windows hay que configurar el módulo en Kodi.` },
       { q: "¿En qué idiomas está StreamCow?", a: "El plugin de Kodi está en español, inglés y alemán, incluida la barra de rebobinado, y sigue el idioma de Kodi. La interfaz web del servidor está en inglés y alemán; por ahora no hay versión en español." },
       { q: "¿Los canales de Plex emiten todo el tiempo y gastan tráfico?", a: "No. Solo se mantienen la programación y un pequeño índice de lo que viene. El stream empieza cuando alguien lo pide y termina poco después de que se apague el último dispositivo." },

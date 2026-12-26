@@ -2,14 +2,14 @@
  * Rendert die Landingpage zur Build-Zeit zu reinem HTML.
  * Wird nur vom Vite-Plugin (plugins/landing.ts) in Node ausgeführt.
  */
-import { partnerLinks, repoUrl, telerisingProviders } from "./content/partners";
+import { partnerLinks, repoUrl, telerisingProviders, type TelerisingProvider } from "./content/partners";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { content, langNames, langs } from "./content";
 import { mediaLang } from "./content/media";
 import { providerText } from "./content/provider-text";
 import { platformNames } from "./content/platforms";
-import type { Clip, Country, LandingContent, Lang, RelayStep, Shot, Step, TextItem } from "./content/types";
+import type { Clip, Country, OtherCountry, LandingContent, Lang, RelayStep, Shot, Step, TextItem } from "./content/types";
 
 const brandDir = resolve(__dirname, "brand");
 
@@ -151,14 +151,21 @@ function pointList(points: TextItem[], extra = ""): string {
   return `<ul class="plex-points ${extra}">${points.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join("")}</ul>`;
 }
 
-const flags: Record<Country, string> = {
+const flags: Record<Country | OtherCountry, string> = {
   de: '<rect width="30" height="7" fill="#000"/><rect y="6.67" width="30" height="7" fill="#d00"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/>',
   at: '<rect width="30" height="20" fill="#c8102e"/><rect y="6.67" width="30" height="6.67" fill="#fff"/>',
   ch: '<rect width="30" height="20" fill="#da291c"/><path d="M13 4h4v4h4v4h-4v4h-4v-4H9V8h4z" fill="#fff"/>',
+  lu: '<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#ef3340"/><rect y="13.33" width="30" height="6.67" fill="#00a3e0"/>',
+  nl: '<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#ae1c28"/><rect y="13.33" width="30" height="6.67" fill="#21468b"/>',
+  ie: '<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#169b62"/><rect x="20" width="10" height="20" fill="#ff883e"/>',
+  mc: '<rect width="30" height="20" fill="#fff"/><rect width="30" height="10" fill="#ce1126"/>',
+  mt: '<rect width="30" height="20" fill="#cf142b"/><rect width="15" height="20" fill="#fff"/><path d="M4 2h2v2h2v2H6v2H4V6H2V4h2z" fill="#96918b"/>',
+  cy: '<rect width="30" height="20" fill="#fff"/><path d="M8 9c2-1 4 0 6-2 2 0 4-1 7-3-1 2-2 3-3 4 0 2-3 3-5 3-2 1-5 0-5-2z" fill="#d57800"/><path d="M9 14c3 2 9 2 12 0" stroke="#4e5b31" stroke-width="1.4" fill="none"/>',
+  us: '<rect width="30" height="20" fill="#fff"/><path d="M0 .8h30M0 3.8h30M0 6.9h30M0 10h30M0 13.1h30M0 16.2h30M0 19.2h30" stroke="#b22234" stroke-width="1.54"/><rect width="12" height="10.8" fill="#3c3b6e"/>',
 };
 
 /** Flagge als SVG: Emoji-Flaggen fehlen unter Windows. */
-function flag(code: Country, className: string): string {
+function flag(code: Country | OtherCountry, className: string): string {
   return `<svg class="${className}" viewBox="0 0 30 20" aria-hidden="true" focusable="false">${flags[code]}</svg>`;
 }
 
@@ -170,6 +177,21 @@ function textLines(c: LandingContent, name: string): string {
   const line = (mark: string, label: string, value: string) =>
     `<li><span class="mark" aria-hidden="true">${mark}</span><span>${esc(label)}: ${esc(value)}</span></li>`;
   return `<p class="in-kodi">${esc(x.inKodi)}</p><ul class="text-lines">${line("CC", x.subtitles, has.subtitles === "tracks" ? x.depends : x.fromTeletext)}${line("TXT", x.teletext, x.depends)}</ul>`;
+}
+
+/** Anbieter, die über das mitgelieferte Telerising dazukommen: Logo, Name, Hinweis. */
+function viaTelerising(c: LandingContent, base: string, pick: (x: TelerisingProvider) => boolean): string {
+  const p = c.providers;
+  const names: Partial<Record<string, string>> = p.others.names;
+  return `<ul class="via">${telerisingProviders
+    .filter(pick)
+    .map(
+      (x) => `<li>
+          <span class="logo"><img src="${base}img/logo-tr-${x.logo}.webp" alt="" width="144" height="144" loading="lazy" decoding="async">${flag(x.country, "flag flag-small")}</span>
+          <div><h4>${esc(x.name)}</h4><p>${names[x.country] ? `${esc(names[x.country] ?? "")} ` : ""}(${esc(p.viaTelerising)})</p></div>
+        </li>`,
+    )
+    .join("")}</ul>`;
 }
 
 function providers(c: LandingContent, base: string): string {
@@ -195,9 +217,14 @@ function providers(c: LandingContent, base: string): string {
         </li>`,
           )
           .join("")}</ul>
+        ${viaTelerising(c, base, (x) => x.country === land.code)}
       </div>`,
         )
         .join("")}
+    </div>
+    <div class="other-countries">
+      <h3>${esc(p.others.title)}</h3>
+      ${viaTelerising(c, base, (x) => x.country in p.others.names)}
     </div>
     <p class="fine">${esc(p.note)}</p>
     ${partners(c, base)}
@@ -232,13 +259,8 @@ function partners(c: LandingContent, base: string): string {
         </div>`;
         })
         .join("")}</div>
-      <h4>${esc(p.listTitle)}</h4>
-      <p>${esc(p.listLead)}</p>
-      <ul class="chips">${telerisingProviders.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-      <div class="split split-wide-art">
-        <div><h4>${esc(p.extend.title)}</h4><p>${esc(p.extend.body)}</p><p>${esc(p.thanks)}</p></div>
-        ${shot(c, base, p.shot)}
-      </div>
+      <div class="shots shots-2">${p.shots.map((x) => shot(c, base, x)).join("")}</div>
+      <div class="partner-extra"><h4>${esc(p.extend.title)}</h4><p>${esc(p.extend.body)}</p><p>${esc(p.thanks)}</p></div>
     </div>`;
 }
 

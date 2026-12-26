@@ -30,6 +30,8 @@ export type Tone = "yes" | "part" | "no";
 export type Cell = [Tone, string];
 
 export type Country = "de" | "at" | "ch";
+/** Länder, die nur über Telerising dazukommen. */
+export type OtherCountry = "lu" | "nl" | "ie" | "mc" | "mt" | "cy" | "us";
 
 export interface Provider {
   name: string;
@@ -73,6 +75,8 @@ export interface LandingContent {
     lead: string;
     points: TextItem[];
     countries: { code: Country; name: string; items: Provider[] }[];
+    viaTelerising: string;
+    others: { title: string; names: Record<OtherCountry, string> };
     rewind: string;
     /** Untertitel und Videotext mit dem Kodi-Plugin; welcher Anbieter was kann, steht in provider-text.ts. */
     text: { title: string; body: string; inKodi: string; subtitles: string; teletext: string; depends: string; fromTeletext: string };
@@ -164,11 +168,9 @@ export interface Partners {
   title: string;
   lead: string;
   items: (TextItem & { points: string[]; shot: Shot })[];
-  listTitle: string;
-  listLead: string;
   /** Was StreamCow gegenüber der reinen Telerising-Wiedergabe ergänzt. */
   extend: TextItem;
-  shot: Shot;
+  shots: [Shot, Shot];
   thanks: string;
   forum: string;
   original: string;

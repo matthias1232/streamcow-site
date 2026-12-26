@@ -67,8 +67,8 @@ const de: LandingContent = {
     ]
   },
   providers: {
-    title: "Joyn, ORF ON, waipu.tv, Zattoo und deine Playlist. In einer Liste.",
-    lead: "Du meldest dich mit deinem eigenen Konto an, StreamCow holt Sender und Programm. Danach zählt nur noch, was läuft, und nicht mehr, in welcher App.",
+    title: "Joyn, ORF ON, waipu.tv, Zattoo, o2 TV, blue TV und viele mehr. In einer Liste.",
+    lead: "Du meldest dich mit deinem eigenen Konto an, StreamCow holt Sender und Programm. Danach zählt nur noch, was läuft, und nicht mehr, in welcher App. Anbieter mit dem Hinweis „über Telerising-Add-on“ richtest du im mitgelieferten Telerising ein, die Sender stehen danach genauso in deiner Liste.",
     points: [
       {
         title: "Zurückspulen",
@@ -119,6 +119,11 @@ const de: LandingContent = {
         ],
       },
     ],
+    viaTelerising: "über Telerising-Add-on",
+    others: {
+      title: "Weitere Länder",
+      names: { lu: "Luxemburg", nl: "Niederlande", ie: "Irland", mc: "Monaco", mt: "Malta", cy: "Zypern", us: "USA" },
+    },
     rewind: "Zurückspulen: rund",
     text: {
       title: "Untertitel und Videotext mit dem Kodi-Plugin",
@@ -148,10 +153,11 @@ const de: LandingContent = {
           shot: { img: "easyepg", title: "easyEPG", body: "Sender auswählen, Programm holen.", alt: "easyEPG lite mit Senderliste, das Programm wird gerade geladen.", lang: "en" },
         },
       ],
-      listTitle: "Diese Anbieter kommen mit Telerising dazu",
-      listLead: "Zusätzlich zu den eingebauten Anbietern oben. Du brauchst jeweils dein eigenes Konto.",
       extend: { title: "Wir legen noch etwas drauf", body: "StreamCow erweitert die Telerising-Einbindung. Was Telerising nicht liefert, etwa Untertitel, Audiodeskription, weitere Bildstufen oder Vorschaubilder, fragt StreamCow selbst ab und ergänzt es, wenn die Quelle es hergibt. Mit Teleboy ist das geprüft." },
-      shot: { img: "services", title: "Alles unter Einstellungen > Dienste", body: "Starten, anhalten, abschalten, Passwort und API-Code ändern. Laufende Sender überbrückt StreamCow.", alt: "Reiter Dienste mit Telerising und easyEPG, beide laufen." },
+      shots: [
+        { img: "trcard", title: "So erscheint er in StreamCow", body: "Der Anbieter aus Telerising mit Zustand, Sendern und Rückschau. Hier Teleboy mit 319 übernommenen Sendern.", alt: "Provider-Seite von StreamCow: Karte des eingebauten Telerising mit dem Anbieter Teleboy, Status OK." },
+        { img: "services", title: "Alles unter Einstellungen > Dienste", body: "Starten, anhalten, abschalten, Passwort und API-Code ändern. Laufende Sender überbrückt StreamCow.", alt: "Reiter Dienste mit Telerising und easyEPG, beide laufen." },
+      ],
       thanks: "Danke an sunsettrack4 und DEvmIb für beide Projekte. Fragen dazu und Neuigkeiten findest du im Kodinerds-Forum.",
       original: "Originalprojekt",
       forum: "Kodinerds-Forum",
@@ -1490,7 +1496,7 @@ const de: LandingContent = {
   faq: {
     title: "Fragen von der Weide",
     items: [
-      { q: "Welche Anbieter werden unterstützt?", a: "Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV von A1 in Österreich, Teleboy und Yallo. Dazu kommen M3U- und Xtream-Quellen und Anbieter, die du in Telerising einrichtest." },
+      { q: "Welche Anbieter werden unterstützt?", a: "Direkt eingebaut: Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV von A1 in Österreich, Teleboy und Yallo. Über das mitgelieferte Telerising kommen viele dazu, etwa o2 TV, 1&1 TV, M-net, blue TV Air und Salt TV; die ganze Liste steht im Abschnitt Anbieter. Dazu M3U- und Xtream-Quellen." },
       { q: "Auf welchen Geräten läuft das Kodi-Plugin?", a: `Im Einsatz ist es auf ${usedOn("de")}.${ifLikely(` Pakete gibt es auch hierfür, ausprobiert sind sie dort noch nicht: ${platformNames("likely", "de").join(", ")}.`)} Nötig ist Kodi 21, Kodi 22 wird noch nicht unterstützt. Auf Xbox, iPhone, iPad und Apple TV geht es nicht, weil Kodi dort solche Plugins nicht nachinstallieren lässt. Für verschlüsselte Sender hat Android Widevine an Bord, unter Linux und Windows muss das Modul in Kodi eingerichtet sein.` },
       { q: "Welche Sprachen spricht StreamCow?", a: "Das Kodi-Plugin gibt es auf Deutsch, Englisch und Spanisch, samt Rewind-Leiste. Es folgt der Sprache von Kodi. Die Web-Oberfläche des Servers gibt es auf Deutsch und Englisch." },
       { q: "Laufen Plex-Sender ständig und verbrauchen Traffic?", a: "Nein. Bereit liegen nur der Sendeplan und ein kleiner Index der nächsten Folgen. Der Stream startet auf Abruf und endet, kurz nachdem das letzte Gerät abgeschaltet hat." },
