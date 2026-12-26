@@ -66,7 +66,7 @@ export interface LandingContent {
     language: string;
     home: string;
   };
-  hero: { title: string; lead: string; primary: string; secondary: string; status: string; devices: string; imageAlt: string };
+  hero: { title: string; lead: string; primary: string; secondary: string; status: string; code: string; devices: string; imageAlt: string };
   demo: { title: string; lead: string; video: Clip; points: TextItem[] };
   providers: {
     title: string;
@@ -78,6 +78,7 @@ export interface LandingContent {
     text: { title: string; body: string; inKodi: string; subtitles: string; teletext: string; depends: string; fromTeletext: string };
     open: string;
     widevine: string;
+    partners: Partners;
     extrasTitle: string;
     extrasLead: string;
     extrasAlt: string;
@@ -156,6 +157,21 @@ export interface LandingContent {
   faq: { title: string; items: { q: string; a: string }[] };
   footer: { tagline: string; disclaimer: string; privacy: string };
   notFound: { title: string; body: string; back: string };
+}
+
+/** Telerising und easyEPG, im Image vorinstalliert. Anbieterliste und Links: partners.ts. */
+export interface Partners {
+  title: string;
+  lead: string;
+  items: (TextItem & { points: string[]; shot: Shot })[];
+  listTitle: string;
+  listLead: string;
+  /** Was StreamCow gegenüber der reinen Telerising-Wiedergabe ergänzt. */
+  extend: TextItem;
+  shot: Shot;
+  thanks: string;
+  forum: string;
+  original: string;
 }
 
 /** Texte zur Geräteliste; die Geräte selbst stehen in platforms.ts. */

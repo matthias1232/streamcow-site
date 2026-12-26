@@ -2383,3 +2383,59 @@ details[open] .plus::after {
     font-size: 1.15rem;
   }
 }
+
+/* Telerising und easyEPG */
+.partners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+  margin: 2.2rem 0 2.8rem;
+}
+
+.partners .card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.partners .card ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.partners .shot {
+  margin-top: auto;
+}
+
+.partner-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+
+.beyond h4 {
+  font-size: 1.3rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid currentcolor;
+  border-radius: 99px;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 860px) {
+  .partners {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

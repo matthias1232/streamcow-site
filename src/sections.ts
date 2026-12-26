@@ -2,6 +2,7 @@
  * Rendert die Landingpage zur Build-Zeit zu reinem HTML.
  * Wird nur vom Vite-Plugin (plugins/landing.ts) in Node ausgeführt.
  */
+import { partnerLinks, repoUrl, telerisingProviders } from "./content/partners";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { content, langNames, langs } from "./content";
@@ -120,7 +121,7 @@ function hero(c: LandingContent, base: string): string {
       <a class="btn btn-ghost" href="#compare">${esc(h.secondary)}</a>
     </div>
     <p class="hero-status">${esc(h.devices)}</p>
-    <p class="hero-status">${esc(h.status)}</p>
+    <p class="hero-status">${esc(h.status)} <a href="${repoUrl}" rel="noopener">${esc(h.code)}</a></p>
   </div>
   <picture class="hero-pic">
     <source media="(max-width: 860px)" srcset="${base}img/hero-mobile.webp" width="900" height="825">
@@ -199,6 +200,7 @@ function providers(c: LandingContent, base: string): string {
         .join("")}
     </div>
     <p class="fine">${esc(p.note)}</p>
+    ${partners(c, base)}
     <div class="beyond">
       <div class="split split-wide-art">
         <div><h3>${esc(p.extrasTitle)}</h3><p class="lead">${esc(p.extrasLead)}</p></div>
@@ -209,6 +211,35 @@ function providers(c: LandingContent, base: string): string {
     </div>
   </div>
 </section>`;
+}
+
+/** Telerising und easyEPG: im Image vorinstalliert, mit Dank und Links an die Projekte. */
+function partners(c: LandingContent, base: string): string {
+  const p = c.providers.partners;
+  const link = (href: string, label: string) => `<a href="${href}" rel="noopener">${esc(label)}</a>`;
+  return `<div class="beyond" id="telerising">
+      <h3>${esc(p.title)}</h3>
+      <p class="lead">${esc(p.lead)}</p>
+      <div class="partners">${p.items
+        .map((it, n) => {
+          const l = partnerLinks[n];
+          return `<div class="card">
+          <h4>${esc(it.title)}</h4>
+          <p>${esc(it.body)}</p>
+          <ul>${it.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          ${shot(c, base, it.shot)}
+          <p class="partner-links">${link(l.builds, "GitHub")}${link(l.original, p.original)}${link(l.forum, p.forum)}</p>
+        </div>`;
+        })
+        .join("")}</div>
+      <h4>${esc(p.listTitle)}</h4>
+      <p>${esc(p.listLead)}</p>
+      <ul class="chips">${telerisingProviders.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="split split-wide-art">
+        <div><h4>${esc(p.extend.title)}</h4><p>${esc(p.extend.body)}</p><p>${esc(p.thanks)}</p></div>
+        ${shot(c, base, p.shot)}
+      </div>
+    </div>`;
 }
 
 function plex(c: LandingContent, base: string): string {

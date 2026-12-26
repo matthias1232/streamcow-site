@@ -38,7 +38,8 @@ const de: LandingContent = {
       "Was Tvheadend für die Schüssel ist, ist StreamCow für deine Streaming-Abos: ein Server bei dir zu Hause, eine Senderliste, alle Geräte.",
     primary: "In Aktion sehen",
     secondary: "Vergleich mit Tvheadend",
-    status: "Der Quellcode ist noch nicht öffentlich. Die Freigabe wird hier angekündigt.",
+    status: "Quelloffen und kostenlos, unter MIT-Lizenz.",
+    code: "Quellcode auf GitHub",
     devices: `Das Kodi-Plugin ist im Einsatz auf ${usedOn("de")}.`,
     imageAlt: "Eine braun-weiße Kuh steht nachts auf einer Blumenwiese und schaut zu einem Bogen aus leuchtenden Fernsehern am Himmel.",
   },
@@ -130,6 +131,31 @@ const de: LandingContent = {
     },
     open: "Unverschlüsselt, läuft auch in VLC",
     widevine: "Widevine: Kodi oder Browser",
+    partners: {
+      title: "Telerising und easyEPG sind schon drin.",
+      lead: "Zwei Projekte aus der Kodinerds-Community, vorinstalliert und voreingerichtet im StreamCow-Image. Die offiziellen Builds kommen unverändert von GitHub.",
+      items: [
+        {
+          title: "Telerising",
+          body: "Der Weg zu vielen weiteren TV-Anbietern.",
+          points: ["Anbieter in Telerising hinzufügen, Sekunden später stehen die Sender in StreamCow", "Ändern und löschen gleicht sich genauso von selbst ab", "Jeder Anbieter wird eine eigene Quelle: mit Priorität, Ausfallschutz und Rückschau"],
+          shot: { img: "telerising", title: "Telerising", body: "Hier meldest du dich bei deinem Anbieter an.", alt: "Telerising-Oberfläche mit eingerichtetem Anbieter Teleboy, Status OK.", lang: "en" },
+        },
+        {
+          title: "easyEPG",
+          body: "Das Programm für Sender, die keines mitbringen.",
+          points: ["Holt Programmdaten aus vielen Quellen, von TV Spielfilm bis Swisscom", "StreamCow liest das Ergebnis automatisch ein", "Auf Knopfdruck neu laden"],
+          shot: { img: "easyepg", title: "easyEPG", body: "Sender auswählen, Programm holen.", alt: "easyEPG lite mit Senderliste, das Programm wird gerade geladen.", lang: "en" },
+        },
+      ],
+      listTitle: "Diese Anbieter kommen mit Telerising dazu",
+      listLead: "Zusätzlich zu den eingebauten Anbietern oben. Du brauchst jeweils dein eigenes Konto.",
+      extend: { title: "Wir legen noch etwas drauf", body: "StreamCow erweitert die Telerising-Einbindung. Was Telerising nicht liefert, etwa Untertitel, Audiodeskription, weitere Bildstufen oder Vorschaubilder, fragt StreamCow selbst ab und ergänzt es, wenn die Quelle es hergibt. Mit Teleboy ist das geprüft." },
+      shot: { img: "services", title: "Alles unter Einstellungen > Dienste", body: "Starten, anhalten, abschalten, Passwort und API-Code ändern. Laufende Sender überbrückt StreamCow.", alt: "Reiter Dienste mit Telerising und easyEPG, beide laufen." },
+      thanks: "Danke an sunsettrack4 und DEvmIb für beide Projekte. Fragen dazu und Neuigkeiten findest du im Kodinerds-Forum.",
+      original: "Originalprojekt",
+      forum: "Kodinerds-Forum",
+    },
     extrasTitle: "Dein Anbieter fehlt? Bring ihn mit.",
     extrasLead: "Alles, was als HLS, DASH oder MPEG-TS ankommt, kann ein Sender werden. Eigene Quellen stehen gleichberechtigt neben den Anbietern: mit Programm, Aufnahme, Ausfallschutz und eigenem Netzwerkweg.",
     extrasAlt: "Eine Kuh mit Headset steckt in einer Scheune bunte Kabel in eine große Schalttafel mit vielen freien Buchsen.",
@@ -1340,10 +1366,7 @@ const de: LandingContent = {
               "yes",
               "Ja, quelloffen"
             ],
-            [
-              "no",
-              "Noch nicht veröffentlicht"
-            ]
+            ["yes", "Ja, quelloffen"]
           ]
         ]
       }
@@ -1436,15 +1459,16 @@ const de: LandingContent = {
     },
   },
   install: {
-    title: "So einfach wird die Installation.",
-    lead: "Du brauchst einen Linux-Rechner mit Docker und Docker Compose, den deine Geräte erreichen.",
-    status: "Noch nicht verfügbar: Der Quellcode ist noch nicht öffentlich. Das Kodi-Plugin liefert dir später dein eigener Server. So läuft die Einrichtung dann ab.",
+    title: "In drei Schritten auf Sendung.",
+    lead: "Du brauchst einen Linux-Rechner (64 Bit, Intel/AMD oder ARM) mit Docker und Docker Compose, den deine Geräte erreichen.",
+    status: "Telerising, easyEPG, Datenbank und HTTPS sind dabei. Zusätzlich installieren musst du nichts.",
     serverTitle: "Server",
     server: [
-      { title: "StreamCow holen", body: "Repository klonen und in den Ordner deploy wechseln. Die Adresse steht hier, sobald es öffentlich ist." },
-      { title: "Grundwerte setzen", body: "Passwörter, geheimen Schlüssel und die Adresse deines Servers eintragen.", code: "cp .env.example .env\nnano .env" },
-      { title: "Starten", body: "Alle Dienste laufen danach im Hintergrund.", code: "docker compose up -d --build" },
-      { title: "Oberfläche öffnen", body: "Unter https://<server>:8443 trägst du Anbieter, Playlists und Plex ein." },
+      { title: "Compose-Datei holen", body: "Eine Datei genügt, gebaut wird nichts.", code: "mkdir -p streamcow && cd streamcow\ncurl -fsSLO \\\n  https://raw.githubusercontent.com/matthias1232/streamcow/main/docker-compose.yml" },
+      { title: "Grundwerte setzen", body: "Erzeugt Passwort und Schlüssel und trägt die Adresse des Rechners ein. Heb die Datei .env gut auf.", code: "cat > .env <<EOF\nSTREAMCOW_DB_PASSWORD=$(openssl rand -hex 24)\nSTREAMCOW_SECRET_KEY=$(openssl rand -hex 48)\nSTREAMCOW_PUBLIC_HOST=$(hostname -I | awk '{print $1}')\nEOF\nchmod 600 .env" },
+      { title: "Starten", body: "Der erste Start lädt die Images und dauert ein paar Minuten.", code: "docker compose up -d" },
+      { title: "Oberfläche öffnen", body: "Unter https://<server>:8443 legst du dein Administrator-Konto an, danach Anbieter, Playlists und Plex. Die Warnung zum selbst signierten Zertifikat ist beim ersten Mal normal." },
+      { title: "Aktualisieren", body: "Bringt auch neue Versionen von Telerising und easyEPG mit.", code: "docker compose pull && docker compose up -d" },
     ],
     pluginTitle: "Kodi",
     plugin: [
@@ -1470,7 +1494,8 @@ const de: LandingContent = {
       { q: "Auf welchen Geräten läuft das Kodi-Plugin?", a: `Im Einsatz ist es auf ${usedOn("de")}.${ifLikely(` Pakete gibt es auch hierfür, ausprobiert sind sie dort noch nicht: ${platformNames("likely", "de").join(", ")}.`)} Nötig ist Kodi 21, Kodi 22 wird noch nicht unterstützt. Auf Xbox, iPhone, iPad und Apple TV geht es nicht, weil Kodi dort solche Plugins nicht nachinstallieren lässt. Für verschlüsselte Sender hat Android Widevine an Bord, unter Linux und Windows muss das Modul in Kodi eingerichtet sein.` },
       { q: "Welche Sprachen spricht StreamCow?", a: "Das Kodi-Plugin gibt es auf Deutsch, Englisch und Spanisch, samt Rewind-Leiste. Es folgt der Sprache von Kodi. Die Web-Oberfläche des Servers gibt es auf Deutsch und Englisch." },
       { q: "Laufen Plex-Sender ständig und verbrauchen Traffic?", a: "Nein. Bereit liegen nur der Sendeplan und ein kleiner Index der nächsten Folgen. Der Stream startet auf Abruf und endet, kurz nachdem das letzte Gerät abgeschaltet hat." },
-      { q: "Wann kann ich StreamCow herunterladen?", a: "Einen Termin gibt es noch nicht. Sobald der Quellcode öffentlich ist, steht der Link auf dieser Seite. Das Kodi-Plugin bringt dein Server dann gleich mit." },
+      { q: "Wo bekomme ich StreamCow?", a: "Auf GitHub, kostenlos und quelloffen. Der schnellste Weg ist die Docker-Compose-Datei aus dem Abschnitt Installation. Das Kodi-Plugin bringt dein Server gleich mit." },
+      { q: "Muss ich Telerising oder easyEPG extra installieren?", a: "Nein. Beide sind im Image vorinstalliert und voreingerichtet. Brauchst du eines nicht, schaltest du es unter Einstellungen > Dienste ab." },
       { q: "Brauche ich ein Abo?", a: "Für die Sender eines Anbieters ja, sofern er eines verlangt. StreamCow bringt keine Sender mit. Es nutzt deine eigenen Konten, deine Playlists und deinen Plex-Server." },
       { q: "Funktioniert mein pvr.hts in Kodi damit?", a: "Nein. StreamCow spricht kein HTSP. Für Kodi gibt es das eigene Add-on pvr.streamcow." },
       { q: "Kann ich meine SAT- oder DVB-Karte anschließen?", a: "Nein, Tuner unterstützt StreamCow nicht. Dafür ist Tvheadend die richtige Wahl." },
