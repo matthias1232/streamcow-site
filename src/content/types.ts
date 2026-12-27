@@ -1,3 +1,4 @@
+import type { PortName, Problem } from "../installer";
 export type Lang = "en" | "de" | "es";
 
 export interface RelayStep {
@@ -150,6 +151,23 @@ export interface LandingContent {
     status: string;
     serverTitle: string;
     server: Step[];
+    /** Formular für den Befehl (src/installer.ts); vor der Veröffentlichung steht dort nur `soon`. */
+    builder: {
+      soon: string;
+      host: string;
+      hostHint: string;
+      tls: string;
+      selfsigned: string;
+      letsencrypt: string;
+      letsencryptHint: string;
+      email: string;
+      ports: string;
+      port: Record<PortName, string>;
+      problems: Record<Problem, string>;
+      local: string;
+      source: string;
+      docs: string;
+    };
     pluginTitle: string;
     plugin: Step[];
     pluginNote: string;
@@ -189,4 +207,6 @@ export interface Platforms {
 
 export interface Step extends TextItem {
   code?: string;
+  /** Platz für das Formular oder den damit gebauten Befehl. */
+  slot?: "form" | "command";
 }

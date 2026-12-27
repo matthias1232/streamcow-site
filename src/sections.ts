@@ -8,6 +8,7 @@ import { resolve } from "node:path";
 import { content, langNames, langs } from "./content";
 import { guideKeys, guideNav, guides, type GuideKey } from "./content/guides";
 import { released, repoUrl } from "./content/release";
+import { command, installUrl, portNames, ports } from "./installer";
 import { mediaLang } from "./content/media";
 import { providerText } from "./content/provider-text";
 import { platformNames } from "./content/platforms";
@@ -545,18 +546,63 @@ function devices(c: LandingContent, base: string): string {
 </section>`;
 }
 
-function stepList(steps: Step[], copy: string): string {
+function codeBox(code: string, copy: string, attrs = ""): string {
+  return `<div class="code"${attrs}><pre tabindex="0"><code>${esc(code)}</code></pre><button class="copy" type="button" data-copy>${esc(copy)}</button></div>`;
+}
+
+/** Formular für den Installationsbefehl; main.ts baut ihn bei jeder Eingabe neu. */
+function builderForm(c: LandingContent): string {
+  const b = c.install.builder;
+  if (!released) return `<p class="fine">${esc(b.soon)}</p>`;
+  const plain = 'autocomplete="off" autocapitalize="none" spellcheck="false"';
+  return `<form class="builder" data-builder data-problems="${esc(JSON.stringify(b.problems))}" novalidate>
+    <label class="wide">${esc(b.host)}
+      <input name="host" type="text" inputmode="url" placeholder="tv.example.org" ${plain} aria-describedby="host-hint builder-problem">
+      <small id="host-hint">${esc(b.hostHint)}</small>
+    </label>
+    <label class="wide">${esc(b.tls)}
+      <select name="tls" autocomplete="off" aria-describedby="tls-hint">
+        <option value="selfsigned" selected>${esc(b.selfsigned)}</option>
+        <option value="letsencrypt">${esc(b.letsencrypt)}</option>
+      </select>
+    </label>
+    <div class="wide" data-letsencrypt hidden>
+      <p class="fine" id="tls-hint">${esc(b.letsencryptHint)}</p>
+      <label>${esc(b.email)}
+        <input name="email" type="email" ${plain} aria-describedby="builder-problem">
+      </label>
+    </div>
+    <fieldset class="wide">
+      <legend>${esc(b.ports)}</legend>
+      ${portNames
+        .map(
+          (name) => `<label>${esc(b.port[name])}
+        <input name="${name}" type="text" inputmode="numeric" maxlength="5" value="${ports[name]}" autocomplete="off" aria-describedby="builder-problem">
+      </label>`,
+        )
+        .join("")}
+    </fieldset>
+    <p class="problem wide" id="builder-problem" role="alert" hidden></p>
+    <p class="fine wide">${esc(b.local)}</p>
+  </form>`;
+}
+
+function commandBox(c: LandingContent): string {
+  if (!released) return "";
+  const b = c.install.builder;
+  return `${codeBox(command(null, c.lang), c.install.copy, " data-command")}
+    <p class="fine"><a href="${installUrl}" rel="noopener">${esc(b.source)}</a> · <a href="${repoUrl}#readme" rel="noopener">${esc(b.docs)}</a></p>`;
+}
+
+function stepList(steps: Step[], c: LandingContent): string {
+  const { copy } = c.install;
   return `<ol class="install-steps">
     ${steps
       .map(
         (s) => `<li>
       <h4>${esc(s.title)}</h4>
       <p>${esc(s.body)}</p>
-      ${
-        s.code
-          ? `<div class="code"><pre tabindex="0"><code>${esc(s.code)}</code></pre><button class="copy" type="button" data-copy>${esc(copy)}</button></div>`
-          : ""
-      }
+      ${s.code ? codeBox(s.code, copy) : ""}${s.slot === "form" ? builderForm(c) : s.slot === "command" ? commandBox(c) : ""}
     </li>`,
       )
       .join("")}
@@ -572,12 +618,12 @@ function install(c: LandingContent): string {
     <div class="install-grid">
       <div class="card">
         <h3>${esc(i.serverTitle)}</h3>
-        ${stepList(i.server, i.copy)}
+        ${stepList(i.server, c)}
       </div>
       <div class="install-side">
         <div class="card">
           <h3>${esc(i.pluginTitle)}</h3>
-          ${stepList(i.plugin, i.copy)}
+          ${stepList(i.plugin, c)}
           <p class="fine">${esc(i.pluginNote)}</p>
         </div>
         <div class="card">

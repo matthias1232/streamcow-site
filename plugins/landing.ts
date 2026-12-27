@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { content, langs } from "../src/content";
 import { guideKeys, guides, type GuideKey } from "../src/content/guides";
 import { mediaLang } from "../src/content/media";
-import { composeUrl, released, repoUrl, version } from "../src/content/release";
+import { released, repoUrl, version } from "../src/content/release";
 import { operatingSystem } from "../src/content/platforms";
 import { esc, guidePage, guidePath, notFoundPage, page, pagePath } from "../src/sections";
 
@@ -45,7 +45,7 @@ function homeGraph(c: LandingContent, base: string, origin: string): object[] {
       inLanguage: c.lang,
       featureList: c.features.groups.flatMap((g) => g.items.map((x) => x.title)),
       ...(released
-        ? { softwareVersion: version, isAccessibleForFree: true, downloadUrl: composeUrl(c.lang), installUrl: `${url}#install`, sameAs: repoUrl, offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" } }
+        ? { softwareVersion: version, isAccessibleForFree: true, downloadUrl: repoUrl, installUrl: `${url}#install`, sameAs: repoUrl, offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" } }
         : {}),
     },
     {

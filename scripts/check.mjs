@@ -146,12 +146,53 @@ try {
       console.log(`ok: ${guide}`);
     }
 
-    // Herkunft: wandert mit und steht nach der Veröffentlichung im Download-Befehl
-    const visit = await browser.newPage();
-    await visit.goto(url + path, { referer: "https://www.kodinerds.net/thread/1" });
-    assert.match(await visit.getAttribute("[data-lang-menu] a", "href"), /[?]from=kodinerds[.]net$/);
-    const command = (await visit.$$eval("#install code", (l) => l.map((x) => x.textContent))).find((x) => x.includes("get.streamcow.org"));
-    if (command) assert.ok(command.endsWith(`https://get.streamcow.org/${lang}/kodinerds.net/docker-compose.yml`), command);
+    // Installation: Formular und Befehl nur nach der Veröffentlichung
+    const visit = await browser.newPage({ viewport: { width: 390, height: 800 } });
+    await visit.goto(url + path);
+    const form = visit.locator("[data-builder]");
+    const links = await visit.$$eval("a[href*='github.com/matthias1232/streamcow'], a[href*='raw.githubusercontent.com']", (l) => l.length);
+    if (!(await form.count())) {
+      assert.equal(links, 0, "vor der Veröffentlichung keine Links aufs Repo");
+      assert.equal(await visit.locator("[data-command]").count(), 0);
+    } else {
+      assert.ok(links >= 3);
+      const base = "curl -fsSL https://raw.githubusercontent.com/matthias1232/streamcow/main/install.sh | sudo sh";
+      const end = lang === "de" ? " --lang de" : "";
+      const shown = () => visit.textContent("[data-command] code");
+      const refused = async (why) => {
+        assert.ok(await visit.isVisible("#builder-problem"), why);
+        assert.ok(await visit.isDisabled("[data-command] [data-copy]"), why);
+        assert.equal(await shown(), "…", why);
+      };
+      assert.equal(await shown(), base + (end && ` -s --${end}`));
+      await visit.fill("[name=host]", "192.168.1.10");
+      assert.equal(await shown(), `${base} -s -- --host 192.168.1.10${end}`);
+      await visit.selectOption("[name=tls]", "letsencrypt");
+      await refused("Let's Encrypt mit IP-Adresse");
+      await visit.fill("[name=host]", "tv.example.org");
+      await visit.fill("[name=email]", "ich@example.org");
+      await visit.fill("[name=admin-port]", "9443");
+      assert.equal(await shown(), `${base} -s -- --host tv.example.org --tls letsencrypt --email ich@example.org --admin-port 9443${end}`);
+      assert.ok(!(await visit.isVisible("#builder-problem")));
+      for (const [name, bad, good] of [
+        ["host", "x;reboot", "tv.example.org"],
+        ["host", "$(id).example.org", "tv.example.org"],
+        ["host", "https://tv.example.org", "tv.example.org"],
+        ["email", "a'b@example.org", ""],
+        ["port", "9443", "443"],
+        ["port", "8248", "443"],
+        ["port", "70000", "443"],
+      ]) {
+        await visit.fill(`[name=${name}]`, bad);
+        await refused(`${name}=${bad}`);
+        await visit.fill(`[name=${name}]`, good);
+        assert.ok((await shown()).startsWith(base), `${name}=${good}`);
+      }
+      for (const width of [320, 768, 1280]) {
+        await visit.setViewportSize({ width, height: 800 });
+        assert.ok((await visit.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `Formular ${width}px: Überlauf`);
+      }
+    }
     await visit.close();
   }
 } finally {

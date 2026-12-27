@@ -63,8 +63,8 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 - Der Vergleich nennt auch, was StreamCow nicht kann. Aussagen zu Tvheadend vor
   Änderungen prüfen.
 - Zur Veröffentlichung nur `released` in `src/content/release.ts` auf `true` stellen. Ansehen geht vorher mit
-  `RELEASED=1 npm run build`. Vorher muss der Download-Zähler `get.streamcow.org` laufen
-  (Repo `streamcow`, `tools/downloads/README.md`).
-- Woher ein Besucher kam, steht nur als `?from=` in den Links und im Download-Befehl, ohne Cookies
-  oder Speicher. Eigene Links lassen sich mit `?from=name` kennzeichnen, z. B. `https://streamcow.org/de/?from=kodinerds`.
+  `RELEASED=1 npm run build`. Vorher müssen das Repo `streamcow` und das Image
+  `ghcr.io/matthias1232/streamcow` öffentlich sein, sonst laufen Links und Befehl ins Leere.
+- Der Installationsbefehl entsteht in `src/installer.ts`. Optionen, erlaubte Zeichen und interne Ports
+  müssen zu `install.sh` im Repo `streamcow` passen.
 - Titel höchstens 70, Beschreibungen 100 bis 165 Zeichen (`npm run check` prüft die Themenseiten).

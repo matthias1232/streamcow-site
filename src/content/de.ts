@@ -1,4 +1,4 @@
-import { composeCommand, released } from "./release";
+import { released } from "./release";
 import { ifLikely, platformNames, usedOn } from "./platforms";
 import type { LandingContent } from "./types";
 
@@ -1470,20 +1470,45 @@ const de: LandingContent = {
     title: released
       ? "In drei Schritten auf Sendung."
       : "So einfach wird die Installation.",
-    lead: "Du brauchst einen Linux-Rechner (64 Bit, Intel/AMD oder ARM) mit Docker und Docker Compose, den deine Geräte erreichen.",
+    lead: "Du brauchst einen Linux-Rechner (64 Bit, Intel/AMD oder ARM), den deine Geräte erreichen. Docker mit Docker Compose oder Podman mit podman-compose muss schon installiert sein.",
     status: released
-      ? "Telerising, easyEPG, Datenbank und HTTPS sind dabei. Zusätzlich installieren musst du nichts."
+      ? "Telerising, easyEPG, Datenbank und HTTPS sind dabei. Außer Docker oder Podman musst du nichts installieren."
       : "Noch nicht verfügbar: Der Quellcode ist noch nicht öffentlich. Das Kodi-Plugin liefert dir später dein eigener Server. So läuft die Einrichtung dann ab.",
     serverTitle: "Server",
     server: [
-      released
-        ? { title: "Compose-Datei holen", body: "Eine Datei genügt, gebaut wird nichts.", code: composeCommand("de") }
-        : { title: "Compose-Datei holen", body: "Eine Datei genügt, gebaut wird nichts. Die Adresse steht hier, sobald StreamCow veröffentlicht ist." },
-      { title: "Grundwerte setzen", body: "Erzeugt Passwort und Schlüssel und trägt die Adresse des Rechners ein. Heb die Datei .env gut auf.", code: "cat > .env <<EOF\nSTREAMCOW_DB_PASSWORD=$(openssl rand -hex 24)\nSTREAMCOW_SECRET_KEY=$(openssl rand -hex 48)\nSTREAMCOW_PUBLIC_HOST=$(hostname -I | awk '{print $1}')\nEOF\nchmod 600 .env" },
-      { title: "Starten", body: "Der erste Start lädt die Images und dauert ein paar Minuten.", code: "docker compose up -d" },
-      { title: "Oberfläche öffnen", body: "Unter https://<server>:8443 legst du dein Administrator-Konto an, danach Anbieter, Playlists und Plex. Die Warnung zum selbst signierten Zertifikat ist beim ersten Mal normal." },
-      { title: "Aktualisieren", body: "Bringt auch neue Versionen von Telerising und easyEPG mit.", code: "docker compose pull && docker compose up -d" },
+      { title: "Befehl zusammenstellen", body: "Für die meisten passen die Vorgaben. Ändere nur, was bei dir anders ist.", slot: "form" },
+      { title: "Auf dem Server einfügen", body: "Lädt StreamCow und startet es zusammen mit Telerising und easyEPG. Das dauert ein paar Minuten. Bist du schon root, lass sudo weg.", slot: "command" },
+      { title: "Anmelden", body: "Am Ende stehen im Terminal die Adresse und das Passwort für den Benutzer admin. Es wird nur einmal angezeigt. Die Warnung zum selbst signierten Zertifikat ist beim ersten Mal normal." },
+      { title: "Später aktualisieren", body: "Derselbe Befehl noch einmal. Daten, Konten und Einstellungen bleiben, neue Versionen von Telerising und easyEPG kommen mit." },
     ],
+    builder: {
+      soon: "Das Formular erscheint hier, sobald StreamCow veröffentlicht ist.",
+      host: "Adresse des Servers",
+      hostHint: "Domain oder IP-Adresse. Leer lassen: die IP-Adresse wird erkannt.",
+      tls: "Zertifikat",
+      selfsigned: "Selbst signiert (Heimnetz)",
+      letsencrypt: "Let's Encrypt (eigene Domain)",
+      letsencryptHint: "Die Domain muss auf deinen Anschluss zeigen, und dein Router muss Port 443 aus dem Internet an den Server weiterleiten.",
+      email: "E-Mail für Let's Encrypt (freiwillig)",
+      ports: "Ports",
+      port: {
+        port: "Geräte und Streams",
+        "admin-port": "Verwaltung",
+        "telerising-port": "Telerising",
+        "easyepg-port": "easyEPG",
+      },
+      problems: {
+        host: "Bitte nur den Namen oder die IPv4-Adresse, ohne https:// und ohne Port.",
+        domain: "Let's Encrypt braucht eine Domain, keine IP-Adresse.",
+        email: "Diese E-Mail-Adresse ist ungültig.",
+        port: "Ein Port ist eine Zahl von 1 bis 65535.",
+        twice: "Dieser Port ist doppelt vergeben.",
+        reserved: "Diesen Port braucht StreamCow intern.",
+      },
+      local: "Deine Eingaben bleiben im Browser.",
+      source: "Skript ansehen",
+      docs: "Quellcode und Anleitung auf GitHub",
+    },
     pluginTitle: "Kodi",
     plugin: [
       { title: "Repository hinzufügen", body: "https://<server>/repo/ als Dateiquelle eintragen und StreamCow daraus installieren. CoreELEC und andere 32-Bit-ARM-Systeme brauchen stattdessen das Repository-Add-on https://<server>/repo/linux-arm/repository.streamcow.zip. Bei selbst signiertem Zertifikat hängst du |verifypeer=false an, die Seite „Kodi einrichten“ zeigt dir die passende Adresse." },
@@ -1509,7 +1534,7 @@ const de: LandingContent = {
       { q: "Welche Sprachen spricht StreamCow?", a: "Das Kodi-Plugin gibt es auf Deutsch, Englisch und Spanisch, samt Rewind-Leiste. Es folgt der Sprache von Kodi. Die Web-Oberfläche des Servers gibt es auf Deutsch und Englisch." },
       { q: "Laufen Plex-Sender ständig und verbrauchen Traffic?", a: "Nein. Bereit liegen nur der Sendeplan und ein kleiner Index der nächsten Folgen. Der Stream startet auf Abruf und endet, kurz nachdem das letzte Gerät abgeschaltet hat." },
       released
-        ? { q: "Wo bekomme ich StreamCow?", a: "Auf GitHub, kostenlos und quelloffen. Der schnellste Weg ist die Docker-Compose-Datei aus dem Abschnitt Installation. Das Kodi-Plugin bringt dein Server gleich mit." }
+        ? { q: "Wo bekomme ich StreamCow?", a: "Auf GitHub, kostenlos und quelloffen. Der schnellste Weg ist der Befehl aus dem Abschnitt Installation. Das Kodi-Plugin bringt dein Server gleich mit." }
         : { q: "Wann kann ich StreamCow herunterladen?", a: "Einen Termin gibt es noch nicht. Sobald der Quellcode öffentlich ist, steht der Link auf dieser Seite. Das Kodi-Plugin bringt dein Server dann gleich mit." },
       { q: "Muss ich Telerising oder easyEPG extra installieren?", a: "Nein. Beide sind im Image vorinstalliert und voreingerichtet. Brauchst du eines nicht, schaltest du es unter Einstellungen > Dienste ab." },
       { q: "Brauche ich ein Abo?", a: "Für die Sender eines Anbieters ja, sofern er eines verlangt. StreamCow bringt keine Sender mit. Es nutzt deine eigenen Konten, deine Playlists und deinen Plex-Server." },
@@ -1527,8 +1552,7 @@ const de: LandingContent = {
     disclaimer:
       "StreamCow ist ein unabhängiges Projekt ohne Verbindung zu Tvheadend, Kodi, Plex oder einem TV-Anbieter. Namen und Marken gehören ihren Inhabern. StreamCow stellt keine Sender oder Inhalte bereit. Die Kuhbilder sind KI-generiert, die Bildschirmfotos echt, mit erfundenen Sendern.",
     privacy:
-      "Diese Seite setzt keine Cookies und lädt nichts von Dritten nach. Gehostet wird sie bei GitHub Pages; GitHub verarbeitet dabei technische Zugriffsdaten wie deine IP-Adresse." +
-      (released ? " Beim Herunterladen über get.streamcow.org zählen wir Zeitpunkt, Datei, Version, Land, das ladende Programm und die Seite, von der du kamst. Deine IP-Adresse speichern wir dabei nicht." : ""),
+      "Diese Seite setzt keine Cookies und lädt nichts von Dritten nach. Gehostet wird sie bei GitHub Pages; GitHub verarbeitet dabei technische Zugriffsdaten wie deine IP-Adresse.",
   },
   notFound: {
     title: "Diese Weide ist leer.",

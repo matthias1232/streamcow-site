@@ -1,4 +1,5 @@
 import "./style.css";
+import { check, command, portNames, type Choices, type Problem } from "./installer";
 
 const root = document.documentElement;
 const KEY = "streamcow-theme";
@@ -54,33 +55,39 @@ document.addEventListener("keydown", (e) => {
   langMenu.querySelector("summary")?.focus();
 });
 
-// Von welcher Seite kam der Besucher? Nur der Name der Seite, nichts wird gespeichert: Er wandert
-// beim Wechsel der Sprache oder Themenseite als ?from= mit und steht am Ende im Download-Befehl.
-const query = new URLSearchParams(location.search);
-const refHost = ((): string => {
-  try {
-    return new URL(document.referrer).hostname;
-  } catch {
-    return "";
-  }
-})();
-const from = (query.get("from") ?? query.get("utm_source") ?? (refHost === location.hostname ? "" : refHost))
-  .toLowerCase()
-  .replace(/^www\./, "")
-  .replace(/[^a-z0-9.-]/g, "")
-  .replace(/^[.-]+/, "")
-  .slice(0, 60);
-if (from) {
-  document.querySelectorAll<HTMLAnchorElement>("a[href^='/']:not([data-zoom])").forEach((a) => {
-    const to = new URL(a.href);
-    to.searchParams.set("from", from);
-    a.href = to.pathname + to.search + to.hash;
-  });
-  document.querySelectorAll<HTMLElement>("[data-copy]").forEach((b) => {
-    const code = b.parentElement?.querySelector("code");
-    if (code?.textContent?.includes("//get.streamcow.org/"))
-      code.textContent = code.textContent.replace(/(\/\/get\.streamcow\.org\/\w\w\/)(?=docker-compose\.yml)/, `$1${from}/`);
-  });
+// Installationsbefehl aus dem Formular; alles bleibt im Browser.
+const builder = document.querySelector<HTMLFormElement>("[data-builder]");
+const commandBox = document.querySelector<HTMLElement>("[data-command]");
+const commandText = commandBox?.querySelector("code");
+if (builder && commandBox && commandText) {
+  const problems = JSON.parse(builder.dataset.problems ?? "{}") as Record<Problem, string>;
+  const hint = builder.querySelector<HTMLElement>("#builder-problem");
+  const extra = builder.querySelector<HTMLElement>("[data-letsencrypt]");
+  const copyButton = commandBox.querySelector<HTMLButtonElement>("[data-copy]");
+  const update = (): void => {
+    const data = new FormData(builder);
+    const value = (name: string): string => String(data.get(name) ?? "").trim();
+    const choices: Choices = {
+      host: value("host"),
+      tls: value("tls"),
+      email: value("email"),
+      ports: Object.fromEntries(portNames.map((n) => [n, value(n)])) as Choices["ports"],
+    };
+    if (extra) extra.hidden = choices.tls !== "letsencrypt";
+    const wrong = check(choices);
+    builder.querySelectorAll("input").forEach((i) => i.setAttribute("aria-invalid", String(i.name === wrong?.field)));
+    if (hint) {
+      hint.hidden = !wrong;
+      hint.textContent = wrong ? problems[wrong.problem] : "";
+    }
+    // Mit falschen Angaben gibt es nichts zu kopieren.
+    commandBox.classList.toggle("off", !!wrong);
+    if (copyButton) copyButton.disabled = !!wrong;
+    commandText.textContent = wrong ? "…" : command(choices, root.lang);
+  };
+  builder.addEventListener("input", update);
+  builder.addEventListener("submit", (e) => e.preventDefault());
+  update();
 }
 
 // Befehle kopieren
