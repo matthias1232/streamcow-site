@@ -235,6 +235,7 @@ try {
       assert.ok(await visit.isVisible("[data-no-key]"));
       await allowed("Vorgaben der VM");
       await visit.selectOption("[name=network]", "fixed");
+      await visit.waitForSelector("#builder-problem", { state: "visible" }); // vm.ts lädt noch
       await refused("feste IP ohne Adresse");
       await visit.fill("[name=address]", "192.168.1.50/24");
       await visit.fill("[name=gateway]", "192.168.1.1");
