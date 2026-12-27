@@ -1,3 +1,4 @@
+import type { VmProblem } from "../coreos/iso";
 import type { PortName, Problem } from "../installer";
 export type Lang = "en" | "de" | "es";
 
@@ -153,7 +154,10 @@ export interface LandingContent {
     server: Step[];
     /** Formular für den Befehl (src/installer.ts); vor der Veröffentlichung steht dort nur `soon`. */
     builder: {
+      /** Hinweis und gesperrter Knopf bis zur Veröffentlichung. */
       soon: string;
+      locked: string;
+      ways: { label: string; linux: TextItem; vm: TextItem };
       host: string;
       hostHint: string;
       tls: string;
@@ -167,6 +171,36 @@ export interface LandingContent {
       local: string;
       source: string;
       docs: string;
+      vm: {
+        needs: string;
+        arch: string;
+        x86: string;
+        arm: string;
+        hostname: string;
+        network: string;
+        dhcp: string;
+        fixed: string;
+        address: string;
+        gateway: string;
+        dns: string;
+        dnsHint: string;
+        ntp: string;
+        ntpHint: string;
+        timezone: string;
+        hour: string;
+        hourHint: string;
+        keys: string;
+        keysHint: string;
+        keysFile: string;
+        noKey: string;
+        problems: Record<VmProblem, string>;
+        download: string;
+        /** {p} = Prozent */
+        loading: string;
+        ready: string;
+        failed: string;
+        about: string;
+      };
     };
     pluginTitle: string;
     plugin: Step[];
@@ -208,5 +242,7 @@ export interface Platforms {
 export interface Step extends TextItem {
   code?: string;
   /** Platz für das Formular oder den damit gebauten Befehl. */
-  slot?: "form" | "command";
+  slot?: "form" | "command" | "iso";
+  /** Schritt nur für einen der beiden Wege. */
+  way?: "linux" | "vm";
 }

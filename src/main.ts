@@ -1,5 +1,6 @@
 import "./style.css";
-import { check, command, portNames, type Choices, type Problem } from "./installer";
+import { check, command, portNames, serverArgs, type Choices } from "./installer";
+import type { Arch, VmOptions } from "./vm";
 
 const root = document.documentElement;
 const KEY = "streamcow-theme";
@@ -55,38 +56,124 @@ document.addEventListener("keydown", (e) => {
   langMenu.querySelector("summary")?.focus();
 });
 
-// Installationsbefehl aus dem Formular; alles bleibt im Browser.
+// Installation: Befehl oder ISO aus dem Formular; alles bleibt im Browser.
 const builder = document.querySelector<HTMLFormElement>("[data-builder]");
 const commandBox = document.querySelector<HTMLElement>("[data-command]");
 const commandText = commandBox?.querySelector("code");
 if (builder && commandBox && commandText) {
-  const problems = JSON.parse(builder.dataset.problems ?? "{}") as Record<Problem, string>;
+  const problems = JSON.parse(builder.dataset.problems ?? "{}") as Record<string, string>;
   const hint = builder.querySelector<HTMLElement>("#builder-problem");
   const extra = builder.querySelector<HTMLElement>("[data-letsencrypt]");
+  const fixed = builder.querySelector<HTMLElement>("[data-fixed]");
+  const noKey = builder.querySelector<HTMLElement>("[data-no-key]");
   const copyButton = commandBox.querySelector<HTMLButtonElement>("[data-copy]");
-  const update = (): void => {
-    const data = new FormData(builder);
-    const value = (name: string): string => String(data.get(name) ?? "").trim();
-    const choices: Choices = {
-      host: value("host"),
-      tls: value("tls"),
-      email: value("email"),
-      ports: Object.fromEntries(portNames.map((n) => [n, value(n)])) as Choices["ports"],
+  const isoButton = document.querySelector<HTMLButtonElement>("[data-iso]");
+  let vm: typeof import("./vm") | undefined;
+  let building = false;
+
+  const value = (name: string): string => String(new FormData(builder).get(name) ?? "").trim();
+  const isVm = (): boolean => !!document.querySelector("[data-ways] [value=vm]:checked");
+  const choices = (): Choices => ({
+    host: value("host"),
+    tls: value("tls"),
+    email: value("email"),
+    ports: Object.fromEntries(portNames.map((n) => [n, value(n)])) as Choices["ports"],
+  });
+  const vmOptions = (): VmOptions => {
+    const manual = value("network") === "fixed";
+    return {
+      hostname: value("hostname"),
+      address: manual ? value("address") || "?" : "", // leer hieße DHCP
+      gateway: manual ? value("gateway") : "",
+      dns: value("dns"),
+      ntp: value("ntp"),
+      timezone: value("timezone"),
+      updateHour: value("updateHour"),
+      keys: value("keys"),
     };
-    if (extra) extra.hidden = choices.tls !== "letsencrypt";
-    const wrong = check(choices);
-    builder.querySelectorAll("input").forEach((i) => i.setAttribute("aria-invalid", String(i.name === wrong?.field)));
+  };
+
+  const update = (): void => {
+    const c = choices();
+    if (extra) extra.hidden = c.tls !== "letsencrypt";
+    if (fixed) fixed.hidden = value("network") !== "fixed";
+    if (noKey) noKey.hidden = !!value("keys");
+    const wrong = (isVm() && vm?.checkVm(vmOptions())) || check(c);
+    builder.querySelectorAll<HTMLInputElement>("input, textarea").forEach((i) => i.setAttribute("aria-invalid", String(i.name === wrong?.field)));
     if (hint) {
       hint.hidden = !wrong;
-      hint.textContent = wrong ? problems[wrong.problem] : "";
+      hint.textContent = wrong ? (problems[wrong.problem] ?? "") : "";
     }
-    // Mit falschen Angaben gibt es nichts zu kopieren.
+    // Mit falschen Angaben gibt es nichts zu kopieren oder zu laden.
     commandBox.classList.toggle("off", !!wrong);
     if (copyButton) copyButton.disabled = !!wrong;
-    commandText.textContent = wrong ? "…" : command(choices, root.lang);
+    if (isoButton) isoButton.disabled = !!wrong || building || !vm;
+    commandText.textContent = wrong ? "…" : command(c, root.lang);
   };
   builder.addEventListener("input", update);
   builder.addEventListener("submit", (e) => e.preventDefault());
+
+  // Zeitzonen kennt der Browser selbst, auch die eigene.
+  const zones = builder.querySelector<HTMLSelectElement>("[name=timezone]");
+  if (zones) {
+    const own = Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Berlin";
+    const all = new Set([...Intl.supportedValuesOf("timeZone"), "UTC", own]);
+    zones.replaceChildren(...[...all].sort().map((z) => new Option(z, z, z === own, z === own)));
+  }
+
+  document.querySelector("[data-ways]")?.addEventListener("change", async () => {
+    update();
+    if (!isVm() || vm) return;
+    vm = await import("./vm");
+    update();
+  });
+
+  // .pub-Dateien an die eingetragenen Schlüssel anhängen
+  const keys = builder.querySelector<HTMLTextAreaElement>("[name=keys]");
+  const keyFile = builder.querySelector<HTMLInputElement>("[data-keys-file]");
+  keyFile?.addEventListener("change", async () => {
+    if (!keys) return;
+    for (const f of keyFile.files ?? []) {
+      const text = f.size < 100_000 ? (await f.text()).trim() : "?";
+      // Einen privaten Schlüssel gar nicht erst ins Feld übernehmen, nur die Warnung zeigen.
+      keys.value = [keys.value.trim(), /PRIVATE KEY/.test(text) ? "PRIVATE KEY" : text].filter(Boolean).join("\n");
+    }
+    keyFile.value = "";
+    update();
+  });
+
+  if (isoButton) {
+    const status = document.querySelector<HTMLElement>("[data-iso-status]");
+    const bar = document.querySelector<HTMLProgressElement>(".iso-progress");
+    const say = (text = ""): void => {
+      if (status && status.textContent !== text) status.textContent = text;
+    };
+    isoButton.addEventListener("click", async () => {
+      if (!vm) return;
+      const options = vmOptions();
+      const arch = value("arch") as Arch;
+      building = true;
+      update();
+      if (bar) bar.hidden = false;
+      try {
+        const iso = await vm.buildIso(isoButton.dataset.iso ?? "", arch, options, serverArgs(choices(), root.lang), root.lang, (part) => {
+          if (bar) bar.value = part;
+          say(isoButton.dataset.loading?.replace("{p}", String(Math.floor(part * 100))));
+        });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(iso);
+        link.download = `${options.hostname}-${arch}.iso`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(link.href), 600_000);
+        say(isoButton.dataset.ready);
+      } catch {
+        say(isoButton.dataset.failed);
+      }
+      if (bar) bar.hidden = true;
+      building = false;
+      update();
+    });
+  }
   update();
 }
 

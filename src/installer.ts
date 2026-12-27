@@ -38,8 +38,8 @@ export function check(c: Choices): { field: string; problem: Problem } | null {
   return null;
 }
 
-/** Nur was vom Standard abweicht, damit der Befehl kurz bleibt. */
-export function command(c: Choices | null, lang: string): string {
+/** Optionen für install.sh, nur was vom Standard abweicht. */
+export function serverArgs(c: Choices | null, lang: string): string[] {
   const args: string[] = [];
   if (c) {
     if (c.host) args.push("--host", c.host);
@@ -50,5 +50,10 @@ export function command(c: Choices | null, lang: string): string {
     for (const name of portNames) if (Number(c.ports[name]) !== ports[name]) args.push(`--${name}`, c.ports[name]);
   }
   if (lang === "de") args.push("--lang", "de");
+  return args;
+}
+
+export function command(c: Choices | null, lang: string): string {
+  const args = serverArgs(c, lang);
   return `curl -fsSL ${installUrl} | sudo sh${args.length ? ` -s -- ${args.join(" ")}` : ""}`;
 }

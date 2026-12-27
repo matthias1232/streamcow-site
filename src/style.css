@@ -2205,7 +2205,112 @@ html.js main > .section {
   margin-top: 0.6rem;
 }
 
+/* Zwei Wege: Befehl oder VM. Der andere Weg ist ausgeblendet, auch ohne Skript. */
+.install-main:not(:has([data-ways] [value="vm"]:checked)) [data-way="vm"],
+.install-main:has([data-ways] [value="vm"]:checked) [data-way="linux"] {
+  display: none;
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.7rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
+}
+
+.ways legend {
+  padding: 0;
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+}
+
+.ways label {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.ways label:has(:checked) {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.ways label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.ways input {
+  margin: 0.25rem 0 0;
+  accent-color: var(--green);
+}
+
+.ways small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.note-soon {
+  border-left: 4px solid var(--amber-text);
+}
+
+.locked,
+.install-main .btn:disabled {
+  margin-top: 0.7rem;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.iso-progress {
+  display: block;
+  width: 100%;
+  margin-top: 0.7rem;
+  accent-color: var(--green);
+}
+
+.iso-progress[hidden] {
+  display: none;
+}
+
+.install-main .btn {
+  font-family: var(--font);
+}
+
+.builder .group[hidden] {
+  display: none;
+}
+
+.builder .file {
+  position: relative;
+  display: inline-block;
+  margin: 0.5rem 0;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.builder .file:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.builder .file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .builder,
+.builder .group,
 .builder fieldset {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2221,6 +2326,16 @@ html.js main > .section {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.builder .group {
+  align-items: start;
+}
+
+@media (max-width: 480px) {
+  .builder .group {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .builder legend {
@@ -2244,6 +2359,7 @@ html.js main > .section {
 }
 
 .builder input,
+.builder textarea,
 .builder select {
   display: block;
   width: 100%;
@@ -2257,6 +2373,12 @@ html.js main > .section {
   font: 400 1rem/1.3 var(--font);
 }
 
+.builder textarea {
+  resize: vertical;
+  font: 400 0.85rem/1.5 var(--mono);
+}
+
+.builder textarea[aria-invalid="true"],
 .builder input[aria-invalid="true"] {
   border-color: var(--amber-text);
   box-shadow: 0 0 0 1px var(--amber-text);

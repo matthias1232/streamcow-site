@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { content, langNames, langs } from "./content";
 import { guideKeys, guideNav, guides, type GuideKey } from "./content/guides";
-import { released, repoUrl } from "./content/release";
+import { isoBase, isoReady, released, repoUrl } from "./content/release";
 import { command, installUrl, portNames, ports } from "./installer";
 import { mediaLang } from "./content/media";
 import { providerText } from "./content/provider-text";
@@ -550,16 +550,62 @@ function codeBox(code: string, copy: string, attrs = ""): string {
   return `<div class="code"${attrs}><pre tabindex="0"><code>${esc(code)}</code></pre><button class="copy" type="button" data-copy>${esc(copy)}</button></div>`;
 }
 
-/** Formular für den Installationsbefehl; main.ts baut ihn bei jeder Eingabe neu. */
+/** Formular für Befehl und ISO; main.ts baut beides bei jeder Eingabe neu, vm.ts das ISO. */
+const plain = 'autocomplete="off" autocapitalize="none" spellcheck="false"';
+const vmShown = !released || isoReady;
+
 function builderForm(c: LandingContent): string {
   const b = c.install.builder;
-  if (!released) return `<p class="fine">${esc(b.soon)}</p>`;
-  const plain = 'autocomplete="off" autocapitalize="none" spellcheck="false"';
-  return `<form class="builder" data-builder data-problems="${esc(JSON.stringify(b.problems))}" novalidate>
-    <label class="wide">${esc(b.host)}
-      <input name="host" type="text" inputmode="url" placeholder="tv.example.org" ${plain} aria-describedby="host-hint builder-problem">
-      <small id="host-hint">${esc(b.hostHint)}</small>
-    </label>
+  const v = b.vm;
+  const field = (name: string, label: string, attrs = "", hint = "", box = "") => `<label class="${box}">${esc(label)}
+      <input name="${name}" type="text" ${plain} ${attrs} aria-describedby="${hint ? `${name}-hint ` : ""}builder-problem">
+      ${hint ? `<small id="${name}-hint">${esc(hint)}</small>` : ""}
+    </label>`;
+  const hours = Array.from({ length: 24 }, (_, h) => {
+    const at = (n: number) => `${String(n % 24).padStart(2, "0")}:00`;
+    return `<option value="${h}"${h === 3 ? " selected" : ""}>${at(h)} – ${at(h + 2)}</option>`;
+  }).join("");
+  const vm = `<div class="wide group" data-way="vm">
+      <p class="fine wide">${esc(v.needs)}</p>
+      <label>${esc(v.arch)}
+        <select name="arch" autocomplete="off">
+          <option value="x86_64" selected>${esc(v.x86)}</option>
+          <option value="aarch64">${esc(v.arm)}</option>
+        </select>
+      </label>
+      ${field("hostname", v.hostname, 'value="streamcow"')}
+      <label class="wide">${esc(v.network)}
+        <select name="network" autocomplete="off">
+          <option value="dhcp" selected>${esc(v.dhcp)}</option>
+          <option value="fixed">${esc(v.fixed)}</option>
+        </select>
+      </label>
+      <div class="wide group" data-fixed hidden>
+        ${field("address", v.address, 'placeholder="192.168.1.50/24"')}
+        ${field("gateway", v.gateway, 'placeholder="192.168.1.1"')}
+      </div>
+      ${field("dns", v.dns, 'placeholder="192.168.1.1, 9.9.9.9"', v.dnsHint)}
+      ${field("ntp", v.ntp, 'placeholder="ptbtime1.ptb.de"', v.ntpHint)}
+      <label>${esc(v.timezone)}
+        <select name="timezone" autocomplete="off"><option selected>Europe/Berlin</option></select>
+      </label>
+      <label>${esc(v.hour)}
+        <select name="updateHour" autocomplete="off" aria-describedby="hour-hint">${hours}</select>
+      </label>
+      <p class="fine wide" id="hour-hint">${esc(v.hourHint)}</p>
+      <div class="wide">
+        <label>${esc(v.keys)}
+          <textarea name="keys" rows="3" wrap="off" ${plain} placeholder="ssh-ed25519 AAAA…" aria-describedby="keys-hint builder-problem"></textarea>
+        </label>
+        <small id="keys-hint">${esc(v.keysHint)}</small>
+        <label class="file">${esc(v.keysFile)}<input type="file" accept=".pub,text/plain" multiple data-keys-file></label>
+        <p class="fine" data-no-key>${esc(v.noKey)}</p>
+      </div>
+    </div>`;
+  const problems = { ...b.problems, ...v.problems };
+  return `<form class="builder" data-builder data-problems="${esc(JSON.stringify(problems))}" novalidate>
+    ${vmShown ? vm : ""}
+    ${field("host", b.host, 'inputmode="url" placeholder="tv.example.org"', b.hostHint, "wide")}
     <label class="wide">${esc(b.tls)}
       <select name="tls" autocomplete="off" aria-describedby="tls-hint">
         <option value="selfsigned" selected>${esc(b.selfsigned)}</option>
@@ -587,22 +633,51 @@ function builderForm(c: LandingContent): string {
   </form>`;
 }
 
+const locked = (c: LandingContent): string =>
+  `<button class="btn btn-primary locked" type="button" disabled>${esc(c.install.builder.locked)}</button>`;
+
 function commandBox(c: LandingContent): string {
-  if (!released) return "";
   const b = c.install.builder;
-  return `${codeBox(command(null, c.lang), c.install.copy, " data-command")}
+  const code = command(null, c.lang);
+  // Vor der Veröffentlichung nur zum Ansehen: Der Befehl und die Links liefen ins Leere.
+  if (!released) return `<div class="code" data-command><pre tabindex="0"><code>${esc(code)}</code></pre></div>${locked(c)}`;
+  return `${codeBox(code, c.install.copy, " data-command")}
     <p class="fine"><a href="${installUrl}" rel="noopener">${esc(b.source)}</a> · <a href="${repoUrl}#readme" rel="noopener">${esc(b.docs)}</a></p>`;
+}
+
+function isoBox(c: LandingContent): string {
+  const v = c.install.builder.vm;
+  if (!released || !isoReady) return `${locked(c)}<p class="fine">${esc(v.about)}</p>`;
+  return `<button class="btn btn-primary" type="button" data-iso="${isoBase}" data-loading="${esc(v.loading)}" data-ready="${esc(v.ready)}" data-failed="${esc(v.failed)}">${esc(v.download)}</button>
+    <progress class="iso-progress" max="1" value="0" hidden></progress>
+    <p class="fine" role="status" data-iso-status>${esc(v.about)}</p>`;
+}
+
+/** Auswahl zwischen Befehl und VM; umgeschaltet wird allein per CSS (:has). */
+function wayChoice(c: LandingContent): string {
+  if (!vmShown) return "";
+  const w = c.install.builder.ways;
+  const way = (value: "linux" | "vm", on: boolean) => `<label>
+      <input type="radio" name="way" value="${value}" form="none" autocomplete="off"${on ? " checked" : ""}>
+      <span><strong>${esc(w[value].title)}</strong><small>${esc(w[value].body)}</small></span>
+    </label>`;
+  return `<fieldset class="ways" data-ways>
+    <legend>${esc(w.label)}</legend>
+    ${way("linux", true)}${way("vm", false)}
+  </fieldset>`;
 }
 
 function stepList(steps: Step[], c: LandingContent): string {
   const { copy } = c.install;
+  const slots = { form: builderForm, command: commandBox, iso: isoBox };
   return `<ol class="install-steps">
     ${steps
+      .filter((s) => vmShown || s.way !== "vm")
       .map(
-        (s) => `<li>
+        (s) => `<li${s.way ? ` data-way="${s.way}"` : ""}>
       <h4>${esc(s.title)}</h4>
       <p>${esc(s.body)}</p>
-      ${s.code ? codeBox(s.code, copy) : ""}${s.slot === "form" ? builderForm(c) : s.slot === "command" ? commandBox(c) : ""}
+      ${s.code ? codeBox(s.code, copy) : ""}${s.slot ? slots[s.slot](c) : ""}
     </li>`,
       )
       .join("")}
@@ -614,10 +689,11 @@ function install(c: LandingContent): string {
   return `<section id="install" class="section" aria-labelledby="install-title" data-copied="${esc(i.copied)}">
   <div class="wrap">
     ${sectionHead("install", i.title, i.lead)}
-    <p class="note">${esc(i.status)}</p>
+    <p class="note${released ? "" : " note-soon"}">${released ? "" : `<strong>${esc(i.builder.soon)}</strong> `}${esc(i.status)}</p>
     <div class="install-grid">
-      <div class="card">
+      <div class="card install-main">
         <h3>${esc(i.serverTitle)}</h3>
+        ${wayChoice(c)}
         ${stepList(i.server, c)}
       </div>
       <div class="install-side">

@@ -1,0 +1,87 @@
+#!/bin/bash
+# Laeuft im gestarteten ISO: CoreOS samt StreamCow auf die einzige Platte installieren.
+# Eine Platte mit fertigem CoreOS bleibt unberuehrt, eine mit anderen Daten nur nach Rueckfrage.
+set -uo pipefail
+. /etc/streamcow/setup.env
+MIN_GB=20
+
+t() { if [ "$SPRACHE" = de ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
+sage() { printf '\n'; t "$1" "$2"; t "$1" "$2" | systemd-cat -t streamcow-install; }
+ende() { sage "$1" "$2"; while :; do sleep 3600; done; }
+
+# Das installierte System ohne Umweg ueber BIOS oder UEFI starten (kexec). So ist egal, ob das ISO
+# eingelegt bleibt und in der Startreihenfolge vorn steht. Auswerfen genuegt nicht: QEMU schliesst
+# das Laufwerk beim Neustart wieder.
+von_platte() {
+  local boot eintrag kern initrd optionen erststart=""
+  boot=$(lsblk -nrpo NAME,LABEL "$1" | awk '$2 == "boot" { print $1; exit }')
+  [ -n "$boot" ] && mkdir -p /run/platte && mount -o ro "$boot" /run/platte || return 1
+  eintrag=$(find /run/platte/loader/entries -name '*.conf' | sort -V | tail -n 1)
+  kern=$(sed -n 's/^linux //p' "$eintrag"); initrd=$(sed -n 's/^initrd //p' "$eintrag"); optionen=$(sed -n 's/^options //p' "$eintrag")
+  [ -n "$kern" ] && [ -n "$initrd" ] || return 1
+  # Wie grub.cfg von CoreOS: Diese Datei gibt es nur bis zum ersten Start.
+  if [ -e /run/platte/ignition.firstboot ]; then erststart="ignition.firstboot"; fi
+  # shellcheck disable=SC2016  # steht woertlich im Starteintrag
+  optionen="${optionen//'$ignition_firstboot'/$erststart}"
+  printf 'Start von %s: %s\n' "$1" "$optionen" | systemd-cat -t streamcow-install
+  kexec -a -l "/run/platte$kern" --initrd="/run/platte$initrd" --command-line="$optionen" 2>&1 | systemd-cat -t streamcow-install
+  [ "$(cat /sys/kernel/kexec_loaded)" = 1 ] || return 1
+  umount /run/platte
+  sync
+  systemctl kexec
+  sleep 120
+  return 1
+}
+neustart() { sync; systemctl reboot --force; sleep 60; systemctl reboot --force --force; }
+
+clear 2>/dev/null || true
+echo "StreamCow / Fedora CoreOS"
+
+# Der Stick oder das Laufwerk, von dem das ISO laeuft, ist kein Ziel.
+quelle=$(findmnt -nro SOURCE /run/media/iso 2>/dev/null || true)
+eltern=$(lsblk -nrpo PKNAME "$quelle" 2>/dev/null | head -n 1 || true)
+platten=()
+while read -r name typ ro groesse; do
+  [ "$typ" = disk ] && [ "$ro" = 0 ] && [ "$groesse" -gt 0 ] || continue
+  case "$name" in /dev/zram*|/dev/fd*|/dev/nbd*|"$quelle"|"$eltern") continue ;; esac
+  platten+=("$name")
+done < <(udevadm settle; lsblk -bdnrpo NAME,TYPE,RO,SIZE)
+
+[ "${#platten[@]}" -gt 0 ] || ende "FEHLER: Keine Festplatte gefunden. Bitte der VM eine Platte geben und neu starten." \
+  "ERROR: no disk found. Please add a disk to the VM and restart."
+if [ "${#platten[@]}" -gt 1 ]; then
+  lsblk -dpo NAME,SIZE,MODEL "${platten[@]}"
+  ende "FEHLER: Mehrere Festplatten. Bitte nur die eine Zielplatte angeschlossen lassen und neu starten. Nichts wurde veraendert." \
+    "ERROR: more than one disk. Please leave only the target disk attached and restart. Nothing was changed."
+fi
+ziel=${platten[0]}
+
+if lsblk -nro PARTLABEL,LABEL "$ziel" | grep -q 'root root' && lsblk -nro PARTLABEL,LABEL "$ziel" | grep -q 'boot boot'; then
+  sage "Auf $ziel ist CoreOS schon installiert, die Platte bleibt, wie sie ist." "CoreOS is already installed on $ziel, the disk stays as it is."
+  von_platte "$ziel"
+  ende "Bitte das ISO aus der VM entfernen und neu starten." "Please remove the ISO from the VM and restart."
+fi
+
+gb=$(($(lsblk -bdnro SIZE "$ziel") / 1000000000))
+[ "$gb" -ge "$MIN_GB" ] || ende "FEHLER: $ziel hat nur $gb GB, noetig sind $MIN_GB GB." "ERROR: $ziel has only $gb GB, $MIN_GB GB are required."
+
+if [ -n "$(wipefs -n "$ziel" 2>/dev/null)" ] || [ "$(lsblk -nro NAME "$ziel" | wc -l)" -gt 1 ]; then
+  lsblk -po NAME,SIZE,FSTYPE,LABEL "$ziel"
+  sage "ACHTUNG: Auf $ziel sind schon Daten. Die Installation loescht sie alle." "WARNING: $ziel already contains data. The installation erases all of it."
+  antwort=""
+  until [ "$antwort" = JA ] || [ "$antwort" = YES ]; do
+    t "Zum Loeschen JA eingeben, sonst den Rechner ausschalten:" "Type YES to erase it, or turn the machine off:"
+    read -r antwort || sleep 5
+  done
+fi
+
+sage "Installiere auf $ziel, das dauert ein paar Minuten ..." "Installing to $ziel, this takes a few minutes ..."
+until coreos-installer install "$ziel" --ignition-file /etc/streamcow/target.ign; do
+  sage "Installation fehlgeschlagen, neuer Versuch in 30 Sekunden." "Installation failed, trying again in 30 seconds."
+  sleep 30
+done
+sage "Fertig, das neue System startet. Das ISO kann jetzt entfernt werden." "Done, starting the new system. You can remove the ISO now."
+sleep 3
+udevadm settle
+von_platte "$ziel"
+neustart

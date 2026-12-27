@@ -1,4 +1,4 @@
-import { released } from "./release";
+import { isoReady, released } from "./release";
 import { ifLikely, platformNames, usedOn } from "./platforms";
 import type { LandingContent } from "./types";
 
@@ -1470,19 +1470,35 @@ const en: LandingContent = {
     title: released
       ? "On air in three steps."
       : "This is how simple setup will be.",
-    lead: "You need a Linux machine (64-bit, Intel/AMD or ARM) that your devices can reach. Docker with Docker Compose, or Podman with podman-compose, must already be installed.",
+    lead: "There are two ways: one command on a Linux machine with Docker or Podman, or a ready-made VM that sets itself up. Both are available for Intel/AMD and ARM, 64-bit.",
     status: released
-      ? "Telerising, easyEPG, database and HTTPS are included. Apart from Docker or Podman there is nothing to install."
-      : "Not available yet: the source code is not public. Later, your own server will deliver the Kodi plugin. This is how setup will work.",
+      ? "Telerising, easyEPG, database and HTTPS are always included."
+      : "You can already look around and fill in everything here. Installing and downloading will work once it is released.",
     serverTitle: "Server",
     server: [
-      { title: "Put your command together", body: "The defaults suit most people. Only change what is different for you.", slot: "form" },
-      { title: "Paste it on the server", body: "Downloads StreamCow and starts it together with Telerising and easyEPG. This takes a few minutes. If you are root already, leave out sudo.", slot: "command" },
-      { title: "Sign in", body: "At the end, the terminal shows the address and the password for the user admin. It is shown only once. The warning about the self-signed certificate is normal the first time." },
-      { title: "Update later", body: "Run the same command again. Data, accounts and settings stay, and new versions of Telerising and easyEPG come along." },
+      { title: "Enter your details", body: "The defaults suit most people. Only change what is different for you.", slot: "form" },
+      { title: "Paste it on the server", body: "Downloads StreamCow and starts it together with Telerising and easyEPG. This takes a few minutes. Docker with Docker Compose, or Podman with podman-compose, must already be installed. If you are root already, leave out sudo.", slot: "command", way: "linux" },
+      { title: "Sign in", body: "At the end, the terminal shows the address and the password for the user admin. It is shown only once. The warning about the self-signed certificate is normal the first time.", way: "linux" },
+      { title: "Update later", body: "Run the same command again. Data, accounts and settings stay, and new versions of Telerising and easyEPG come along.", way: "linux" },
+      { title: "Download the ISO", body: "Your browser writes your details into an original Fedora CoreOS ISO. It is about 1 GB.", slot: "iso", way: "vm" },
+      { title: "Start the VM", body: "Insert the ISO and turn it on. The VM installs itself to its disk and then downloads StreamCow, so it needs internet access. The ISO can stay inserted. The disk is erased; if it already contains data, the VM asks first.", way: "vm" },
+      { title: "Sign in", body: "The VM’s screen shows the address and the password for the user admin. It is created there and is not part of the ISO.", way: "vm" },
+      { title: "Updates happen on their own", body: "StreamCow and Fedora CoreOS update at night and restart to do so. If a recording is running, they wait.", way: "vm" },
     ],
     builder: {
-      soon: "The form will appear here once StreamCow is released.",
+      soon: "StreamCow has not been released yet.",
+      locked: "Available once released",
+      ways: {
+        label: "How do you want to run StreamCow?",
+        linux: {
+          title: "On your existing Linux",
+          body: "One command, with Docker or Podman",
+        },
+        vm: {
+          title: "As a ready-made VM",
+          body: "ISO for x86 and ARM, sets itself up",
+        },
+      },
       host: "Server address",
       hostHint: "Domain or IP address. Leave empty to detect the IP address.",
       tls: "Certificate",
@@ -1508,6 +1524,46 @@ const en: LandingContent = {
       local: "What you enter stays in your browser.",
       source: "View the script",
       docs: "Source code and guide on GitHub",
+      vm: {
+        needs: "The VM needs 2 cores, 4 GB RAM and exactly one empty disk of at least 20 GB, more for recordings.",
+        arch: "Processor",
+        x86: "Intel/AMD (x86, 64-bit)",
+        arm: "ARM (64-bit, with UEFI)",
+        hostname: "Host name",
+        network: "Network",
+        dhcp: "Automatic (DHCP)",
+        fixed: "Fixed IP address",
+        address: "IP address with prefix",
+        gateway: "Gateway",
+        dns: "DNS servers",
+        dnsHint: "Separate several with commas. With DHCP, leave empty to use the router’s.",
+        ntp: "Time servers (NTP)",
+        ntpHint: "Leave empty to use Fedora’s default.",
+        timezone: "Time zone",
+        hour: "Updates at night",
+        hourHint: "The VM may restart during these two hours.",
+        keys: "SSH keys for the user core",
+        keysHint: "Public keys only, one per line as in authorized_keys.",
+        keysFile: "Choose .pub file",
+        noKey: "Without a key there is no SSH access. A forgotten admin password is then harder to reset.",
+        problems: {
+          hostname: "The host name may only contain letters, digits, dots and hyphens.",
+          address: "Please enter an IPv4 address with prefix, for example 192.168.1.50/24.",
+          gateway: "Please enter the gateway’s IPv4 address, usually your router’s.",
+          subnet: "The gateway is not in the same network as the IP address.",
+          dns: "Please enter DNS servers as IPv4 addresses, three at most.",
+          ntp: "Please enter time servers as names or IPv4 addresses.",
+          timezone: "This time zone is not valid.",
+          hour: "This time is not valid.",
+          key: "At least one SSH key is incomplete or unknown.",
+          privateKey: "This is a private key. Never share it; enter the public one from the .pub file here.",
+        },
+        download: "Create and save the ISO",
+        loading: "Downloading Fedora CoreOS … {p} %",
+        ready: "Done, your ISO is being saved.",
+        failed: "That did not work. Please check your connection and try again.",
+        about: "The ISO contains your network details and public keys, but no passwords.",
+      },
     },
     pluginTitle: "Kodi",
     plugin: [
@@ -1552,7 +1608,8 @@ const en: LandingContent = {
     disclaimer:
       "StreamCow is an independent project, not affiliated with Tvheadend, Kodi, Plex or any TV provider. Names and trademarks belong to their owners. StreamCow does not provide channels or content. The cow pictures are AI-generated; the screenshots are real, with made-up channels.",
     privacy:
-      "This site sets no cookies and loads nothing from third parties. It is hosted on GitHub Pages; GitHub processes technical access data such as your IP address.",
+      "This site sets no cookies and loads nothing from third parties. It is hosted on GitHub Pages; GitHub processes technical access data such as your IP address." +
+      (isoReady ? " The ISO for the ready-made VM comes from our storage at Cloudflare, only when you download it. What you enter in the form never leaves your browser." : ""),
   },
   notFound: {
     title: "This field is empty.",

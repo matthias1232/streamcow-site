@@ -8,6 +8,29 @@
  * Playwright wie bei scripts/og.mjs (PLAYWRIGHT_MODULE, CHROME_PATH).
  */
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { constants, gunzipSync } from "node:zlib";
+
+// Der ISO-Baukasten muss dem geprüften Stand im Repo streamcow entsprechen.
+execFileSync(process.execPath, [new URL("coreos-sync.mjs", import.meta.url).pathname, "--check"], { stdio: "inherit" });
+
+/** Kleinstes ISO mit /IMAGES/IGNITION.IMG: Bereich ab Byte 122880, 81920 Byte lang. */
+function tinyIso() {
+  const iso = Buffer.alloc(2048 * 200, 0xab).fill(0, 32768, 204800);
+  iso.write("\x01CD001", 32768, "latin1");
+  const record = (at, name, sector, length) => {
+    iso[at] = 33 + name.length + ((33 + name.length) % 2);
+    iso.writeUInt32LE(sector, at + 2);
+    iso.writeUInt32LE(length, at + 10);
+    iso[at + 32] = name.length;
+    iso.write(name, at + 33, "latin1");
+  };
+  record(32768 + 156, "\0", 20, 2048);
+  record(40960, "IMAGES", 30, 2048);
+  record(61440, "IGNITION.IMG;1", 60, 81920);
+  return iso;
+}
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright");
 const url = (process.env.CHECK_URL ?? "http://localhost:4321/").replace(/\/?$/, "/");
@@ -146,53 +169,134 @@ try {
       console.log(`ok: ${guide}`);
     }
 
-    // Installation: Formular und Befehl nur nach der Veröffentlichung
-    const visit = await browser.newPage({ viewport: { width: 390, height: 800 } });
+    // Installation: Formular immer da, Kopieren und Laden erst nach der Veröffentlichung
+    const visit = await browser.newPage({ viewport: { width: 390, height: 800 }, acceptDownloads: true, timezoneId: "Europe/Vienna" });
+    visit.on("pageerror", (e) => problems.push(String(e)));
     await visit.goto(url + path);
-    const form = visit.locator("[data-builder]");
     const links = await visit.$$eval("a[href*='github.com/matthias1232/streamcow'], a[href*='raw.githubusercontent.com']", (l) => l.length);
-    if (!(await form.count())) {
+    const open = (await visit.locator("[data-command] [data-copy]").count()) > 0;
+    const vmWay = (await visit.locator("[data-ways]").count()) > 0;
+    const isoButton = visit.locator("[data-iso]");
+    const base = "curl -fsSL https://raw.githubusercontent.com/matthias1232/streamcow/main/install.sh | sudo sh";
+    const end = lang === "de" ? " --lang de" : "";
+    const shown = () => visit.textContent("[data-command] code");
+    const refused = async (why) => {
+      assert.ok(await visit.isVisible("#builder-problem"), why);
+      assert.equal(await shown(), "…", why);
+      if (open) assert.ok(await visit.isDisabled("[data-command] [data-copy]"), why);
+      if (await isoButton.count()) assert.ok(await isoButton.isDisabled(), why);
+    };
+    const allowed = async (why) => assert.ok(!(await visit.isVisible("#builder-problem")), `${why}: ${await visit.textContent("#builder-problem")}`);
+    if (open) assert.ok(links >= 3);
+    else {
       assert.equal(links, 0, "vor der Veröffentlichung keine Links aufs Repo");
-      assert.equal(await visit.locator("[data-command]").count(), 0);
-    } else {
-      assert.ok(links >= 3);
-      const base = "curl -fsSL https://raw.githubusercontent.com/matthias1232/streamcow/main/install.sh | sudo sh";
-      const end = lang === "de" ? " --lang de" : "";
-      const shown = () => visit.textContent("[data-command] code");
-      const refused = async (why) => {
-        assert.ok(await visit.isVisible("#builder-problem"), why);
-        assert.ok(await visit.isDisabled("[data-command] [data-copy]"), why);
-        assert.equal(await shown(), "…", why);
-      };
-      assert.equal(await shown(), base + (end && ` -s --${end}`));
-      await visit.fill("[name=host]", "192.168.1.10");
-      assert.equal(await shown(), `${base} -s -- --host 192.168.1.10${end}`);
-      await visit.selectOption("[name=tls]", "letsencrypt");
-      await refused("Let's Encrypt mit IP-Adresse");
-      await visit.fill("[name=host]", "tv.example.org");
-      await visit.fill("[name=email]", "ich@example.org");
-      await visit.fill("[name=admin-port]", "9443");
-      assert.equal(await shown(), `${base} -s -- --host tv.example.org --tls letsencrypt --email ich@example.org --admin-port 9443${end}`);
-      assert.ok(!(await visit.isVisible("#builder-problem")));
-      for (const [name, bad, good] of [
-        ["host", "x;reboot", "tv.example.org"],
-        ["host", "$(id).example.org", "tv.example.org"],
-        ["host", "https://tv.example.org", "tv.example.org"],
-        ["email", "a'b@example.org", ""],
-        ["port", "9443", "443"],
-        ["port", "8248", "443"],
-        ["port", "70000", "443"],
-      ]) {
+      assert.ok(await visit.isVisible(".note-soon strong"), "Hinweis: noch nicht veröffentlicht");
+      assert.equal(await visit.locator(".install-main button:not([disabled])").count(), 0, "nichts zu kopieren oder zu laden");
+      assert.equal(await visit.locator(".install-main .locked").count(), 2);
+    }
+    assert.equal(await shown(), base + (end && ` -s --${end}`));
+    await visit.fill("[name=host]", "192.168.1.10");
+    assert.equal(await shown(), `${base} -s -- --host 192.168.1.10${end}`);
+    await visit.selectOption("[name=tls]", "letsencrypt");
+    await refused("Let's Encrypt mit IP-Adresse");
+    await visit.fill("[name=host]", "tv.example.org");
+    await visit.fill("[name=email]", "ich@example.org");
+    await visit.fill("[name=admin-port]", "9443");
+    assert.equal(await shown(), `${base} -s -- --host tv.example.org --tls letsencrypt --email ich@example.org --admin-port 9443${end}`);
+    await allowed("gute Angaben");
+    const tryBad = async (list) => {
+      for (const [name, bad, good] of list) {
         await visit.fill(`[name=${name}]`, bad);
         await refused(`${name}=${bad}`);
+        assert.equal(await visit.locator("[data-builder] [aria-invalid=true]").count(), 1, name);
         await visit.fill(`[name=${name}]`, good);
-        assert.ok((await shown()).startsWith(base), `${name}=${good}`);
+        await allowed(`${name}=${good}`);
       }
-      for (const width of [320, 768, 1280]) {
-        await visit.setViewportSize({ width, height: 800 });
-        assert.ok((await visit.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `Formular ${width}px: Überlauf`);
+    };
+    await tryBad([
+      ["host", "x;reboot", "tv.example.org"],
+      ["host", "$(id).example.org", "tv.example.org"],
+      ["host", "https://tv.example.org", "tv.example.org"],
+      ["email", "a'b@example.org", ""],
+      ["port", "9443", "443"],
+      ["port", "8248", "443"],
+      ["port", "70000", "443"],
+    ]);
+
+    // Fertige VM
+    if (vmWay) {
+      const pub = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl ich@rechner";
+      assert.ok(!(await visit.isVisible("[name=hostname]")));
+      await visit.check("[data-ways] [value=vm]");
+      await visit.waitForSelector("[name=hostname]", { state: "visible" });
+      assert.ok(!(await visit.isVisible("[data-command]")), "Befehl gehört zum anderen Weg");
+      await visit.waitForLoadState("networkidle");
+      assert.equal(await visit.inputValue("[name=timezone]"), "Europe/Vienna", "eigene Zeitzone");
+      assert.ok(await visit.isVisible("[data-no-key]"));
+      await allowed("Vorgaben der VM");
+      await visit.selectOption("[name=network]", "fixed");
+      await refused("feste IP ohne Adresse");
+      await visit.fill("[name=address]", "192.168.1.50/24");
+      await visit.fill("[name=gateway]", "192.168.1.1");
+      await visit.fill("[name=dns]", "192.168.1.1, 9.9.9.9");
+      await allowed("feste IP");
+      await tryBad([
+        ["hostname", "mein server", "tv"],
+        ["address", "192.168.1.50", "192.168.1.50/24"],
+        ["gateway", "10.0.0.1", "192.168.1.1"],
+        ["dns", "dns.example.org", "9.9.9.9"],
+        ["ntp", "300.1.1.1", "ptbtime1.ptb.de"],
+        ["keys", "ssh-ed25519 AAAA", pub],
+        ["keys", "-----BEGIN OPENSSH PRIVATE KEY-----", ""],
+      ]);
+      await visit.setInputFiles("[data-keys-file]", { name: "id", mimeType: "text/plain", buffer: Buffer.from("-----BEGIN OPENSSH PRIVATE KEY-----\ngeheim") });
+      await visit.waitForSelector("#builder-problem", { state: "visible" });
+      await refused("private Datei");
+      assert.ok(!(await visit.inputValue("[name=keys]")).includes("geheim"), "privater Schlüssel bleibt draußen");
+      await visit.fill("[name=keys]", "");
+      await visit.setInputFiles("[data-keys-file]", { name: "id.pub", mimeType: "text/plain", buffer: Buffer.from(`${pub}\n`) });
+      await visit.waitForFunction((k) => document.querySelector("[name=keys]").value === k, pub);
+      await allowed("öffentliche Datei");
+      assert.ok(!(await visit.isVisible("[data-no-key]")));
+
+      // ISO im Browser bauen, aus einem winzigen Original
+      if (await isoButton.count()) {
+        const original = tinyIso();
+        const cors = { "access-control-allow-origin": "*" };
+        await visit.route("https://iso.streamcow.org/**", (r) =>
+          r.request().url().endsWith("/isos.json")
+            ? r.fulfill({ headers: cors, json: { version: "1", isos: { aarch64: { file: "a/x.iso", size: original.length } } } })
+            : r.request().url().endsWith("/a/x.iso") ? r.fulfill({ headers: cors, body: original }) : r.abort());
+        await visit.selectOption("[name=arch]", "aarch64");
+        const [download] = await Promise.all([visit.waitForEvent("download"), isoButton.click()]);
+        assert.equal(download.suggestedFilename(), "tv-aarch64.iso");
+        const made = readFileSync(await download.path());
+        assert.equal(made.length, original.length);
+        assert.ok(made.subarray(0, 122880).equals(original.subarray(0, 122880)), "Original unverändert");
+        const config = gunzipSync(made.subarray(122880, 204800), { finishFlush: constants.Z_SYNC_FLUSH }).toString("latin1");
+        assert.ok(config.includes(pub) && config.includes("streamcow-install.service"));
+        const target = /"path":"\/etc\/streamcow\/target\.ign"[^}]*?base64,([A-Za-z0-9+/=]+)/.exec(config)?.[1] ?? "";
+        const setup = /"path":"\/etc\/streamcow\/setup\.env"[^}]*?base64,([A-Za-z0-9+/=]+)/.exec(config)?.[1] ?? "";
+        assert.match(Buffer.from(target, "base64").toString(), /"path":"\/etc\/hostname"/);
+        assert.ok(Buffer.from(setup, "base64").toString().includes(`ARGUMENTE='--host tv.example.org --tls letsencrypt --admin-port 9443${end}'`));
+        // Speicher nicht erreichbar: Meldung, Knopf bleibt nutzbar
+        await visit.unroute("https://iso.streamcow.org/**");
+        await visit.route("https://iso.streamcow.org/**", (r) => r.abort());
+        await isoButton.click();
+        await visit.waitForFunction(() => { const b = document.querySelector("[data-iso]"); return !b.disabled && document.querySelector("[data-iso-status]").textContent === b.dataset.failed; });
       }
     }
+    for (const width of [320, 768, 1280]) {
+      await visit.setViewportSize({ width, height: 800 });
+      assert.ok((await visit.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `Formular ${width}px: Überlauf`);
+    }
+    if (process.env.BILDER)
+      for (const [width, way] of [[1280, "vm"], [390, "vm"], [1280, "linux"]]) {
+        await visit.setViewportSize({ width, height: 900 });
+        await visit.check(`[data-ways] [value=${way}]`);
+        await visit.locator("#install").screenshot({ path: `${process.env.BILDER}/${lang}-${way}-${width}.png` });
+      }
+    assert.deepEqual(problems, []);
     await visit.close();
   }
 } finally {

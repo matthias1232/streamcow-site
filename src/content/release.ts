@@ -6,5 +6,13 @@
  */
 export const released: boolean = process.env.RELEASED ? process.env.RELEASED === "1" : false;
 
+/**
+ * Download der fertigen VM. true erst, wenn unter isoBase die Original-ISOs und isos.json liegen
+ * (streamcow: .github/workflows/coreos-iso.yml). Ist `released` an und das hier aus, verschwindet
+ * der VM-Weg von der Seite. Vorschau: RELEASED=1 ISO=1 npm run build
+ */
+export const isoReady: boolean = process.env.ISO ? process.env.ISO === "1" : false;
+export const isoBase = "https://iso.streamcow.org";
+
 export const version = "1.0.1";
 export const repoUrl = "https://github.com/matthias1232/streamcow";

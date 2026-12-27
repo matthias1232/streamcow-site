@@ -1,0 +1,58 @@
+#!/bin/bash
+# Naechtliches Zeitfenster: erst StreamCow, dann CoreOS aktualisieren (mit Neustart).
+# Laeuft eine Aufnahme oder beginnt gleich eine, wird gewartet, notfalls bis zur naechsten Nacht.
+# Neue Fassungen dieses Skripts kommen mit dem StreamCow-Image.
+set -uo pipefail
+. /etc/streamcow/setup.env
+export TZ="$ZEITZONE"
+DIR=/opt/streamcow
+ICH=/usr/local/bin/streamcow-nightly
+ende=$(($(date +%s) + ${FENSTER_MINUTEN:-120} * 60))
+
+app() {
+  local c
+  c=$(docker ps -q --filter label=com.docker.compose.service=app | head -n 1)
+  [ -n "$c" ] && docker exec "$c" python -m streamcow.cli "$@"
+}
+# Nur eine klare Antwort haelt auf: Ein kaputter Server nimmt nichts auf und braucht das Update.
+aufnahme() { app busy >/dev/null 2>&1; [ $? = 3 ]; }
+offen() { [ "$(date +%s)" -lt "$ende" ]; }
+
+if [ -e /etc/issue.d/51-streamcow-passwort.issue ] && app signed-in --username admin >/dev/null 2>&1; then
+  rm -f /etc/issue.d/51-streamcow-passwort.issue
+  agetty --reload || true
+fi
+
+streamcow() {
+  (cd "$DIR" && docker compose pull -q) || { echo "StreamCow: Download fehlgeschlagen, naechste Nacht wieder"; return; }
+  while aufnahme; do
+    offen || { echo "StreamCow: verschoben, Aufnahme"; return; }
+    sleep 60
+  done
+  local bild
+  bild="$(sed -n 's/^STREAMCOW_IMAGE=//p' "$DIR/.env"):$(sed -n 's/^STREAMCOW_VERSION=//p' "$DIR/.env")"
+  docker run --rm --network none --entrypoint cat "$bild" /app/install/install.sh >/var/lib/streamcow-install.sh.neu &&
+    sh -n /var/lib/streamcow-install.sh.neu && mv /var/lib/streamcow-install.sh.neu /var/lib/streamcow-install.sh
+  sh /var/lib/streamcow-install.sh >/dev/null 2>&1 && echo "StreamCow: aktuell" || echo "StreamCow: Update fehlgeschlagen"
+  docker run --rm --network none --entrypoint cat "$bild" /app/install/streamcow-nightly >"$ICH.neu" &&
+    bash -n "$ICH.neu" && chmod 0755 "$ICH.neu" && mv "$ICH.neu" "$ICH"
+  docker image prune -f >/dev/null
+}
+
+system() {
+  # Zincati prueft Fedoras Freigaben, laedt und startet neu. Es laeuft nur hier im Fenster.
+  while offen; do
+    if aufnahme; then
+      systemctl is-active -q zincati && echo "CoreOS: wartet, Aufnahme"
+      systemctl stop zincati
+    else
+      systemctl start zincati
+    fi
+    sleep 60
+  done
+  systemctl stop zincati
+}
+
+# Als Funktionen eingelesen: Das Skript darf sich selbst ersetzen.
+main() { streamcow; system; exit 0; }
+main

@@ -65,6 +65,11 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 - Zur Veröffentlichung nur `released` in `src/content/release.ts` auf `true` stellen. Ansehen geht vorher mit
   `RELEASED=1 npm run build`. Vorher müssen das Repo `streamcow` und das Image
   `ghcr.io/matthias1232/streamcow` öffentlich sein, sonst laufen Links und Befehl ins Leere.
+- Bis dahin sind beide Installationswege sichtbar und ausfüllbar, aber Kopieren und Download gesperrt.
+- Der Download der fertigen VM hat den eigenen Schalter `isoReady` (Vorschau: `RELEASED=1 ISO=1`). Vorher muss
+  der Speicher stehen, Anleitung in `coreos/README.md` im Repo `streamcow`. Ohne ihn blendet die
+  veröffentlichte Seite den VM-Weg aus.
+- `src/coreos/` ist eine Kopie aus dem Repo `streamcow` und wird nur dort geändert: `npm run coreos`.
 - Der Installationsbefehl entsteht in `src/installer.ts`. Optionen, erlaubte Zeichen und interne Ports
   müssen zu `install.sh` im Repo `streamcow` passen.
 - Titel höchstens 70, Beschreibungen 100 bis 165 Zeichen (`npm run check` prüft die Themenseiten).
