@@ -6,5 +6,5 @@
  */
 export const released: boolean = process.env.RELEASED ? process.env.RELEASED === "1" : false;
 
-export const version = "1.0.0";
+export const version = "1.0.1";
 export const repoUrl = "https://github.com/matthias1232/streamcow";
