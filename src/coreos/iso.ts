@@ -163,6 +163,8 @@ function ignition(o: VmOptions, args: string[], lang: string, files: Files, extr
       files: [
         settings, network, script("streamcow-setup"), script("streamcow-nightly"),
         file("/etc/hostname", `${o.hostname}\n`),
+        // Sonst wird der Bildschirm mit Adresse und Passwort nach 10 Minuten ohne Tastendruck schwarz.
+        file("/etc/kmscon/kmscon.conf", "dpms-timeout=0\n"),
         // CoreOS-Updates nur im nächtlichen Fenster: streamcow-nightly startet und stoppt Zincati.
         file("/etc/zincati/config.d/55-streamcow.toml", '[updates]\nstrategy = "immediate"\n'),
         ...(ntp.length
