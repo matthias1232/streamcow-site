@@ -367,7 +367,7 @@ const es: LandingContent = {
         points: [
           "Punto verde: todavía puedes ver el programa",
           "Punto azul: además, todavía puedes grabarlo",
-          "Los cambios en el servidor aparecen sin reiniciar",
+          "Los canales nuevos del servidor aparecen con Kodi abierto, sin reiniciar",
         ],
         shots: [
           {
@@ -746,7 +746,7 @@ const es: LandingContent = {
     imageAlt: "Una vaca descansa en el sofá con una manta y palomitas. La TV, el portátil y el teléfono muestran la misma imagen.",
     platforms: {
       title: "¿Funciona en mi dispositivo?",
-      lead: "Así está hoy el plugin de Kodi. Necesitas Kodi 21; Kodi 22 todavía no es compatible.",
+      lead: "Así está hoy el plugin de Kodi. Necesitas Kodi 21 o Kodi 22. Kodi 22 aún es una versión preliminar; de momento el plugin se ha probado ahí en un PC con Linux.",
       used: { title: "En uso", body: "Aquí el plugin ya funciona." },
       likely: { title: "Debería funcionar", body: "El paquete existe, pero aún no se ha probado en dispositivos como estos." },
       never: "En Xbox, iPhone, iPad y Apple TV no funciona: allí Kodi no permite instalar plugins de este tipo.",
@@ -858,7 +858,7 @@ const es: LandingContent = {
       { title: "Indicar el servidor", body: "En los ajustes del add-on, por ejemplo https://<server>. Si el certificado es autofirmado, activa también la opción de confiar en cualquier certificado." },
       { title: "Confirmar el código", body: "Kodi muestra un código y tú lo confirmas en la interfaz. Listo." },
     ],
-    pluginNote: `Necesitas Kodi 21. El plugin ya se usa en ${usedOn("es")}.${ifLikely(" También hay paquetes para más sistemas, mira la lista de dispositivos.")}`,
+    pluginNote: `Necesitas Kodi 21 o 22; el repositorio elige el paquete adecuado. El plugin ya se usa en ${usedOn("es")}.${ifLikely(" También hay paquetes para más sistemas, mira la lista de dispositivos.")}`,
     portsTitle: "Puertos",
     ports: [
       { port: "443", body: "Dispositivos, streams y la página de los espectadores con el reproductor web" },
@@ -873,7 +873,7 @@ const es: LandingContent = {
     title: "Preguntas desde el prado",
     items: [
       { q: "¿Qué proveedores son compatibles?", a: "Integrados: Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV de A1 en Austria, Teleboy y Yallo. El Telerising incluido suma muchos más, como o2 TV, 1&1 TV, M-net, blue TV Air y Salt TV; la lista completa está en la sección de proveedores. También funcionan fuentes M3U y Xtream." },
-      { q: "¿En qué dispositivos funciona el plugin de Kodi?", a: `Ya se usa en ${usedOn("es")}.${ifLikely(` También hay paquetes para estos, aunque aún no se han probado ahí: ${platformNames("likely", "es").join(", ")}.`)} Necesitas Kodi 21; Kodi 22 todavía no es compatible. En Xbox, iPhone, iPad y Apple TV no funciona, porque allí Kodi no permite instalar plugins de este tipo. Para los canales cifrados, Android trae Widevine incluido; en Linux y Windows hay que configurar el módulo en Kodi.` },
+      { q: "¿En qué dispositivos funciona el plugin de Kodi?", a: `Ya se usa en ${usedOn("es")}.${ifLikely(` También hay paquetes para estos, aunque aún no se han probado ahí: ${platformNames("likely", "es").join(", ")}.`)} Necesitas Kodi 21 o Kodi 22. Kodi 22 aún es una versión preliminar; de momento el plugin se ha probado ahí en un PC con Linux. En Xbox, iPhone, iPad y Apple TV no funciona, porque allí Kodi no permite instalar plugins de este tipo. Para los canales cifrados, Android trae Widevine incluido; en Linux y Windows hay que configurar el módulo en Kodi.` },
       { q: "¿En qué idiomas está StreamCow?", a: "El plugin de Kodi está en español, inglés y alemán, incluida la barra de rebobinado, y sigue el idioma de Kodi. La interfaz web del servidor está en inglés y alemán; por ahora no hay versión en español." },
       { q: "¿Los canales de Plex emiten todo el tiempo y gastan tráfico?", a: "No. Solo se mantienen la programación y un pequeño índice de lo que viene. El stream empieza cuando alguien lo pide y termina poco después de que se apague el último dispositivo." },
       released

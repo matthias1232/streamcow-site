@@ -456,7 +456,7 @@ const en: LandingContent = {
         points: [
           "Green dot: you can still watch the show",
           "Blue dot: you can still record it, too",
-          "Changes on the server show up without a restart"
+          "New channels from the server show up while Kodi is running, no restart needed"
         ],
         shots: [
           {
@@ -1459,7 +1459,7 @@ const en: LandingContent = {
     imageAlt: "A cow lies on the sofa with a blanket and popcorn. TV, laptop and phone show the same picture.",
     platforms: {
       title: "Will it run on my device?",
-      lead: "This is where the Kodi plugin stands today. You need Kodi 21; Kodi 22 is not supported yet.",
+      lead: "This is where the Kodi plugin stands today. You need Kodi 21 or Kodi 22. Kodi 22 is still a pre-release; so far the plugin has been tried there on a Linux PC.",
       used: { title: "In use", body: "The plugin already runs here." },
       likely: { title: "Should run", body: "The package exists, but hasn’t been tried on devices like these yet." },
       never: "It won’t work on Xbox, iPhone, iPad or Apple TV: Kodi doesn’t allow plugins like this to be added there.",
@@ -1571,7 +1571,7 @@ const en: LandingContent = {
       { title: "Enter the server", body: "In the add-on settings, for example https://<server>. With a self-signed certificate, also turn on “Trust any certificate”." },
       { title: "Confirm the code", body: "Kodi shows a code, you confirm it in the interface. Done." },
     ],
-    pluginNote: `You need Kodi 21. The plugin is in use on ${usedOn("en")}.${ifLikely(" There are packages for more systems too, see the device list.")}`,
+    pluginNote: `You need Kodi 21 or 22; the repository picks the matching package. The plugin is in use on ${usedOn("en")}.${ifLikely(" There are packages for more systems too, see the device list.")}`,
     portsTitle: "Ports",
     ports: [
       { port: "443", body: "Devices, streams and the viewers’ site with the web player" },
@@ -1586,7 +1586,7 @@ const en: LandingContent = {
     title: "Questions from the pasture",
     items: [
       { q: "Which providers are supported?", a: "Built in: Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV by A1 in Austria, Teleboy and Yallo. The included Telerising adds many more, such as o2 TV, 1&1 TV, M-net, blue TV Air and Salt TV; the providers section has the full list. M3U and Xtream sources work too." },
-      { q: "Which devices does the Kodi plugin run on?", a: `It is in use on ${usedOn("en")}.${ifLikely(` There are packages for these too, though they haven’t been tried there yet: ${platformNames("likely", "en").join(", ")}.`)} You need Kodi 21; Kodi 22 is not supported yet. It won’t work on Xbox, iPhone, iPad or Apple TV, because Kodi doesn’t allow plugins like this to be added there. For encrypted channels, Android has Widevine on board; on Linux and Windows the module has to be set up in Kodi.` },
+      { q: "Which devices does the Kodi plugin run on?", a: `It is in use on ${usedOn("en")}.${ifLikely(` There are packages for these too, though they haven’t been tried there yet: ${platformNames("likely", "en").join(", ")}.`)} You need Kodi 21 or Kodi 22. Kodi 22 is still a pre-release; so far the plugin has been tried there on a Linux PC. It won’t work on Xbox, iPhone, iPad or Apple TV, because Kodi doesn’t allow plugins like this to be added there. For encrypted channels, Android has Widevine on board; on Linux and Windows the module has to be set up in Kodi.` },
       { q: "Which languages does StreamCow speak?", a: "The Kodi plugin comes in English, German and Spanish, rewind bar included, and follows Kodi’s language. The server’s web interface is available in English and German." },
       { q: "Do Plex channels run all the time and use traffic?", a: "No. Only the schedule and a small index of the next items are kept ready. The stream starts on request and ends shortly after the last device switches off." },
       released

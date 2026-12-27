@@ -456,7 +456,7 @@ const de: LandingContent = {
         points: [
           "Grüner Punkt: Sendung lässt sich noch ansehen",
           "Blauer Punkt: lässt sich auch nachträglich noch aufnehmen",
-          "Änderungen am Server erscheinen ohne Neustart"
+          "Neue Sender vom Server erscheinen im laufenden Kodi, ohne Neustart"
         ],
         shots: [
           {
@@ -1459,7 +1459,7 @@ const de: LandingContent = {
     imageAlt: "Eine Kuh liegt mit Decke und Popcorn auf dem Sofa. Fernseher, Laptop und Handy zeigen dasselbe Bild.",
     platforms: {
       title: "Läuft das auf meinem Gerät?",
-      lead: "So weit ist das Kodi-Plugin heute. Du brauchst Kodi 21, Kodi 22 wird noch nicht unterstützt.",
+      lead: "So weit ist das Kodi-Plugin heute. Du brauchst Kodi 21 oder Kodi 22. Kodi 22 ist noch eine Vorabversion, ausprobiert ist das Plugin dort bisher auf dem Linux-PC.",
       used: { title: "Im Einsatz", body: "Hier läuft das Plugin bereits." },
       likely: { title: "Sollte laufen", body: "Das Paket gibt es, auf solchen Geräten ausprobiert ist es noch nicht." },
       never: "Auf Xbox, iPhone, iPad und Apple TV geht es nicht: Dort lässt Kodi solche Plugins nicht nachinstallieren.",
@@ -1571,7 +1571,7 @@ const de: LandingContent = {
       { title: "Server eintragen", body: "In den Add-on-Einstellungen, zum Beispiel https://<server>. Bei selbst signiertem Zertifikat zusätzlich „Jedem Zertifikat vertrauen“ einschalten." },
       { title: "Code bestätigen", body: "Kodi zeigt einen Code, du bestätigst ihn in der Oberfläche. Fertig." },
     ],
-    pluginNote: `Nötig ist Kodi 21. Das Plugin ist im Einsatz auf ${usedOn("de")}.${ifLikely(" Pakete für weitere Systeme gibt es auch, siehe Geräteliste.")}`,
+    pluginNote: `Nötig ist Kodi 21 oder 22, das Repository wählt das passende Paket. Das Plugin ist im Einsatz auf ${usedOn("de")}.${ifLikely(" Pakete für weitere Systeme gibt es auch, siehe Geräteliste.")}`,
     portsTitle: "Ports",
     ports: [
       { port: "443", body: "Geräte, Streams und die Zuschauerseite mit Webplayer" },
@@ -1586,7 +1586,7 @@ const de: LandingContent = {
     title: "Fragen von der Weide",
     items: [
       { q: "Welche Anbieter werden unterstützt?", a: "Direkt eingebaut: Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV von A1 in Österreich, Teleboy und Yallo. Über das mitgelieferte Telerising kommen viele dazu, etwa o2 TV, 1&1 TV, M-net, blue TV Air und Salt TV; die ganze Liste steht im Abschnitt Anbieter. Dazu M3U- und Xtream-Quellen." },
-      { q: "Auf welchen Geräten läuft das Kodi-Plugin?", a: `Im Einsatz ist es auf ${usedOn("de")}.${ifLikely(` Pakete gibt es auch hierfür, ausprobiert sind sie dort noch nicht: ${platformNames("likely", "de").join(", ")}.`)} Nötig ist Kodi 21, Kodi 22 wird noch nicht unterstützt. Auf Xbox, iPhone, iPad und Apple TV geht es nicht, weil Kodi dort solche Plugins nicht nachinstallieren lässt. Für verschlüsselte Sender hat Android Widevine an Bord, unter Linux und Windows muss das Modul in Kodi eingerichtet sein.` },
+      { q: "Auf welchen Geräten läuft das Kodi-Plugin?", a: `Im Einsatz ist es auf ${usedOn("de")}.${ifLikely(` Pakete gibt es auch hierfür, ausprobiert sind sie dort noch nicht: ${platformNames("likely", "de").join(", ")}.`)} Nötig ist Kodi 21 oder Kodi 22. Kodi 22 ist noch eine Vorabversion, dort ist das Plugin bisher auf dem Linux-PC ausprobiert. Auf Xbox, iPhone, iPad und Apple TV geht es nicht, weil Kodi dort solche Plugins nicht nachinstallieren lässt. Für verschlüsselte Sender hat Android Widevine an Bord, unter Linux und Windows muss das Modul in Kodi eingerichtet sein.` },
       { q: "Welche Sprachen spricht StreamCow?", a: "Das Kodi-Plugin gibt es auf Deutsch, Englisch und Spanisch, samt Rewind-Leiste. Es folgt der Sprache von Kodi. Die Web-Oberfläche des Servers gibt es auf Deutsch und Englisch." },
       { q: "Laufen Plex-Sender ständig und verbrauchen Traffic?", a: "Nein. Bereit liegen nur der Sendeplan und ein kleiner Index der nächsten Folgen. Der Stream startet auf Abruf und endet, kurz nachdem das letzte Gerät abgeschaltet hat." },
       released

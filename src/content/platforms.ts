@@ -34,6 +34,7 @@ const platforms: Platform[] = [
   { status: "likely", on: true, name: { en: "Boxes with CoreELEC", de: "Boxen mit CoreELEC", es: "Dispositivos con CoreELEC" } },
   { status: "likely", on: true, name: { en: "Mac (Intel and Apple silicon)", de: "Mac (Intel und Apple Silicon)", es: "Mac (Intel y Apple Silicon)" } },
   { status: "likely", on: true, name: { en: "Windows PC (32-bit)", de: "Windows-PC (32 Bit)", es: "PC con Windows (32 bits)" } },
+  { status: "likely", on: true, name: { en: "Windows PC with ARM processor (Kodi 22 only)", de: "Windows-PC mit ARM-Prozessor (nur Kodi 22)", es: "PC con Windows y procesador ARM (solo Kodi 22)" } },
   { status: "likely", on: true, name: { en: "Other Android devices, including x86", de: "Weitere Android-Geräte, auch mit x86", es: "Otros dispositivos Android, también x86" } },
 ];
 

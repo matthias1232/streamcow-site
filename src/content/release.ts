@@ -14,5 +14,5 @@ export const released: boolean = process.env.RELEASED ? process.env.RELEASED ===
 export const isoReady: boolean = process.env.ISO ? process.env.ISO === "1" : false;
 export const isoBase = "https://iso.streamcow.org";
 
-export const version = "1.0.1";
+export const version = "1.0.3";
 export const repoUrl = "https://github.com/matthias1232/streamcow";
