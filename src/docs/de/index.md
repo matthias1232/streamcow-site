@@ -33,6 +33,7 @@ Rechne für diese drei Schritte mit einer guten halben Stunde. Alles Weitere kan
 | Von unterwegs schauen | [Adresse, Ports und Zertifikat](doc:access) |
 | Aktualisieren und sichern | [Wartung](doc:maintenance) |
 | Einen Fehler finden | [Fehlersuche](doc:trouble) |
+| Feineinstellungen in der `.env` nachschlagen | [Umgebungsvariablen](doc:env) |
 
 ## So hängt alles zusammen
 

@@ -33,6 +33,7 @@ Allow a good half hour for these three steps. Everything else can be set up late
 | Watch while travelling | [Address, ports and certificate](doc:access) |
 | Update and back up | [Maintenance](doc:maintenance) |
 | Track down a problem | [Troubleshooting](doc:trouble) |
+| Look up fine-tuning in the `.env` | [Environment variables](doc:env) |
 
 ## How it fits together
 

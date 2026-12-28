@@ -53,7 +53,7 @@ EOF
 docker compose up -d
 ```
 
-Diese Datei bleibt bei Updates erhalten. Unter **Videotext** siehst du danach die Quellen und wie viele Sender sie abdecken.
+Gibt es die Datei schon, ergänze darin nur die fehlenden Zeilen. Sie bleibt bei Updates erhalten. Weitere Schalter für den Videotext stehen unter [Umgebungsvariablen](doc:env#videotext). Unter **Videotext** siehst du danach die Quellen und wie viele Sender sie abdecken.
 
 ![Videotextseite 100 über dem laufenden Bild in Kodi](teletext "So sieht Videotext in Kodi aus")
 

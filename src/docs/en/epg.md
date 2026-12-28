@@ -53,7 +53,7 @@ EOF
 docker compose up -d
 ```
 
-This file survives updates. Afterwards **Teletext** shows the sources and how many channels they cover.
+If the file already exists, only add the missing lines. It survives updates. More teletext switches are listed under [Environment variables](doc:env#teletext). Afterwards **Teletext** shows the sources and how many channels they cover.
 
 ![Teletext page 100 over the running picture in Kodi](teletext "This is what teletext looks like in Kodi")
 

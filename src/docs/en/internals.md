@@ -66,15 +66,9 @@ docker compose exec -T app python -m streamcow.cli import - < import.json
 
 The first command only counts, the second one writes.
 
-## Useful environment variables
+## Environment variables
 
-They go under `app` → `environment` in the `docker-compose.override.yml`, as shown for [teletext](doc:epg).
-
-| Variable | Default | Effect |
-|---|---|---|
-| `STREAMCOW_TELETEXT` | 0 | 1 switches teletext on |
-| `STREAMCOW_EPG_CACHE_MB` | 32 | memory for the guide |
-| `STREAMCOW_IDLE_TRIM_S` | 300 | frees memory after this many idle seconds |
+Fine-tuning that is not in the interface is listed with defaults and possible values under [Environment variables](doc:env).
 
 ## Licences
 

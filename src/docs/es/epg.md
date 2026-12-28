@@ -53,7 +53,7 @@ EOF
 docker compose up -d
 ```
 
-Este archivo se conserva al actualizar. Después, **Teletext** muestra las fuentes y cuántos canales cubren.
+Si el archivo ya existe, añade solo las líneas que falten. Se conserva al actualizar. Hay más opciones del teletexto en [Variables de entorno](doc:env#teletexto). Después, **Teletext** muestra las fuentes y cuántos canales cubren.
 
 ![Página 100 del teletexto sobre la imagen en Kodi](teletext "Así se ve el teletexto en Kodi")
 

@@ -145,7 +145,7 @@ try {
     const start = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await start.goto(new URL(docsHome, url).href);
     const docs = await start.$$eval(".docs-menu a", (l) => l.map((a) => a.getAttribute("href")));
-    assert.equal(docs.length, 19);
+    assert.equal(docs.length, 20);
     assert.equal(docs[0], docsHome);
     await start.click(".docs-text [data-zoom]");
     await start.waitForSelector("[data-zoom-dialog] img", { state: "visible" });

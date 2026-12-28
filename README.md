@@ -30,7 +30,7 @@ npm run dev
 npm run build
 npm run preview -- --port 4321 --strictPort
 npm run check        # Verhaltenstest gegen die Vorschau (CHECK_URL für andere Adressen)
-npm run check:docs   # Doku: stimmen die fett gedruckten Beschriftungen mit dem Repo streamcow überein?
+npm run check:docs   # Doku: stimmen Beschriftungen und Umgebungsvariablen mit dem Repo streamcow überein?
 npm run screens      # Screenshots Desktop/Handy, hell/dunkel
 npm run lighthouse
 npm run og           # Vorschaubilder und PNG-Icons neu erzeugen
@@ -91,3 +91,5 @@ Jedes Kapitel gibt es in allen drei Sprachen. Kopf: `slug`, `nav`, `title`, `des
 - Kästen: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`. HTML ist nicht erlaubt.
 - Code: ` ```installer ` enthält nur die Optionen von `install.sh`, den Rest ergänzt der Baustein. ` ```text ` hat
   keinen Kopierknopf.
+- Umgebungsvariablen stehen in `src/docs/env.json`: Name, Vorgabe (`!` = Pflicht), Werte, Einheit, Text auf Deutsch,
+  Englisch, Spanisch. ` ```env <gruppe> ` setzt eine Gruppe ein. `npm run check:docs` meldet, was fehlt oder abweicht.

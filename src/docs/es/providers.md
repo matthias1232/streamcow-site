@@ -38,7 +38,7 @@ La mayoría solo emite en su propio país. Si tu servidor está en otro sitio, n
 
 Tu suscripción permite un número determinado de transmisiones simultáneas. StreamCow debe conocerlo para cambiar a tiempo a otra fuente. Escríbelo en **Login & streams** si no se ha detectado.
 
-Algunos proveedores cuentan dispositivos en lugar de transmisiones. Para eso existe **+ Identity**: la misma cuenta, pero con un dispositivo más ante el proveedor. Los accesos anónimos también ganan así una transmisión.
+Algunos proveedores cuentan dispositivos en lugar de transmisiones. Para eso existe **+ Identity**: la misma cuenta, pero con un dispositivo más ante el proveedor. Los accesos anónimos también ganan así una transmisión. De fábrica solo se permite una identidad anónima por proveedor, con [`STREAMCOW_ANON_IDENTITIES`](doc:env#streamcow-anon-identities) puedes permitir más.
 
 > [!NOTE] No indiques nunca más transmisiones de las que permite tu tarifa. El proveedor cortaría la reproducción y StreamCow daría la fuente por averiada.
 

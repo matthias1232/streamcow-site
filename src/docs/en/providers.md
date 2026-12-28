@@ -38,7 +38,7 @@ Most providers only serve their own country. If your server is somewhere else, y
 
 Your subscription allows a certain number of simultaneous streams. StreamCow has to know it so that it can switch to another source in time. Enter the number under **Login & streams** if it was not detected.
 
-Some providers count devices instead of streams. That is what **+ Identity** is for: the same login, but one more device at the provider. Anonymous accounts get an extra stream this way too.
+Some providers count devices instead of streams. That is what **+ Identity** is for: the same login, but one more device at the provider. Anonymous accounts get an extra stream this way too. By default each provider may have only one anonymous identity, [`STREAMCOW_ANON_IDENTITIES`](doc:env#streamcow-anon-identities) allows more.
 
 > [!NOTE] Never enter more streams than your plan allows. The provider would cut off playback and StreamCow would treat the source as faulty.
 

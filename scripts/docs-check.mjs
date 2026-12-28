@@ -2,11 +2,13 @@
 /**
  * Prüft die Doku gegen den Quellcode: Jeder fett gedruckte Begriff muss als Beschriftung in der
  * Oberfläche oder im Kodi-Plugin stehen. Spanisch nennt die englischen Namen der Web-Oberfläche.
+ * Dazu src/docs/env.json: Es müssen genau die Umgebungsvariablen drinstehen, die der Code liest, und
+ * jede Vorgabe, die sich aus dem Code ablesen lässt, muss stimmen.
  *
  *   npm run check:docs          (STREAMCOW zeigt auf das Repo streamcow, Standard ../streamcow)
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 
 const repo = resolve(process.env.STREAMCOW ?? "../streamcow");
 if (!existsSync(repo)) throw new Error(`Repo streamcow fehlt: ${repo}`);
@@ -30,5 +32,51 @@ for (const lang of ["de", "en", "es"]) {
       }
   }
 }
+
+/** Werden eingelesen, haben aber keine Wirkung (Stand: Kodi-Plugin 1.4.5). Nicht dokumentieren. */
+const unused = new Set([
+  "STREAMCOW_DEBUG", "STREAMCOW_STREAM_PORT", "STREAMCOW_LICENSE_PROBE_TIMEOUT_S", "STREAMCOW_P247_WINDOW_HOURS",
+  "STREAMCOW_P247_WINDOW_SEGMENTS", "STREAMCOW_P247_EXTRA_WINDOW_SEGMENTS",
+  "GW_HLS_WINDOW_S", "GW_MANIFEST_IDLE_SEC", "GW_PREWARM", "GW_REPLAY_WINDOW_S",
+]);
+const read = (f) => readFileSync(join(repo, f), "utf8");
+const python = readdirSync(join(repo, "backend/src"), { recursive: true }).filter((f) => f.endsWith(".py")).map((f) => read(`backend/src/${f}`)).join("\n");
+const shell = ["deploy/backend-entrypoint.sh", "docker-compose.yml", "install.sh"].map(read).join("\n");
+const name = "(?:(?:STREAMCOW|GW)_[A-Z0-9_]*[A-Z0-9]|M3U_DIR|ORFON_PROXY|TZ)";
+const inCode = new Set([
+  ...[...python.matchAll(new RegExp(`["'](${name})["']`, "g"))].map((m) => m[1]),
+  ...[...shell.matchAll(new RegExp(`\\$\\{(${name})`, "g"))].map((m) => m[1]),
+]);
+/** Name -> Vorgaben laut Code; was sich nicht ablesen lässt, fehlt */
+const presets = new Map();
+const preset = (key, raw) => {
+  const text = raw.trim().replace(/^["']|["']$/g, "");
+  const value = /^[\d_.]+(\s*\*\s*[\d_.]+)*$/.test(text) ? String(text.split("*").reduce((n, x) => n * Number(x.trim().replaceAll("_", "")), 1)) : { False: "0", True: "1" }[text] ?? text;
+  if (/^\d|^["']/.test(raw.trim()) || value !== text) presets.set(key, [...(presets.get(key) ?? []), value]);
+};
+for (const [, field, value] of read("backend/src/streamcow/core/config.py").matchAll(/^ {4}([a-z_]+): [a-z][\w[\] |]* = (.+?)(?: +#.*)?$/gm)) {
+  inCode.add(`STREAMCOW_${field.toUpperCase()}`);
+  preset(`STREAMCOW_${field.toUpperCase()}`, value);
+}
+inCode.add("STREAMCOW_WEB_DIST");
+for (const [, key, value] of python.matchAll(new RegExp(`"(${name})"(?:, "")?\\)?\\s*(?:,|or)\\s*("[^"]*"|\\d[\\d_.]*(?: \\* \\d[\\d_.]*)*)`, "g"))) preset(key, value);
+for (const [, key, value] of shell.matchAll(new RegExp(`\\$\\{(${name}):-([^}$]+)\\}`, "g"))) preset(key, `"${value}"`);
+
+const listed = Object.values(JSON.parse(readFileSync("src/docs/env.json", "utf8"))).flat();
+const documented = new Set(listed.map(([key]) => key));
+const complain = (text) => (bad++, console.log(`src/docs/env.json: ${text}`));
+for (const key of inCode) if (!documented.has(key) && !unused.has(key)) complain(`${key} fehlt`);
+for (const key of [...documented, ...unused]) if (!inCode.has(key)) complain(`${key} gibt es im Code nicht (mehr)`);
+let compared = 0;
+/** Bewusst anders: vom Compose-Stack gesetzt oder im Image vorhanden */
+const other = new Set(["STREAMCOW_DATABASE_URL", "STREAMCOW_SECRET_KEY", "STREAMCOW_COOKIE_SECURE", "STREAMCOW_DVR_IN_WEB"]);
+for (const [key, value] of listed) {
+  // Ein leerer Text im Code heißt nur „nicht gesetzt“, die eigentliche Vorgabe steht dann woanders.
+  const found = presets.get(key)?.filter(Boolean);
+  if (!found?.length || other.has(key)) continue;
+  compared++;
+  const same = (x) => x === value || (x !== "" && value !== "" && Number(x) === Number(value));
+  if (!found.some(same)) complain(`${key}: Vorgabe ${value || "leer"}, im Code ${found.join(", ")}`);
+}
 if (bad) process.exit(1);
-console.log("ok: alle Beschriftungen der Doku stimmen");
+console.log(`ok: alle Beschriftungen der Doku stimmen, ${listed.length} Umgebungsvariablen vollständig, ${compared} Vorgaben mit dem Code verglichen`);

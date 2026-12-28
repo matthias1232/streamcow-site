@@ -38,7 +38,7 @@ Die meisten Anbieter senden nur in ihr eigenes Land. Steht dein Server woanders,
 
 Dein Abo erlaubt eine bestimmte Zahl gleichzeitiger Streams. StreamCow muss sie kennen, damit es rechtzeitig auf eine andere Quelle ausweicht. Trage die Zahl unter **Login & Streams** ein, falls sie nicht automatisch erkannt wurde.
 
-Manche Anbieter zählen Geräte statt Streams. Dafür gibt es **+ Identität**: derselbe Login, aber ein weiteres Gerät beim Anbieter. Auch anonyme Zugänge bekommen so einen zusätzlichen Stream.
+Manche Anbieter zählen Geräte statt Streams. Dafür gibt es **+ Identität**: derselbe Login, aber ein weiteres Gerät beim Anbieter. Auch anonyme Zugänge bekommen so einen zusätzlichen Stream. Ab Werk ist je Provider nur eine anonyme Identität erlaubt, mehr erlaubst du mit [`STREAMCOW_ANON_IDENTITIES`](doc:env#streamcow-anon-identities).
 
 > [!NOTE] Trage nie mehr Streams ein, als dein Abo erlaubt. Der Anbieter bricht sonst Wiedergaben ab, und StreamCow hält die Quelle für gestört.
 

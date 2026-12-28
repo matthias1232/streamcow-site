@@ -35,6 +35,7 @@ Calcula algo más de media hora para estos tres pasos. Lo demás se puede config
 | Ver la tele fuera de casa | [Dirección, puertos y certificado](doc:access) |
 | Actualizar y hacer copias de seguridad | [Mantenimiento](doc:maintenance) |
 | Encontrar un fallo | [Solución de problemas](doc:trouble) |
+| Consultar los ajustes finos del `.env` | [Variables de entorno](doc:env) |
 
 ## Cómo encaja todo
 

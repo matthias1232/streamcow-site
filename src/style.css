@@ -3021,6 +3021,40 @@ details[open] .plus::after {
   white-space: nowrap;
 }
 
+/* Umgebungsvariablen: Name, Wirkung, darunter Vorgabe und mögliche Werte */
+.env {
+  margin: 1rem 0 2rem;
+}
+
+.env dt {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+
+/* Am Handy stünde das unsichtbare # allein in einer zweiten Zeile */
+@media (max-width: 600px) {
+  .env .anchor {
+    display: none;
+  }
+}
+
+.env dd {
+  margin: 0.35rem 0 0.9rem;
+}
+
+.env dd p {
+  margin: 0;
+}
+
+.env .env-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.5rem;
+  margin-top: 0.3rem;
+  font-size: 0.93rem;
+}
+
 .hint {
   margin: 1.2rem 0 1.5rem;
   padding: 0.9rem 1.1rem;

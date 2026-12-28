@@ -14,10 +14,30 @@ export const docGroups = [
   { id: "sources", docs: ["providers", "telerising", "sources", "plex", "network"] },
   { id: "tv", docs: ["channels", "epg", "recordings"] },
   { id: "watch", docs: ["kodi", "browser", "apps", "users"] },
-  { id: "run", docs: ["maintenance", "trouble", "internals"] },
+  { id: "run", docs: ["maintenance", "trouble", "env", "internals"] },
 ] as const;
 export type DocId = (typeof docGroups)[number]["docs"][number];
 export const docIds: DocId[] = docGroups.flatMap((g) => [...g.docs]);
+
+/** Wörter für die Liste der Umgebungsvariablen; $1 und $2 sind Zahlen, bei „range“ mit Einheit. */
+interface EnvWords {
+  initial: string;
+  allowed: string;
+  required: string;
+  none: string;
+  or: string;
+  from: string;
+  upTo: string;
+  range: string;
+  kinds: Record<EnvKind, string>;
+  units: Record<string, string>;
+}
+const envKinds = ["bool", "number", "port", "path", "url", "host", "email", "zone", "list", "json", "secret", "text"] as const;
+type EnvKind = (typeof envKinds)[number];
+
+/** Name, Vorgabe („!“ = Pflicht, leer = keine), Werte, Einheit, dann der Text auf Deutsch, Englisch, Spanisch */
+type EnvVar = [string, string, string, string, string, string, string];
+const envVars = JSON.parse(readFileSync(resolve(__dirname, "env.json"), "utf8")) as Record<string, EnvVar[]>;
 
 type GroupId = (typeof docGroups)[number]["id"];
 
@@ -38,6 +58,7 @@ export const docsUi: Record<
     link: string;
     groups: Record<GroupId, string>;
     kinds: Record<"NOTE" | "TIP" | "WARNING", string>;
+    env: EnvWords;
   }
 > = {
   de: {
@@ -55,6 +76,31 @@ export const docsUi: Record<
     link: "Link zu diesem Abschnitt",
     groups: { begin: "Loslegen", sources: "Quellen", tv: "Fernsehen", watch: "Zuschauen", run: "Betrieb" },
     kinds: { NOTE: "Hinweis", TIP: "Tipp", WARNING: "Achtung" },
+    env: {
+      initial: "Vorgabe",
+      allowed: "Möglich",
+      required: "keine, Pflichtangabe",
+      none: "keine",
+      or: "oder",
+      from: "ab $1",
+      upTo: "höchstens $1",
+      range: "$1 bis $2",
+      kinds: {
+        bool: "0 (aus) oder 1 (an)",
+        number: "Zahl über 0",
+        port: "Portnummer",
+        path: "Pfad",
+        url: "Adresse",
+        host: "Name oder IP",
+        email: "E-Mail-Adresse",
+        zone: "Zeitzone wie Europe/Vienna",
+        list: "Liste, durch Komma getrennt",
+        json: "Liste in eckigen Klammern",
+        secret: "geheimer Wert",
+        text: "Text",
+      },
+      units: { s: "Sekunden", ms: "Millisekunden", min: "Minuten", h: "Stunden", d: "Tage", B: "Byte", MB: "MB", GB: "GB", kbps: "kbit/s", px: "Pixel", "%": "%" },
+    },
   },
   en: {
     root: "docs",
@@ -71,6 +117,31 @@ export const docsUi: Record<
     link: "Link to this section",
     groups: { begin: "Getting started", sources: "Sources", tv: "TV", watch: "Watching", run: "Running it" },
     kinds: { NOTE: "Note", TIP: "Tip", WARNING: "Careful" },
+    env: {
+      initial: "Default",
+      allowed: "Possible",
+      required: "none, required",
+      none: "none",
+      or: "or",
+      from: "$1 or more",
+      upTo: "$1 at most",
+      range: "$1 to $2",
+      kinds: {
+        bool: "0 (off) or 1 (on)",
+        number: "number above 0",
+        port: "port number",
+        path: "path",
+        url: "address",
+        host: "name or IP",
+        email: "email address",
+        zone: "time zone such as Europe/Vienna",
+        list: "list, separated by commas",
+        json: "list in square brackets",
+        secret: "secret value",
+        text: "text",
+      },
+      units: { s: "seconds", ms: "milliseconds", min: "minutes", h: "hours", d: "days", B: "bytes", MB: "MB", GB: "GB", kbps: "kbit/s", px: "pixels", "%": "%" },
+    },
   },
   es: {
     root: "docs",
@@ -87,6 +158,31 @@ export const docsUi: Record<
     link: "Enlace a este apartado",
     groups: { begin: "Primeros pasos", sources: "Fuentes", tv: "Televisión", watch: "Ver la tele", run: "Funcionamiento" },
     kinds: { NOTE: "Nota", TIP: "Consejo", WARNING: "Atención" },
+    env: {
+      initial: "Por defecto",
+      allowed: "Posible",
+      required: "ninguno, obligatorio",
+      none: "ninguno",
+      or: "o",
+      from: "desde $1",
+      upTo: "como máximo $1",
+      range: "de $1 a $2",
+      kinds: {
+        bool: "0 (no) o 1 (sí)",
+        number: "número mayor que 0",
+        port: "número de puerto",
+        path: "ruta",
+        url: "dirección",
+        host: "nombre o IP",
+        email: "correo electrónico",
+        zone: "zona horaria como Europe/Madrid",
+        list: "lista separada por comas",
+        json: "lista entre corchetes",
+        secret: "valor secreto",
+        text: "texto",
+      },
+      units: { s: "segundos", ms: "milisegundos", min: "minutos", h: "horas", d: "días", B: "bytes", MB: "MB", GB: "GB", kbps: "kbit/s", px: "píxeles", "%": "%" },
+    },
   },
 };
 
@@ -140,7 +236,29 @@ export function renderDoc(lang: Lang, id: DocId, base: string, picture: Picture)
   const used = new Set<string>();
   const copyBox = (code: string, copy: boolean): string =>
     `<div class="code"><pre tabindex="0"><code>${esc(code)}</code></pre>${copy ? `<button class="copy" type="button" data-copy>${esc(u.copy)}</button>` : ""}</div>`;
-  const md = new Marked({
+  // ```env <gruppe>: Liste aus env.json, damit Namen und Vorgaben in allen Sprachen gleich sind.
+  const envList = (group: string, inline: (text: string) => string): string => {
+    const list = envVars[group];
+    if (!list) throw new Error(`Doku ${lang}/${id}: unbekannte Variablengruppe ${group}`);
+    const w = u.env;
+    const code = (t: string) => `<code>${esc(t)}</code>`;
+    const unit = (t: string) => (t ? ` ${w.units[t]!}` : "");
+    const one = (v: string): string => {
+      const span = /^([\d.]*?)\.\.([\d.]*)$/.exec(v);
+      if (span) return (span[1] && span[2] ? w.range : span[1] ? w.from : w.upTo).replace("$1", span[1] || span[2]!).replace("$2", span[2]!);
+      return envKinds.includes(v as EnvKind) ? w.kinds[v as EnvKind] : code(v);
+    };
+    const items = list.map(([name, initial, values, by, ...texts]) => {
+      if (by && !w.units[by]) throw new Error(`env.json ${name}: Einheit ${by}`);
+      const key = anchor(name);
+      if (used.has(key)) throw new Error(`env.json: ${name} doppelt`);
+      used.add(key);
+      const preset = initial === "!" ? w.required : initial === "" ? w.none : `${code(initial)}${/^[\d.]+$/.test(initial) ? unit(by) : ""}`;
+      return `<dt id="${key}"><code>${name}</code><a class="anchor" href="#${key}" aria-label="${esc(`${u.link}: ${name}`)}">#</a></dt><dd><p>${inline(texts[["de", "en", "es"].indexOf(lang)]!)}</p><p class="env-values"><span>${w.initial}: ${preset}</span> <span>${w.allowed}: ${values.split("|").map(one).join(` ${w.or} `)}</span></p></dd>`;
+    });
+    return `<dl class="env">${items.join("")}</dl>\n`;
+  };
+  const md: Marked = new Marked({
     renderer: {
       heading({ tokens, depth }: Tokens.Heading) {
         const html = this.parser.parseInline(tokens);
@@ -152,6 +270,7 @@ export function renderDoc(lang: Lang, id: DocId, base: string, picture: Picture)
         return `<h${depth} id="${name}">${html}<a class="anchor" href="#${name}" aria-label="${esc(`${u.link}: ${text}`)}">#</a></h${depth}>\n`;
       },
       code({ text, lang: kind }: Tokens.Code) {
+        if (kind?.startsWith("env ")) return envList(kind.slice(4), (t) => md.parseInline(t, { async: false }) as string);
         // ```installer: nur die Optionen, der Rest ist überall gleich. Vor der Veröffentlichung nichts zum Kopieren.
         if (kind !== "installer") return copyBox(text, kind !== "text");
         const args = [text.trim(), lang === "de" && !text.includes("--reset") ? "--lang de" : ""].filter(Boolean).join(" ");

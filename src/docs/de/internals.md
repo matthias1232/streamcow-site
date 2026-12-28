@@ -66,15 +66,9 @@ docker compose exec -T app python -m streamcow.cli import - < import.json
 
 Der erste Befehl zählt nur, der zweite schreibt.
 
-## Nützliche Umgebungsvariablen
+## Umgebungsvariablen
 
-Sie gehören unter `app` → `environment` in die `docker-compose.override.yml`, so wie beim [Videotext](doc:epg) gezeigt.
-
-| Variable | Vorgabe | Wirkung |
-|---|---|---|
-| `STREAMCOW_TELETEXT` | 0 | 1 schaltet den Videotext ein |
-| `STREAMCOW_EPG_CACHE_MB` | 32 | Arbeitsspeicher für das Programm |
-| `STREAMCOW_IDLE_TRIM_S` | 300 | gibt nach so vielen Sekunden Leerlauf Speicher frei |
+Feineinstellungen, die es in der Oberfläche nicht gibt, stehen mit Vorgabe und möglichen Werten unter [Umgebungsvariablen](doc:env).
 
 ## Lizenzen
 

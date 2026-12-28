@@ -66,15 +66,9 @@ docker compose exec -T app python -m streamcow.cli import - < import.json
 
 El primer comando solo cuenta, el segundo escribe.
 
-## Variables de entorno útiles
+## Variables de entorno
 
-Van en `app` → `environment`, dentro de `docker-compose.override.yml`, como se muestra en el apartado del [teletexto](doc:epg).
-
-| Variable | Por defecto | Efecto |
-|---|---|---|
-| `STREAMCOW_TELETEXT` | 0 | con 1 se activa el teletexto |
-| `STREAMCOW_EPG_CACHE_MB` | 32 | memoria para la guía |
-| `STREAMCOW_IDLE_TRIM_S` | 300 | libera memoria tras esos segundos sin actividad |
+Los ajustes finos que no están en la interfaz aparecen con su valor por defecto y los posibles en [Variables de entorno](doc:env).
 
 ## Licencias
 

@@ -94,6 +94,8 @@ Ein neues Passwort für `admin` setzt der Installationsbefehl:
 
 Adresse, Ports und Zertifikat sind in der `.env` nur Startwerte. Nach der Installation gilt, was in StreamCow steht. Die Zeitzone kannst du dort ändern, zum Beispiel `TZ=Europe/Vienna`, danach `docker compose up -d`.
 
+Alle weiteren Variablen mit Vorgabe und möglichen Werten stehen unter [Umgebungsvariablen](doc:env).
+
 Eigene Ergänzungen gehören in `docker-compose.override.yml`. Die `docker-compose.yml` ersetzt jedes Update.
 
 ## Entfernen
