@@ -11,7 +11,7 @@
  *            "none"     liefert keine Schnittmarken
  *            "unknown"  war beim Messen nicht erreichbar
  *            Gemessen am 28.12.2026 an den Manifesten von je bis zu 26 Sendern, bevorzugt werbefinanzierten
- *            (Zattoo AT: nur einer).
+ *            (Zattoo AT: nur einer; Zattoo CH: SRF info und TeleZüri, 25 min, mehr gibt es ohne Konto nicht).
  *
  * PŸUR liefert Untertitel nur als Bilder, die das Plugin nicht anzeigt (geprüft 25.12.2026 in Kodi).
  */
@@ -35,5 +35,5 @@ export const providerText: Record<string, ProviderText> = {
   "Zattoo AT": usual,
   Teleboy: usual,
   Yallo: usual,
-  "Zattoo CH": { ...usual, ads: "unknown" },
+  "Zattoo CH": usual,
 };
