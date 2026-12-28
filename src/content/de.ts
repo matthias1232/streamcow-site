@@ -11,7 +11,7 @@ const de: LandingContent = {
   meta: {
     title: "StreamCow: TV-Abos, IPTV und Plex in Kodi, selbst gehostet",
     description:
-      "TV-Backend für zu Hause mit Docker: Zattoo, waipu.tv, Joyn, M3U, Xtream und Plex in einer Senderliste, mit Programmführer, Rückschau und Aufnahmen.",
+      "TV-Backend für zu Hause mit Docker: Zattoo, waipu.tv, Joyn, M3U, Xtream und Plex in einer Senderliste, mit Programm, Rückschau, Werbeblock-Anzeige und Aufnahmen.",
     ogTitle: "Das TV-Backend für die Zeit nach der Antenne.",
     ogSubtitle: "TV-Abos, Playlists und Plex in einer Senderliste. Auf deinem Server.",
     locale: "de_DE",
@@ -272,11 +272,11 @@ const de: LandingContent = {
     highlights: {
       rewind: {
         title: "Die Rewind-Leiste. Zurück, bis die Kuh wieder lacht.",
-        lead: "Ein Druck nach links, und unter dem laufenden Bild erscheint die ganze Sendung als Zeitleiste. Du siehst, wo du bist, wohin du springst und wie weit es überhaupt zurückgeht.",
+        lead: "Ein Druck nach links, und unter dem laufenden Bild erscheint die ganze Sendung als Zeitleiste. Du siehst, wo du bist, wohin du springst, wo Werbung lief und wie weit es überhaupt zurückgeht.",
         video: {
           name: "rewind",
-          alt: "Bildschirmaufnahme aus Kodi: Die Rewind-Leiste geht auf, die Zielmarke wandert zurück, springt zum Anfang der vorherigen Sendung und die Wiedergabe setzt dort fort.",
-          caption: "Leiste öffnen, Ziel wählen, OK. Echte Aufnahme aus Kodi."
+          alt: "Bildschirmaufnahme aus Kodi: Die Rewind-Leiste geht auf und zeigt die Werbeblöcke farbig. Die Zielmarke wandert zurück in die Werbung, hält an deren Ende, springt dann zum Anfang der vorherigen Sendung und die Wiedergabe setzt dort fort.",
+          caption: "Leiste öffnen, Werbung erkennen, Ziel wählen, OK. Echte Aufnahme aus Kodi."
         },
         keysTitle: "So bedienst du sie",
         keys: [
@@ -310,8 +310,8 @@ const de: LandingContent = {
           {
             img: "r-open",
             title: "Ziel wählen",
-            body: "Weiß ist die Wiedergabe, Gelb das Ziel, Rot ist Live.",
-            alt: "Rewind-Leiste mit Wiedergabezeit, gelber Zielmarke, Schrittweite und Anfang des Rückspulfensters."
+            body: "Weiß ist die Wiedergabe, Gelb das Ziel, Rot ist Live, Lila ist Werbung.",
+            alt: "Rewind-Leiste mit Wiedergabezeit, gelber Zielmarke, Schrittweite, lila Werbeblöcken und Anfang des Rückspulfensters."
           },
           {
             img: "r-start",
@@ -325,7 +325,22 @@ const de: LandingContent = {
             body: "Weiter zurück, ohne das Programm zu öffnen.",
             alt: "Rewind-Leiste zeigt die vorherige Sendung mit ihrer Anfangszeit."
           }
-        ]
+        ],
+        ads: {
+          title: "Werbeblöcke siehst du, bevor du landest.",
+          lead: "Lila Balken zeigen, wann im Sender Werbung lief. Steht das Ziel in einem Block, sagt dir die Leiste, bis wann er dauert.",
+          points: [
+            "► gedrückt halten: Das Ziel stoppt am Ende der Werbung, die Sendung geht genau dort weiter",
+            "Die Zeiten stammen aus den Schnittmarken der Sender, nicht aus einer Schätzung am Bild",
+            "Nur eine Anzeige: StreamCow schneidet nichts heraus und springt nicht von selbst",
+            "Klappt bei Sendern, für die einer deiner Anbieter Marken liefert, derzeit Joyn oder xploreTV"
+          ],
+          shots: [
+            { img: "r-ads", title: "Mitten in der Werbung", body: "Die Leiste nennt das Ende des Blocks auf die Sekunde.", alt: "Rewind-Leiste in Kodi mit lila Werbeblöcken, die gelbe Zielmarke steht in einem Block, darüber „Werbung bis“ mit Uhrzeit." },
+            { img: "r-adend", title: "► Ende der Werbung", body: "Hier hält das Ziel an. OK, und die Sendung läuft weiter.", alt: "Rewind-Leiste in Kodi, die Zielmarke steht am rechten Rand eines lila Werbeblocks, darüber „Ende der Werbung“." }
+          ],
+          links: { providers: "Welcher Anbieter Marken liefert", guide: "Mehr zu Timeshift und Werbung in Kodi" }
+        },
       },
       test: {
         title: "Ruckelt’s? Einmal testen, weiterschauen.",
@@ -924,6 +939,17 @@ const de: LandingContent = {
             [
               "yes",
               "Auch vor dem Einschalten, aus dem Fenster der Quelle"
+            ]
+          ],
+          [
+            "Werbeblöcke anzeigen",
+            [
+              "part",
+              "In Aufnahmen, mit Comskip als Zusatz"
+            ],
+            [
+              "part",
+              "Live und in der Rückschau in Kodi, wo der Sender sie meldet"
             ]
           ],
           [
@@ -1605,6 +1631,7 @@ const de: LandingContent = {
       { q: "Kann ich meine SAT- oder DVB-Karte anschließen?", a: "Nein, Tuner unterstützt StreamCow nicht. Dafür ist Tvheadend die richtige Wahl." },
       { q: "Entschlüsselt StreamCow etwas?", a: "Nein. Widevine läuft im Player auf deinem Gerät. Der Server reicht nur die Lizenzanfrage an den Anbieter und die Antwort zurück." },
       { q: "Gibt es Untertitel und Videotext?", a: "Ja, mit dem Kodi-Plugin und bei allen genannten Anbietern, sofern der Sender sie hat. Untertitel wählst du im Player. PŸUR schickt eigene nur als Bilder, die das Plugin nicht anzeigt; bei einigen Sendern nimmt StreamCow sie stattdessen aus dem Videotext. Videotext musst du auf dem Server einschalten." },
+      { q: "Zeigt StreamCow Werbeblöcke an?", a: "Ja, im Kodi-Plugin ab Version 1.4.3. Die Rewind-Leiste färbt Werbeblöcke lila und hält beim Vorspulen an ihrem Ende an. Voraussetzung ist, dass einer deiner Anbieter für den Sender Schnittmarken liefert, derzeit Joyn oder xploreTV. Automatisch übersprungen wird nichts." },
       { q: "Warum bleibt RTL auf meinem Fernseher schwarz?", a: "Manche Anbieter verlangen für die RTL-Gruppe mindestens HDCP 2.0, einen Kopierschutz am HDMI-Ausgang. Kann dein Fernseher oder ein AV-Receiver dazwischen nur HDCP 1.x, kommt kein Bild. StreamCow erkennt das und nimmt eine andere Quelle, sofern du den Sender bei einem weiteren Anbieter hast, der das nicht verlangt. Sonst geht der Sender auf diesem Fernseher nicht. HDCP wird dabei nicht umgangen." },
       { q: "Warum laufen in VLC nicht alle Sender?", a: "VLC und die meisten IPTV-Apps können kein Widevine. Geschützte Sender schaust du in Kodi oder im Browser." },
       { q: "Muss ich Ports ins Internet öffnen?", a: "Zu Hause nicht. Willst du von unterwegs schauen, leite nur den Geräte-Port 443 weiter. Verwaltung, Telerising und easyEPG sind auf lokale Netze und deine Freigabeliste beschränkt." },

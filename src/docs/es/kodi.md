@@ -49,7 +49,7 @@ En la guía, dos puntos indican qué se puede hacer todavía con un programa: ve
 
 Pulsa izquierda durante la reproducción y el programa aparece como línea de tiempo.
 
-![Barra de rebobinado con la posición y el destino](r-open "Blanco es la reproducción, amarillo el destino y rojo el directo")
+![Barra de rebobinado con la posición y el destino](r-open "Blanco es la reproducción, amarillo el destino, rojo el directo y morado la publicidad")
 
 | Botón | Efecto |
 |---|---|
@@ -61,6 +61,14 @@ Pulsa izquierda durante la reproducción y el programa aparece como línea de ti
 | Atrás | cancelar |
 
 Arriba a la derecha se indica cuánto se puede rebobinar ese canal y qué fuente está dando la imagen.
+
+### Bloques de publicidad
+
+Los bloques morados muestran cuándo hubo publicidad en el canal. Si el destino está dentro de uno, el texto de encima indica cuándo termina. Si mantienes pulsada la derecha, el destino se detiene al final de la publicidad.
+
+![Barra de rebobinado con el destino dentro de un bloque de publicidad](r-ads "Destino en plena publicidad, con la hora en que termina")
+
+Las horas salen de las marcas del propio canal. Solo aparecen si uno de tus proveedores las transmite para ese canal, por ahora Joyn o xploreTV. En la [página de inicio](home#providers) ves qué ofrece cada proveedor. StreamCow no salta la publicidad por su cuenta ni la recorta de las grabaciones.
 
 ## Si la imagen va a saltos
 

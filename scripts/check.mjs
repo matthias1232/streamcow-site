@@ -88,6 +88,9 @@ try {
     assert.ok((await page.$$eval(".countries li", (l) => l.length)) > 0);
     assert.doesNotMatch(await text("#providers"), /zwölf|twelve|\bdoce\b/i);
     for (const id of ["rewind", "connection", "source"]) assert.ok(await page.isVisible(`#${id}`), id);
+    // Werbeblöcke: beide Bilder in der Sprache der Seite, Links zu Anbietern und Themenseite
+    assert.deepEqual(await page.$$eval("#ad-breaks .shot img", (l) => l.map((x) => x.getAttribute("src").split("/").pop())), [`s-${lang}-r-ads.webp`, `s-${lang}-r-adend.webp`]);
+    assert.equal(await page.$$eval("#ad-breaks .ad-links a", (l) => l.length), 2);
     // Vergleich, Bildschirmfotos, Vergrößern
     assert.equal(await page.$$eval(".versus-group[open]", (l) => l.length), 7);
     assert.ok((await page.$$eval(".versus tbody tr", (l) => l.length)) >= 45);
@@ -129,11 +132,14 @@ try {
     assert.deepEqual(problems, []);
     // Strukturierte Daten: lesbar, Fragen vollständig
     const graph = JSON.parse(await text('script[type="application/ld+json"]'))["@graph"];
+    for (const s of graph.find((x) => x["@type"] === "SoftwareApplication").screenshot) assert.ok((await page.request.head(url + new URL(s.contentUrl).pathname.slice(1))).ok(), s.contentUrl);
+    const description = await page.getAttribute('meta[name="description"]', "content");
+    assert.ok(description.length >= 100 && description.length <= 165, `Startseite ${lang}: Beschreibung ${description.length} Zeichen`);
     assert.equal(graph.find((x) => x["@type"] === "FAQPage").mainEntity.length, await page.$$eval(".faq details", (l) => l.length));
     for (const v of graph.filter((x) => x["@type"] === "VideoObject"))
       for (const file of [v.contentUrl, v.thumbnailUrl]) assert.ok((await page.request.head(url + new URL(file).pathname.slice(1))).ok(), file);
     const guides = await page.$$eval(".footer-guides:not(.footer-docs) a", (l) => l.map((a) => a.getAttribute("href")));
-    assert.equal(guides.length, 4);
+    assert.equal(guides.length, 5);
     // Doku: aus Kopf, Hero, Installation und Fußzeile erreichbar
     const docsHome = await page.getAttribute(".docs-link", "href");
     assert.equal(docsHome, new URL(url).pathname + { en: "docs/", de: "de/doku/", es: "es/docs/" }[lang]);

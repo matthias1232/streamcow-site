@@ -20,12 +20,13 @@ Einzelne Schritte, wenn etwas wiederholt werden soll:
 
 ```bash
 ./start.sh 1920x1080 && ./aufsetzen.sh es && ./fotos.sh es   # Fotos
+./start.sh 1920x1080 && ./aufsetzen.sh es && ./leiste.sh es  # nur die Rewind-Leiste samt Werbeblöcken
 ./start.sh 1920x1080 && ./aufsetzen.sh es && ./limit.sh es   # nur „Limit erreicht“
 ./start.sh 1920x1080 && ./aufsetzen.sh de && ./portal.sh de  # Zuschauerseite, nur de und en
 ./start.sh 1280x720  && ./aufsetzen.sh es && ./video.sh es   # Rohvideos
 ./stop.sh
 python3 zuschnitt.py es ../../public r-open r-start          # nur bestimmte Bilder
-REWIND="1 17.52 8.3" ./umwandeln.sh es ../../public          # Anfang, Länge, Standbild in Sekunden
+NUR=rewind REWIND="1 21.52 12.3" ./umwandeln.sh es ../../public  # nur ein Video; Anfang, Länge, Standbild in Sekunden
 ```
 
 `gui.mjs` und `portal.mjs` brauchen `PLAYWRIGHT_MODULE` (Pfad zu Playwrights `index.mjs`), das Portal dazu
@@ -40,6 +41,7 @@ Mit `AUFNAHME_DIR` außerhalb des Standards muss die Variable für alle Schritte
 | `texte.py` | Sprache und gemeinsame Namen; `t(de, en, es)` überall sonst |
 | `programm.py` | Sender, Programm (XMLTV), Playlists, Logos |
 | `quelle.py`, `proxy.py` | erfundene IPTV-Quelle mit sieben Tagen Rückschau, Demo-Proxys |
+| `leiste.sh` | Rewind-Leiste. Die Werbeblöcke sind echt: `programm.py` plant sie (`origin/werbung.json`), `quelle.py` sendet sie als SCTE-35-Marken im Manifest, Server und Plugin werten sie wie bei einem richtigen Sender aus. `kodi.py` wartet, bis ein Block passend liegt (bis 20 min) |
 | `demo_app.py` | StreamCow samt erfundenem Videotext, Untertiteln und gebremster „Hotel“-Leitung |
 | `seed1.py` … `seed5.py`, `koppeln.py` | füllen den Server über seine API |
 | `kodi.py` | bedient Kodi über JSON-RPC und fotografiert |

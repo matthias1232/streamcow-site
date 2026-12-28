@@ -11,7 +11,7 @@ const en: LandingContent = {
   meta: {
     title: "StreamCow: self-hosted IPTV, TV subscriptions and Plex in Kodi",
     description:
-      "Self-hosted TV backend with Docker: Zattoo, waipu.tv, Joyn, M3U, Xtream and Plex in one channel list, with guide, catch-up and recordings.",
+      "Self-hosted TV backend with Docker: Zattoo, waipu.tv, Joyn, M3U, Xtream and Plex in one channel list, with guide, catch-up, ad break markers and recordings.",
     ogTitle: "The TV backend for life after the antenna.",
     ogSubtitle: "TV subscriptions, playlists and Plex in one channel list. On your server.",
     locale: "en_US",
@@ -272,11 +272,11 @@ const en: LandingContent = {
     highlights: {
       rewind: {
         title: "The rewind bar. Back to the good bit.",
-        lead: "Press left once and the whole show appears as a timeline below the running picture. You see where you are, where you’re about to jump and how far back you can go at all.",
+        lead: "Press left once and the whole show appears as a timeline below the running picture. You see where you are, where you’re about to jump, where the adverts were and how far back you can go at all.",
         video: {
           name: "rewind",
-          alt: "Screen recording from Kodi: the rewind bar opens, the target marker moves back, jumps to the start of the previous show and playback continues there.",
-          caption: "Open the bar, pick a spot, press OK. Real recording from Kodi."
+          alt: "Screen recording from Kodi: the rewind bar opens and shows advert breaks in colour. The target marker moves back into the adverts, stops at their end, then jumps to the start of the previous show and playback continues there.",
+          caption: "Open the bar, spot the adverts, pick a target, press OK. Real recording from Kodi."
         },
         keysTitle: "How to use it",
         keys: [
@@ -310,8 +310,8 @@ const en: LandingContent = {
           {
             img: "r-open",
             title: "Pick a target",
-            body: "White is playback, yellow the target, red is live.",
-            alt: "Rewind bar with playback time, yellow target marker, step size and start of the rewind window."
+            body: "White is playback, yellow the target, red is live, purple is adverts.",
+            alt: "Rewind bar with playback time, yellow target marker, step size, purple advert breaks and start of the rewind window."
           },
           {
             img: "r-start",
@@ -325,7 +325,22 @@ const en: LandingContent = {
             body: "Further back without opening the guide.",
             alt: "Rewind bar showing the previous show with its start time."
           }
-        ]
+        ],
+        ads: {
+          title: "See the ad breaks before you land in one.",
+          lead: "Purple blocks show when the channel ran adverts. If your target is inside one, the bar tells you when it ends.",
+          points: [
+            "Hold ►: the target stops at the end of the adverts, right where the show continues",
+            "The times come from the channels’ own cue marks, not from guessing at the picture",
+            "Display only: StreamCow cuts nothing out and never skips by itself",
+            "Works on channels where one of your providers passes on the marks, currently Joyn or xploreTV"
+          ],
+          shots: [
+            { img: "r-ads", title: "In the middle of the adverts", body: "The bar gives the end of the break to the second.", alt: "Rewind bar in Kodi with purple advert breaks; the yellow target marker sits inside one, with “Adverts until” and a time above it." },
+            { img: "r-adend", title: "► End of adverts", body: "The target stops here. Press OK and the show goes on.", alt: "Rewind bar in Kodi with the target marker at the right edge of a purple advert break, labelled “End of adverts”." }
+          ],
+          links: { providers: "Which providers pass on the marks", guide: "More on timeshift and ad breaks in Kodi" }
+        },
       },
       test: {
         title: "Stuttering? Test once, keep watching.",
@@ -924,6 +939,17 @@ const en: LandingContent = {
             [
               "yes",
               "Even before you tuned in, from the source’s window"
+            ]
+          ],
+          [
+            "Showing ad breaks",
+            [
+              "part",
+              "In recordings, with Comskip as an add-on"
+            ],
+            [
+              "part",
+              "Live and in catch-up in Kodi, where the channel signals them"
             ]
           ],
           [
@@ -1605,6 +1631,7 @@ const en: LandingContent = {
       { q: "Can I connect my satellite or DVB card?", a: "No, StreamCow does not support tuners. Tvheadend is the right choice for that." },
       { q: "Does StreamCow decrypt anything?", a: "No. Widevine runs in the player on your device. The server only passes the license request to the provider and the answer back." },
       { q: "Are there subtitles and teletext?", a: "Yes, with the Kodi plugin and all listed providers, as long as the channel offers them. You choose subtitles in the player. PŸUR sends its own only as images, which the plugin does not show; for some channels StreamCow takes them from teletext instead. Teletext has to be switched on at the server." },
+      { q: "Does StreamCow show ad breaks?", a: "Yes, in the Kodi plugin from version 1.4.3. The rewind bar colours advert breaks purple and stops at their end when you move forward. One of your providers has to pass on the channel’s cue marks, currently Joyn or xploreTV. Nothing is skipped automatically." },
       { q: "Why does RTL stay black on my TV?", a: "Some providers require at least HDCP 2.0 for the RTL group, a copy protection on the HDMI output. If your TV, or an AV receiver in between, only supports HDCP 1.x, there is no picture. StreamCow detects this and takes another source, provided you have the channel with a further provider that doesn’t require it. Otherwise the channel won’t play on this TV. HDCP is not bypassed." },
       { q: "Why don’t all channels play in VLC?", a: "VLC and most IPTV apps cannot do Widevine. Watch protected channels in Kodi or in the browser." },
       { q: "Do I have to open ports to the internet?", a: "Not at home. To watch while travelling, forward only device port 443. Admin, Telerising and easyEPG are limited to local networks and your allow list." },

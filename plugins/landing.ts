@@ -1,5 +1,5 @@
 import type { Plugin } from "vite";
-import type { LandingContent, Lang } from "../src/content/types";
+import type { LandingContent, Lang, Shot } from "../src/content/types";
 import { execFileSync } from "node:child_process";
 import { content, langs } from "../src/content";
 import { guideKeys, guides, type GuideKey } from "../src/content/guides";
@@ -24,7 +24,32 @@ interface Page {
   graph: object[];
 }
 
-const clipDate = "2026-12-25T12:00:00+01:00";
+/** Aufnahmedatum je Video, bei neuen Aufnahmen mitziehen */
+const clipDates: Record<string, string> = { zap: "2026-12-25T12:00:00+01:00", rewind: "2026-12-29T00:00:00+01:00" };
+
+/** Alle Bildschirmfotos eines Inhalts, jedes einmal */
+function shotsIn(node: unknown, found = new Map<string, Shot>()): Map<string, Shot> {
+  if (!node || typeof node !== "object") return found;
+  const s = node as Partial<Shot>;
+  if (s.img && s.alt) {
+    const key = `${s.lang ?? ""}${s.img}`;
+    if (!found.has(key)) found.set(key, node as Shot);
+  } else for (const value of Object.values(node)) shotsIn(value, found);
+  return found;
+}
+
+const shotUrl = (lang: Lang, s: Shot, base: string, origin: string) => `${origin}${base}img/s-${s.lang ?? mediaLang(lang, s.img)}-${s.img}.webp`;
+
+/** Bilder einer Themenseite */
+function guideShots(lang: Lang, key: GuideKey): Shot[] {
+  const all = [...shotsIn(content[lang]).values()];
+  return guides[key][lang].sections.flatMap((x) => all.find((s) => s.img === x.shot) ?? []);
+}
+
+function imageObject(lang: Lang, s: Shot, base: string, origin: string): object {
+  const url = shotUrl(lang, s, base, origin);
+  return { "@type": "ImageObject", contentUrl: url, url, name: s.title, caption: s.body, description: s.alt, inLanguage: lang };
+}
 
 /** Seite, Programm, Fragen und Videos der Startseite für Suchmaschinen (schema.org). */
 function homeGraph(c: LandingContent, base: string, origin: string): object[] {
@@ -42,7 +67,11 @@ function homeGraph(c: LandingContent, base: string, origin: string): object[] {
       description: c.meta.description,
       url,
       image: `${origin}${base}og-${c.lang}.jpg`,
-      screenshot: `${origin}${base}img/s-${c.lang}-channels.webp`,
+      screenshot: ["channels", "guide", "r-open", "r-ads", "r-adend"].map((name) => {
+        const s = [...shotsIn(c).values()].find((x) => x.img === name);
+        if (!s) throw new Error(`${c.lang}: Bild ${name} fehlt`);
+        return imageObject(c.lang, s, base, origin);
+      }),
       inLanguage: c.lang,
       featureList: c.features.groups.flatMap((g) => g.items.map((x) => x.title)),
       ...(released
@@ -61,7 +90,7 @@ function homeGraph(c: LandingContent, base: string, origin: string): object[] {
       description: v.alt,
       thumbnailUrl: `${origin}${base}video/${mediaLang(c.lang, v.name)}-${v.name}.webp`,
       contentUrl: `${origin}${base}video/${mediaLang(c.lang, v.name)}-${v.name}.mp4`,
-      uploadDate: clipDate,
+      uploadDate: clipDates[v.name],
       inLanguage: c.lang,
     })),
   ];
@@ -88,7 +117,7 @@ function guidePageMeta(lang: Lang, key: GuideKey, base: string, origin: string):
     imageAlt: content[lang].meta.ogTitle,
     paths: byLang((l) => guidePath(l, key, base)),
     graph: [
-      { "@type": "WebPage", "@id": url, url, name: g.h1, description: g.description, inLanguage: lang, isPartOf: { "@id": `${origin}${base}#website` }, about: { "@id": `${origin}${base}#app` } },
+      { "@type": "WebPage", "@id": url, url, name: g.h1, description: g.description, inLanguage: lang, isPartOf: { "@id": `${origin}${base}#website` }, about: { "@id": `${origin}${base}#app` }, image: guideShots(lang, key).map((s) => imageObject(lang, s, base, origin)) },
       { "@type": "SoftwareApplication", "@id": `${origin}${base}#app`, name: "StreamCow", applicationCategory: "MultimediaApplication", operatingSystem, url: `${origin}${base}` },
       {
         "@type": "BreadcrumbList",
@@ -176,15 +205,20 @@ function lastChange(): string {
 
 function sitemap(base: string, origin: string): string {
   const date = lastChange();
-  const sets = [byLang((l) => pagePath(l, base)), ...guideKeys.map((k) => byLang((l) => guidePath(l, k, base))), ...docIds.map((d) => byLang((l) => docPath(l, d, base)))];
-  const entry = (paths: Record<Lang, string>, l: Lang) => `  <url>
+  type Entry = { paths: Record<Lang, string>; shots: (l: Lang) => Shot[] };
+  const sets: Entry[] = [
+    { paths: byLang((l) => pagePath(l, base)), shots: (l) => [...shotsIn(content[l]).values()] },
+    ...guideKeys.map((k) => ({ paths: byLang((l) => guidePath(l, k, base)), shots: (l: Lang) => guideShots(l, k) })),
+    ...docIds.map((d) => ({ paths: byLang((l) => docPath(l, d, base)), shots: () => [] })),
+  ];
+  const entry = ({ paths, shots }: Entry, l: Lang) => `  <url>
     <loc>${origin}${paths[l]}</loc>
     <lastmod>${date}</lastmod>
-${[...langs.map((x) => [x, paths[x]]), ["x-default", paths.en]].map(([x, path]) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${origin}${path}"/>`).join("\n")}
+${[...langs.map((x) => [x, paths[x]]), ["x-default", paths.en]].map(([x, path]) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${origin}${path}"/>`).join("\n")}${shots(l).map((s) => `\n    <image:image><image:loc>${shotUrl(l, s, base, origin)}</image:loc></image:image>`).join("")}
   </url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${sets.flatMap((paths) => langs.map((l) => entry(paths, l))).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${sets.flatMap((x) => langs.map((l) => entry(x, l))).join("\n")}
 </urlset>
 `;
 }

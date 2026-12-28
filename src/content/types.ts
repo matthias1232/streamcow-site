@@ -28,6 +28,15 @@ export interface Shot extends TextItem {
   lang?: Lang;
 }
 
+/** Werbeblöcke in der Rewind-Leiste; `links` führen zu den Anbietern und zur Themenseite. */
+export interface AdBreaks {
+  title: string;
+  lead: string;
+  points: string[];
+  shots: Shot[];
+  links: { providers: string; guide: string };
+}
+
 export type Tone = "yes" | "part" | "no";
 export type Cell = [Tone, string];
 
@@ -109,7 +118,7 @@ export interface LandingContent {
     /** Sprachen des Plugins (nicht der Web-Oberfläche, die kann nur Deutsch und Englisch). */
     languages: TextItem & { shots: Shot[] };
     highlights: {
-      rewind: { title: string; lead: string; video: Clip; keysTitle: string; keys: [string, string][]; points: string[]; shots: Shot[] };
+      rewind: { title: string; lead: string; video: Clip; keysTitle: string; keys: [string, string][]; points: string[]; shots: Shot[]; ads: AdBreaks };
       test: { title: string; lead: string; steps: TextItem[]; settings: [string, string][]; shots: Shot[] };
       corner: { title: string; lead: string; labels: [string, string]; points: string[]; shot: Shot };
       limit: { title: string; lead: string; points: string[]; shot: Shot };

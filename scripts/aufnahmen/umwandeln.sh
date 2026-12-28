@@ -7,4 +7,5 @@ eins() { local n=$1 ab=$2 lang=$3 bild=$4; cp "$W/roh/$n-$L.mp4" "$ROOT/tmp/ein.
   chroot_ ffmpeg -v error -y -ss "$bild" -i /tmp/ein.mp4 -frames:v 1 /tmp/bild.png </dev/null
   cp "$ROOT/tmp/aus.mp4" "$Z/$L-$n.mp4"; python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2],quality=80,method=6)' "$ROOT/tmp/bild.png" "$Z/$L-$n.webp"
   rm -f "$ROOT"/tmp/{ein,aus}.mp4 "$ROOT/tmp/bild.png"; ls -la "$Z/$L-$n".*; }
-eins zap ${ZAP:-1 27.4 24.2}; eins rewind ${REWIND:-1 17.52 8.3}
+[ "${NUR:-zap}" = zap ] && eins zap ${ZAP:-1 27.4 24.2}
+eins rewind ${REWIND:-1 21.52 12.3}

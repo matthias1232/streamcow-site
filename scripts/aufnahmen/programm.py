@@ -1,5 +1,5 @@
 """Playlists, XMLTV und Logos der erfundenen Sender. Aufruf: programm.py de|en|es"""
-import os,time,datetime as dt
+import json,os,time,datetime as dt
 from html import escape
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
@@ -60,11 +60,18 @@ m3u("a"); m3u("b",("doku",)); m3u("c",("weide2","musik","koch"),"",2)
 now=int(time.time()); s0=(now//86400-8)*86400; x=['<?xml version="1.0" encoding="UTF-8"?><tv>']
 f=lambda v:dt.datetime.fromtimestamp(v,dt.timezone.utc).strftime("%Y%m%d%H%M%S +0000")
 for k,n,s,c,*_ in CH: x.append(f'<channel id="{k}.demo"><display-name>{escape(n)}</display-name><icon src="{B}/files/logo-{k}.png"/></channel>')
+# Werbeblöcke (Unix-Zeit) je Bild; quelle.py sendet sie als Schnittmarken. Nachrichten und Kinder bleiben werbefrei.
+WERBUNG={}
+def werbung(img,v,m):
+    a=17
+    while a+7<m-5: d=300+60*((v//60+a)%3); WERBUNG.setdefault(img,[]).append([v+a*60,v+a*60+d]); a+=25
 for j,(k,n,s,c,img,g,pr) in enumerate(CH):
     v=s0+j*300; i=j
     while v<now+4*86400:
         T,U,m,D=pr[i%len(pr)]; i+=1
+        if k not in ("news","kids"): werbung(img,v,m)
         x.append(f'<programme channel="{k}.demo" start="{f(v)}" stop="{f(v+m*60)}"><title>{escape(T)}</title>'+(f"<sub-title>{escape(U)}</sub-title>" if U else "")+f'<desc>{escape(D)}</desc><category>{escape(g)}</category><icon src="{B}/files/pic-{img}.png"/></programme>'); v+=m*60
+(O/"werbung.json").write_text(json.dumps(WERBUNG))
 (O/"epg.xml").write_text("\n".join(x+["</tv>"]))
 for i,(s,c) in enumerate((("M","#a16207"),("A","#0f766e"),("KT","#be185d")),1): logo(f"p{i}",s,c)
 im=Image.open(W/"motive/barn.png").convert("RGB"); im.resize((960,640)).crop((0,50,960,590)).save(O/"pic-barn.png")

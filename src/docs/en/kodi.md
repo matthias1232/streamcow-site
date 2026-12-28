@@ -49,7 +49,7 @@ Two dots in the guide show what is still possible with a programme: green means 
 
 Press left during playback and the show appears as a timeline.
 
-![Rewind bar with playback position and target](r-open "White is playback, yellow the target, red is live")
+![Rewind bar with playback position, target and advert breaks](r-open "White is playback, yellow the target, red is live, purple is adverts")
 
 | Button | Effect |
 |---|---|
@@ -61,6 +61,14 @@ Press left during playback and the show appears as a timeline.
 | Back | cancel |
 
 At the top right you see how far this channel can be rewound and which source is delivering the picture.
+
+### Ad breaks
+
+Purple blocks show when the channel ran adverts. If the target is inside one, the text above it says when it ends. Hold right there and the target stops at the end of the adverts.
+
+![Rewind bar with the target inside an advert break](r-ads "Target inside the adverts, with the time they end")
+
+The times come from the channels’ own cue marks. They only appear if one of your providers passes them on for the channel, currently Joyn or xploreTV. The [home page](home#providers) lists what each provider can do. StreamCow never skips adverts by itself and does not cut them from recordings.
 
 ## If it stutters
 

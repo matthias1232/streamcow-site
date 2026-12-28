@@ -1,5 +1,5 @@
-"""Erfundene IPTV-Quelle: endlose HLS-Kanäle mit durchlaufenden Zeitstempeln und 7 Tagen Rückschau."""
-import os,time,datetime as dt
+"""Erfundene IPTV-Quelle: endlose HLS-Kanäle mit durchlaufenden Zeitstempeln, 7 Tagen Rückschau und Schnittmarken."""
+import base64,json,os,time,datetime as dt
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
@@ -37,11 +37,22 @@ def mp4(b,t):
         if b[o+4:o+8]!=b"sidx": out+=bytes(b[o:o+n])
         o+=n
     return out
-def mpd(src):
+def splice(nr,s):
+    """SCTE-35 splice_insert: Der Sender geht für s Sekunden in die Werbung (Prüfsumme leer)."""
+    b=f"{nr:032b}"+"0"+"1"*7+"1111"+"1"*4+"1"+"1"*6+f"{s*90000:033b}"+f"{1:016b}"+"0"*16   # out_of_network, ganzes Programm, sofort, mit Dauer
+    b=int(b,2).to_bytes(len(b)//8,"big"); k=bytes(7)+(0xFFF000|len(b)).to_bytes(3,"big")+b"\x05"+b+bytes(2)+bytes(4)
+    return base64.b64encode(b"\xfc"+(0x3000|len(k)).to_bytes(2,"big")+k).decode()
+def marken(img):
+    """Werbeblöcke, die schon begonnen haben, wie echte Sender sie ins Manifest schreiben."""
+    try: w=json.loads((DIR/"werbung.json").read_text()).get(img,[])
+    except OSError: return ""
+    now=time.time(); w=[(a,e-a) for a,e in w if now-7*86400<a<=now]
+    return '<EventStream schemeIdUri="urn:scte:scte35:2014:xml+bin" timescale="1">'+"".join(f'<Event presentationTime="{a}" duration="{d}" id="{a//60}"><Signal xmlns="http://www.scte.org/schemas/35/2016"><Binary>{splice(a//60,d)}</Binary></Signal></Event>' for a,d in w)+"</EventStream>" if w else ""
+def mpd(src,img):
     e=int(time.time())//DD; n=DAYS.get(src,7)*86400//DD; a=e-n
     iso=dt.datetime.fromtimestamp(e*DD,dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     def st(ts): return f'<SegmentTemplate timescale="{ts}" initialization="$RepresentationID$/init.mp4" media="$RepresentationID$/$Time$.m4s"><SegmentTimeline><S t="{(e-30)*DD*ts}" d="{DD*ts}" r="29"/></SegmentTimeline></SegmentTemplate>'
-    return f'''<?xml version="1.0" encoding="utf-8"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" profiles="urn:mpeg:dash:profile:isoff-live:2011" type="dynamic" availabilityStartTime="1970-01-01T00:00:00Z" publishTime="{iso}" minimumUpdatePeriod="PT8S" timeShiftBufferDepth="PT{n*DD}S" minBufferTime="PT4S" maxSegmentDuration="PT8S"><Period id="1" start="PT0S"><AdaptationSet id="1" contentType="video" mimeType="video/mp4" segmentAlignment="true" startWithSAP="1" frameRate="25" maxWidth="1280" maxHeight="720" par="16:9">{st(90000)}<Representation id="0" codecs="avc1.64001f" bandwidth="2600000" width="1280" height="720"/></AdaptationSet><AdaptationSet id="2" contentType="audio" lang="de" mimeType="audio/mp4" segmentAlignment="true" startWithSAP="1">{st(48000)}<Representation id="1" codecs="mp4a.40.2" bandwidth="128000" audioSamplingRate="48000"><AudioChannelConfiguration schemeIdUri="urn:mpeg:dash:23003:3:audio_channel_configuration:2011" value="2"/></Representation></AdaptationSet></Period></MPD>'''.encode()
+    return f'''<?xml version="1.0" encoding="utf-8"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" profiles="urn:mpeg:dash:profile:isoff-live:2011" type="dynamic" availabilityStartTime="1970-01-01T00:00:00Z" publishTime="{iso}" minimumUpdatePeriod="PT8S" timeShiftBufferDepth="PT{n*DD}S" minBufferTime="PT4S" maxSegmentDuration="PT8S"><Period id="1" start="PT0S">{marken(img)}<AdaptationSet id="1" contentType="video" mimeType="video/mp4" segmentAlignment="true" startWithSAP="1" frameRate="25" maxWidth="1280" maxHeight="720" par="16:9">{st(90000)}<Representation id="0" codecs="avc1.64001f" bandwidth="2600000" width="1280" height="720"/></AdaptationSet><AdaptationSet id="2" contentType="audio" lang="de" mimeType="audio/mp4" segmentAlignment="true" startWithSAP="1">{st(48000)}<Representation id="1" codecs="mp4a.40.2" bandwidth="128000" audioSamplingRate="48000"><AudioChannelConfiguration schemeIdUri="urn:mpeg:dash:23003:3:audio_channel_configuration:2011" value="2"/></Representation></AdaptationSet></Period></MPD>'''.encode()
 class H(BaseHTTPRequestHandler):
     protocol_version="HTTP/1.1"
     def log_message(self,*a): pass
@@ -69,7 +80,7 @@ class H(BaseHTTPRequestHandler):
             for i in n: L+=["#EXT-X-PROGRAM-DATE-TIME:"+dt.datetime.fromtimestamp(i*D,dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),f"#EXTINF:{D}.000,",f"{i}.ts"]
             if "utc" in q and n[-1]<now-1: L.append("#EXT-X-ENDLIST")
             return self.out(("\n".join(L)+"\n").encode(),"application/vnd.apple.mpegurl")
-        if p[2]=="index.mpd": return self.out(mpd(src),"application/dash+xml")
+        if p[2]=="index.mpd": return self.out(mpd(src,k),"application/dash+xml")
         if len(p)==4:
             if p[3]=="init.mp4": return self.out((SEG/k/"d"/f"i{p[2]}.mp4").read_bytes(),"video/mp4")
             x=int(p[3].split(".")[0]); i=x//((90000,48000)[int(p[2])]*DD)

@@ -15,8 +15,8 @@ export interface Guide {
   more: { anchor: string; label: string };
 }
 
-export type GuideKey = "tvheadend" | "kodi" | "plex" | "telerising";
-export const guideKeys: GuideKey[] = ["tvheadend", "kodi", "plex", "telerising"];
+export type GuideKey = "tvheadend" | "kodi" | "timeshift" | "plex" | "telerising";
+export const guideKeys: GuideKey[] = ["tvheadend", "kodi", "timeshift", "plex", "telerising"];
 
 export const guideNav: Record<Lang, { title: string; home: string; install: string }> = {
   de: { title: "Themen", home: "Startseite", install: "So läuft die Installation" },
@@ -111,6 +111,53 @@ export const guides: Record<GuideKey, Record<Lang, Guide>> = {
         { title: "Qué necesitas", body: ["El plugin funciona con Kodi 21 y con Kodi 22, que aún es una versión preliminar."], points: ["Un servidor StreamCow en tu red, que también te da el add-on", "Cuentas propias en los proveedores que las exijan", "Widevine para los canales cifrados: Android ya lo trae, en Linux y Windows se configura en Kodi", "Ni Xbox, ni iPhone, iPad o Apple TV: allí Kodi no permite instalar add-ons de este tipo"], shot: "pair" },
       ],
       more: { anchor: "kodi", label: "El plugin de Kodi en detalle" },
+    },
+  },
+  timeshift: {
+    de: {
+      slug: "kodi-timeshift-werbung",
+      label: "Timeshift und Werbung in Kodi",
+      title: "Timeshift in Kodi: zurückspulen und Werbung erkennen | StreamCow",
+      description: "Live-TV in Kodi zurückspulen, auch vor den Zeitpunkt des Einschaltens. Die Rewind-Leiste zeigt Sendungsgrenzen und, wo der Sender sie meldet, Werbeblöcke.",
+      h1: "Timeshift in Kodi: zurückspulen und sehen, wo Werbung lief",
+      lead: "Eine Zeitleiste unter dem laufenden Bild zeigt Sendungen, Werbeblöcke und wie weit es zurückgeht. Du wählst das Ziel und landest nicht auf gut Glück irgendwo.",
+      sections: [
+        { title: "Zurückspulen, auch vor das Einschalten", body: ["Klassisches Timeshift puffert erst ab dem Moment, in dem du einschaltest. StreamCow nutzt das Rückspulfenster des Anbieters. Du kannst also mitten in einen Film schalten und ihn trotzdem von vorn sehen. Wie weit es zurückgeht, reicht je nach Anbieter von 45 Minuten bis zu mehreren Tagen."], points: ["◀ und ▶ verschieben das Ziel um 10 Sekunden, gedrückt halten geht schneller", "▲ springt zum Anfang der Sendung, noch einmal zur Sendung davor", "OK springt, ■ bringt dich zurück zu Live"], shot: "r-open" },
+        { title: "Werbeblöcke farbig in der Zeitleiste", body: ["Viele Sender kennzeichnen Beginn und Ende ihrer Werbung mit technischen Schnittmarken nach dem Standard SCTE-35. Reicht dein Anbieter sie weiter, zeichnet StreamCow die Blöcke lila in die Leiste. Steht das Ziel in einem Block, liest du „Werbung bis“ mit der Uhrzeit."], shot: "r-ads" },
+        { title: "Am Ende der Werbung weiterschauen", body: ["Halte in einem Werbeblock ▶ gedrückt: Das Ziel stoppt genau an dessen Ende. Ein Druck auf OK, und die Sendung geht weiter. StreamCow springt nicht von selbst und schneidet nichts heraus, auch nicht aus Aufnahmen."], shot: "r-adend" },
+        { title: "Bei welchen Sendern das klappt", body: ["Schnittmarken liefern derzeit Joyn (Deutschland und Österreich) und xploreTV, und auch dort nicht für jeden Sender. Schaust du denselben Sender über einen anderen Anbieter, kann StreamCow die Marken übernehmen, sofern Joyn oder xploreTV als weitere Quelle eingerichtet ist und sich beide Bilder zeitlich abgleichen lassen. Ohne Marken bleibt die Leiste einfarbig, zurückspulen kannst du trotzdem."], points: ["Kodi 21 oder 22 mit dem Plugin pvr.streamcow ab Version 1.4.3", "In der Leiste steht „Werbung“ als Legende, sobald Blöcke bekannt sind", "Eigene Sender aus Plex haben keine Werbung und deshalb keine Marken"] },
+      ],
+      more: { anchor: "rewind", label: "Die Rewind-Leiste im Video" },
+    },
+    en: {
+      slug: "kodi-timeshift-ad-breaks",
+      label: "Timeshift and ad breaks in Kodi",
+      title: "Kodi timeshift: rewind live TV and see ad breaks | StreamCow",
+      description: "Rewind live TV in Kodi, even to before you tuned in. The rewind bar shows where shows start and, if the channel signals them, where the ad breaks are.",
+      h1: "Timeshift in Kodi: rewind live TV and see where the adverts were",
+      lead: "A timeline below the running picture shows programmes, ad breaks and how far back you can go. You pick the target instead of skipping around blindly.",
+      sections: [
+        { title: "Rewind to before you tuned in", body: ["Classic timeshift only buffers from the moment you switch on. StreamCow uses the provider’s rewind window. You can tune in halfway through a film and still watch it from the start. Depending on the provider, you can go back from 45 minutes to several days."], points: ["◀ and ▶ move the target by 10 seconds, hold to go faster", "▲ jumps to the start of the show, press again for the one before", "OK jumps, ■ takes you back to live"], shot: "r-open" },
+        { title: "Ad breaks in colour on the timeline", body: ["Many channels mark the start and end of their adverts with technical cue marks, using the SCTE-35 standard. If your provider passes them on, StreamCow draws the breaks in purple on the bar. When the target is inside one, you read “Adverts until” and the time."], shot: "r-ads" },
+        { title: "Pick up where the adverts end", body: ["Hold ▶ inside an ad break and the target stops exactly at its end. Press OK and the show goes on. StreamCow never skips by itself and cuts nothing out, not from recordings either."], shot: "r-adend" },
+        { title: "Which channels it works on", body: ["Cue marks currently come from Joyn (Germany and Austria) and xploreTV, and not for every channel there. If you watch the same channel through another provider, StreamCow can carry the marks over, as long as Joyn or xploreTV is set up as a further source and the two pictures can be aligned in time. Without marks the bar stays plain, and you can still rewind."], points: ["Kodi 21 or 22 with the pvr.streamcow plugin, version 1.4.3 or later", "The bar shows “Adverts” as a legend once breaks are known", "Your own channels from Plex have no adverts and therefore no marks"] },
+      ],
+      more: { anchor: "rewind", label: "See the rewind bar on video" },
+    },
+    es: {
+      slug: "timeshift-kodi-publicidad",
+      label: "Timeshift y publicidad en Kodi",
+      title: "Timeshift en Kodi: rebobina y localiza la publicidad | StreamCow",
+      description: "Rebobina la TV en directo en Kodi, incluso a antes de encender. La barra muestra dónde empieza cada programa y, si el canal lo indica, dónde hubo publicidad.",
+      h1: "Timeshift en Kodi: rebobina y ve dónde hubo publicidad",
+      lead: "Una línea de tiempo bajo la imagen muestra los programas, los bloques de publicidad y hasta dónde puedes retroceder. Tú eliges el destino, sin saltar a ciegas.",
+      sections: [
+        { title: "Rebobinar a antes de encender", body: ["El timeshift clásico solo guarda desde el momento en que enciendes. StreamCow usa la ventana de rebobinado del proveedor. Puedes llegar a mitad de una película y verla desde el principio. Según el proveedor, se puede retroceder desde 45 minutos hasta varios días."], points: ["◀ y ▶ mueven el destino 10 segundos; mantén pulsado para ir más rápido", "▲ salta al inicio del programa; otra vez, al anterior", "OK salta y ■ te devuelve al directo"], shot: "r-open" },
+        { title: "La publicidad, en color en la línea de tiempo", body: ["Muchos canales señalan el inicio y el final de su publicidad con marcas técnicas según el estándar SCTE-35. Si tu proveedor las transmite, StreamCow dibuja los bloques en morado. Cuando el destino está dentro de uno, lees “Publicidad hasta las” y la hora."], shot: "r-ads" },
+        { title: "Seguir donde termina la publicidad", body: ["Mantén pulsado ▶ dentro de un bloque y el destino se detiene justo en su final. Pulsa OK y sigue el programa. StreamCow no salta por su cuenta ni recorta nada, tampoco en las grabaciones."], shot: "r-adend" },
+        { title: "En qué canales funciona", body: ["Por ahora transmiten marcas Joyn (Alemania y Austria) y xploreTV, y tampoco en todos sus canales. Si ves el mismo canal con otro proveedor, StreamCow puede trasladar las marcas, siempre que Joyn o xploreTV esté configurado como otra fuente y se puedan sincronizar ambas imágenes. Sin marcas, la barra se ve de un solo color y puedes rebobinar igual."], points: ["Kodi 21 o 22 con el plugin pvr.streamcow, versión 1.4.3 o posterior", "La barra muestra “Publicidad” como leyenda en cuanto se conocen los bloques", "Tus propios canales de Plex no tienen publicidad y, por tanto, tampoco marcas"] },
+      ],
+      more: { anchor: "rewind", label: "La barra de rebobinado en vídeo" },
     },
   },
   plex: {

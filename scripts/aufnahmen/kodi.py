@@ -2,9 +2,9 @@
 
 w:FENSTER  s:SEKUNDEN  b:BUILTIN  r:METHODE|{json}  p:NAME (Foto nach shots/)  xN:AKTION (N-mal)
 sender:NUMMER|beste  knopf:NAME (Knopf "Qualität" suchen, dabei fotografieren)  programm (warten, bis alles geladen ist)
-leiste:NAME:up+up (Rewind-Leiste öffnen, Tasten, Foto)  ablauf:zap|rewind (Tastenfolge für die Videos)  sonst: Input-Aktion wie down, select, osd
+leiste:NAME:up+up (Rewind-Leiste öffnen, Tasten, Foto; "werbung" = zurück in den letzten Werbeblock, "ende" = vor bis an sein Ende)  ablauf:zap|rewind (Tastenfolge für die Videos)  sonst: Input-Aktion wie down, select, osd
 """
-import json,os,shutil,socket,subprocess,sys,time
+import json,os,re,shutil,socket,subprocess,sys,time
 from pathlib import Path
 W=Path(os.environ["AUFNAHME_DIR"]); HIER=Path(__file__).parent
 def rpc(m,p={}):
@@ -49,15 +49,62 @@ def offen():
         if rpc("XBMC.GetInfoBooleans",{"booleans":[x]}).get(x) and label(40): return True
         time.sleep(.1)
     return False
+WERBUNG=("Werbung bis","Adverts until","Publicidad hasta"); ENDE=("Ende der Werbung","End of adverts","Fin de la publicidad")
+def bis(taste,texte,dazu=0):
+    """Taste drücken, bis die Zielangabe einen der Texte zeigt; danach noch `dazu`-mal."""
+    for _ in range(24):
+        A(taste); time.sleep(.22)
+        if any(x in label(32) for x in texte):
+            for _ in range(dazu): A(taste); time.sleep(.22)
+            return True
+    return False
+def ziel():
+    m=re.search(r"\d+:\d\d:\d\d",label(32)); return m and m[0]
+def taste(a):
+    """Eine Taste und warten, bis die Leiste sie gezeichnet hat (ohne Grafikkarte dauert das)."""
+    if a=="werbung": return bis("left",WERBUNG,1)
+    if a=="ende": return bis("right",ENDE)
+    for _ in range(20):
+        vor=ziel()
+        if vor: break
+        time.sleep(.05)
+    if a=="up":   # Sendungsanfang liegt auf einer vollen Minute; ging die Taste verloren, noch einmal
+        for _ in range(3):
+            A(a)
+            for _ in range(18):
+                z=ziel()
+                if z and z!=vor and z.endswith(":00"): time.sleep(.1); return True
+                time.sleep(.05)
+        return False
+    A(a)
+    for _ in range(28):
+        if ziel()!=vor: time.sleep(.1); return True
+        time.sleep(.05)
+    return False
+def mit_werbung():
+    """Sender, dessen letzter Werbeblock 3 bis 14 Minuten her ist und der davor in derselben Sendung schon einen hatte."""
+    bild={2:"quiz",4:"sport",5:"noir",7:"cook",8:"concert"}; w=json.loads((W/"origin/werbung.json").read_text())
+    for _ in range(40):
+        now=time.time(); gut=[]
+        for x in sender():
+            b=x.get("broadcastnow") or {}; n=x["channelnumber"]
+            if n not in bild or not b: continue
+            an=now-(b["progresspercentage"]*b["runtime"]*.6 if b.get("runtime") else 0)
+            z=[e for a,e in w[bild[n]] if an<a and e<now]
+            if len(z)>1 and 150<now-z[-1]<840 and b["progresspercentage"]<92: gut.append((len(z),n))
+        if gut: return max(gut)[1]
+        print("warte auf einen passenden Werbeblock",flush=True); time.sleep(30)
+    sys.exit("kein Sender mit passendem Werbeblock")
 def leiste(n,tasten):
     """Leiste öffnen, Tasten drücken, fotografieren. Nach 1,5 s ohne Taste springt sie: war das Foto zu spät, noch einmal."""
-    nr=beste()
     for _ in range(5):
-        spiele(nr); time.sleep(16)
+        nr=mit_werbung(); A("stop"); time.sleep(3); spiele(nr); time.sleep(16)   # stop: sonst läuft eine Rückschau weiter
+        if offen(): time.sleep(1.5); A("back"); time.sleep(1)   # Werbemarken laden, danach sind sie sofort da
         if offen():
-            for a in tasten.split("+"): A(a); time.sleep(.3)
-            time.sleep(.4); foto(n)
-            if label(32): A("back"); time.sleep(1); return
+            sendung=label(12); gut=all([taste(a) for a in tasten.split("+")]); time.sleep(.3); foto(n)
+            # Zeigt das Bild, was es soll? ein ▲: noch dieselbe Sendung, zwei: die davor; nur ◀: nicht in der Werbung
+            hoch=tasten.count("up"); gut=gut and (hoch==0 or (label(12)==sendung)==(hoch==1)) and ("werbung" in tasten or not any(x in label(32) for x in WERBUNG))
+            if gut and label(32): A("back"); time.sleep(1); return
         print("Leiste: noch einmal",n,flush=True); A("back"); A("stop"); time.sleep(3)
     sys.exit(f"Rewind-Leiste nicht erwischt: {n} (Rechner zu stark belastet?)")
 def beste(): return min((abs((x.get("broadcastnow") or {}).get("progresspercentage",0)-65),x["channelnumber"]) for x in sender() if x["channelnumber"] in (2,4,5,6,7,8))[1]   # Sendung gut mittendrin
@@ -69,8 +116,8 @@ def ablauf(n):
         time.sleep(2)
     else:
         time.sleep(2.5); a=time.time(); offen() or sys.exit("Rewind-Leiste geht nicht auf"); time.sleep(max(.3,1.4-time.time()+a))
-        for _ in range(9): A("left"); time.sleep(.34)
-        time.sleep(.8); A("up"); time.sleep(1.2); A("up"); time.sleep(1.3); A("select"); time.sleep(8)
+        bis("left",WERBUNG,1) or sys.exit("Werbeblock nicht getroffen"); time.sleep(1.1); bis("right",ENDE) or sys.exit("Ende der Werbung nicht getroffen"); time.sleep(1.2)
+        taste("up"); time.sleep(1); taste("up"); time.sleep(1.1); A("select"); time.sleep(8)
 if __name__=="__main__":
     for a in sys.argv[1:]:
         k,_,v=a.partition(":")
@@ -85,6 +132,6 @@ if __name__=="__main__":
         elif k=="knopf": knopf(v)
         elif k=="ablauf": ablauf(v)
         elif k=="sender":
-            spiele(beste() if v=="beste" else v)
+            spiele(beste() if v=="beste" else mit_werbung() if v=="werbung" else v)
         elif k=="leiste": n,_,q=v.partition(":"); leiste(n,q)
         else: A(a); time.sleep(.6)

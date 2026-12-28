@@ -49,7 +49,7 @@ Im Programm zeigen zwei Punkte, was mit einer Sendung noch geht: Grün heißt an
 
 Drücke während der Wiedergabe nach links, dann erscheint die Sendung als Zeitleiste.
 
-![Rewind-Leiste mit Wiedergabeposition und Ziel](r-open "Weiß ist die Wiedergabe, Gelb das Ziel, Rot ist Live")
+![Rewind-Leiste mit Wiedergabeposition, Ziel und Werbeblöcken](r-open "Weiß ist die Wiedergabe, Gelb das Ziel, Rot ist Live, Lila ist Werbung")
 
 | Taste | Wirkung |
 |---|---|
@@ -61,6 +61,14 @@ Drücke während der Wiedergabe nach links, dann erscheint die Sendung als Zeitl
 | Zurück | abbrechen |
 
 Rechts oben steht, wie weit du bei diesem Sender zurückspulen kannst und welche Quelle gerade das Bild liefert.
+
+### Werbeblöcke
+
+Lila Balken zeigen, wann im Sender Werbung lief. Steht das Ziel in einem Block, liest du darüber, bis wann er dauert. Hältst du dort rechts gedrückt, stoppt das Ziel am Ende der Werbung.
+
+![Rewind-Leiste, das Ziel steht in einem Werbeblock](r-ads "Ziel in der Werbung, mit Uhrzeit des Endes")
+
+Die Zeiten kommen aus den Schnittmarken der Sender. Sie erscheinen nur, wenn einer deiner Anbieter sie für den Sender mitliefert, derzeit Joyn oder xploreTV. Welcher Anbieter was kann, steht auf der [Startseite](home#providers). StreamCow springt nicht von selbst über Werbung und schneidet sie nicht aus Aufnahmen.
 
 ## Wenn es ruckelt
 

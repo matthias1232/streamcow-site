@@ -1608,6 +1608,40 @@ html.js main > .section {
   }
 }
 
+.ad-breaks {
+  margin-top: 3.2rem;
+  padding-top: 2.4rem;
+  border-top: 3px solid #e040fb;
+}
+
+.ad-breaks > h4 {
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  line-height: 1.15;
+}
+
+.ad-breaks > p {
+  max-width: 50rem;
+  margin: 0.6rem 0 1.8rem;
+  color: var(--muted);
+}
+
+.ad-breaks .dots li::before {
+  background: #e040fb;
+}
+
+.ad-breaks > .ad-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 1.8rem 0 0;
+}
+
+@media (min-width: 761px) {
+  .ad-breaks .dots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .test-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

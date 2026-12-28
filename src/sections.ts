@@ -367,6 +367,13 @@ function highlights(c: LandingContent, base: string): string {
       </div>
       <div class="strips">${r.shots.map((x) => shot(c, base, x, "(max-width: 760px) 92vw, 860px")).join("")}</div>
       ${list(r.points)}
+      <div id="ad-breaks" class="ad-breaks">
+        <h4>${esc(r.ads.title)}</h4>
+        <p>${esc(r.ads.lead)}</p>
+        <div class="strips">${r.ads.shots.map((x) => shot(c, base, x, "(max-width: 760px) 92vw, 860px")).join("")}</div>
+        ${list(r.ads.points)}
+        <p class="ad-links"><a href="#providers">${esc(r.ads.links.providers)}</a> <a href="${guidePath(c.lang, "timeshift", base)}">${esc(r.ads.links.guide)}</a></p>
+      </div>
     </div>
     <div id="connection" class="high">
       ${head(t.title, t.lead)}

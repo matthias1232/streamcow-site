@@ -54,7 +54,8 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 - Bildschirmfotos und Videos stammen aus echtem Kodi mit `pvr.streamcow` und einem echten Server,
   aber nur mit erfundenen Sendern und Beispieladressen. Nie echte Sender, Konten,
   IP-Adressen oder Tokens zeigen. Jedes Bild gibt es als `.webp` und `-720.webp`.
-- Aufnahmen aus Kodi entstehen mit `scripts/aufnahmen/` (Anleitung dort), je Sprache eigene.
+- Aufnahmen aus Kodi entstehen mit `scripts/aufnahmen/` (Anleitung dort), je Sprache eigene. Bei neuen Videos das
+  Datum in `clipDates` (`plugins/landing.ts`) mitziehen.
   Bilder der Web-Oberfläche zeigt Spanisch auf Englisch; was es auf Spanisch gibt, steht in
   `src/content/media.ts`.
 - Das Kodi-Plugin gibt es auf Deutsch, Englisch und Spanisch, die Web-Oberfläche des Servers

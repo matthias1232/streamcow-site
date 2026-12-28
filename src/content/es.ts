@@ -11,7 +11,7 @@ const es: LandingContent = {
   meta: {
     title: "StreamCow: IPTV, suscripciones de TV y Plex en Kodi",
     description:
-      "Backend de TV en tu propio servidor con Docker: Zattoo, waipu.tv, Joyn, M3U, Xtream y Plex en una sola lista, con guía, grabaciones y programas ya emitidos.",
+      "Backend de TV en tu servidor con Docker: Zattoo, waipu.tv, Joyn, M3U, Xtream y Plex en una lista, con guía, grabaciones, programas ya emitidos y aviso de anuncios.",
     ogTitle: "El backend de TV para la vida después de la antena.",
     ogSubtitle: "Suscripciones de TV, listas y Plex en una sola lista de canales. En tu servidor.",
     locale: "es_ES",
@@ -222,11 +222,11 @@ const es: LandingContent = {
     highlights: {
       rewind: {
         title: "La barra de rebobinado. Vuelve a lo bueno.",
-        lead: "Pulsa una vez a la izquierda y todo el programa aparece como línea de tiempo bajo la imagen. Ves dónde estás, a dónde vas a saltar y hasta dónde puedes rebobinar.",
+        lead: "Pulsa una vez a la izquierda y todo el programa aparece como línea de tiempo bajo la imagen. Ves dónde estás, a dónde vas a saltar, dónde hubo publicidad y hasta dónde puedes rebobinar.",
         video: {
           name: "rewind",
-          alt: "Grabación de pantalla de Kodi: se abre la barra de rebobinado, la marca de destino va hacia atrás, salta al inicio del programa anterior y la reproducción sigue desde ahí.",
-          caption: "Abre la barra, elige un punto y pulsa OK. Grabación real de Kodi.",
+          alt: "Grabación de pantalla de Kodi: se abre la barra de rebobinado y muestra en color los bloques de publicidad. La marca de destino retrocede hasta la publicidad, se detiene en su final, salta al inicio del programa anterior y la reproducción sigue desde ahí.",
+          caption: "Abre la barra, localiza la publicidad, elige un punto y pulsa OK. Grabación real de Kodi.",
         },
         keysTitle: "Cómo se usa",
         keys: [
@@ -245,8 +245,8 @@ const es: LandingContent = {
           {
             img: "r-open",
             title: "Elige el destino",
-            body: "Blanco es la reproducción, amarillo el destino, rojo el directo.",
-            alt: "Barra de rebobinado con la hora de reproducción, la marca amarilla de destino, el tamaño del salto y el inicio de la ventana."
+            body: "Blanco es la reproducción, amarillo el destino, rojo el directo, morado la publicidad.",
+            alt: "Barra de rebobinado con la hora de reproducción, la marca amarilla de destino, el tamaño del salto, los bloques de publicidad en morado y el inicio de la ventana."
           },
           {
             img: "r-start",
@@ -261,6 +261,21 @@ const es: LandingContent = {
             alt: "Barra de rebobinado con el programa anterior y su hora de inicio."
           },
         ],
+        ads: {
+          title: "Ves la publicidad antes de caer en ella.",
+          lead: "Los bloques morados muestran cuándo hubo publicidad en el canal. Si el destino queda dentro de uno, la barra te dice cuándo termina.",
+          points: [
+            "Mantén pulsado ►: el destino se detiene al final de la publicidad, justo donde sigue el programa",
+            "Las horas salen de las marcas del propio canal, no de una estimación a partir de la imagen",
+            "Es solo una indicación: StreamCow no recorta nada ni salta por su cuenta",
+            "Funciona en canales para los que uno de tus proveedores transmite las marcas, por ahora Joyn o xploreTV",
+          ],
+          shots: [
+            { img: "r-ads", title: "En plena publicidad", body: "La barra indica el final del bloque al segundo.", alt: "Barra de rebobinado en Kodi con bloques de publicidad en morado; la marca amarilla está dentro de uno y encima se lee “Publicidad hasta las” con la hora." },
+            { img: "r-adend", title: "► Fin de la publicidad", body: "Aquí se detiene el destino. Pulsa OK y sigue el programa.", alt: "Barra de rebobinado en Kodi con la marca de destino en el borde derecho de un bloque morado y el texto “Fin de la publicidad”." },
+          ],
+          links: { providers: "Qué proveedores transmiten las marcas", guide: "Más sobre timeshift y publicidad en Kodi" },
+        },
       },
       test: {
         title: "¿Se corta? Haz una prueba y sigue viendo.",
@@ -644,6 +659,7 @@ const es: LandingContent = {
         title: "Rebobinar y grabar",
         rows: [
           ["Pausa y timeshift", ["yes", "Desde que sintonizas, con búfer en el servidor"], ["yes", "También antes de sintonizar, desde la ventana de la fuente"]],
+          ["Mostrar los bloques de publicidad", ["part", "En grabaciones, con Comskip como complemento"], ["part", "En directo y en programas ya emitidos en Kodi, si el canal los señala"]],
           ["Ver un programa pasado desde la guía", ["no", "Solo lo que se grabó"], ["yes", "De horas a días atrás, según la fuente"]],
           ["Grabar programas futuros", ["yes", "Sí"], ["yes", "Fuentes sin cifrar, desde Kodi y el navegador"]],
           ["Grabar programas ya emitidos", ["no", "No previsto"], ["yes", "Fuentes sin cifrar, en Kodi, hasta 3 días atrás"]],
@@ -892,6 +908,7 @@ const es: LandingContent = {
       { q: "¿Puedo conectar mi tarjeta de satélite o DVB?", a: "No, StreamCow no admite sintonizadores. Para eso, Tvheadend es la opción correcta." },
       { q: "¿StreamCow descifra algo?", a: "No. Widevine funciona en el reproductor de tu dispositivo. El servidor solo pasa la petición de licencia al proveedor y te devuelve la respuesta." },
       { q: "¿Hay subtítulos y teletexto?", a: "Sí, con el plugin de Kodi y con todos los proveedores de la lista, siempre que el canal los ofrezca. Los subtítulos se eligen en el reproductor. PŸUR envía los suyos solo como imágenes, que el plugin no muestra; en algunos canales, StreamCow los toma del teletexto. El teletexto hay que activarlo en el servidor." },
+      { q: "¿StreamCow muestra los bloques de publicidad?", a: "Sí, en el plugin de Kodi desde la versión 1.4.3. La barra de rebobinado los marca en morado y, al avanzar, se detiene en su final. Uno de tus proveedores tiene que transmitir las marcas del canal, por ahora Joyn o xploreTV. Nada se salta automáticamente." },
       { q: "¿Por qué RTL se queda en negro en mi televisor?", a: "Algunos proveedores exigen al menos HDCP 2.0 para los canales del grupo RTL, una protección anticopia en la salida HDMI. Si tu televisor, o un receptor AV intermedio, solo admite HDCP 1.x, no hay imagen. StreamCow lo detecta y usa otra fuente, siempre que tengas el canal con otro proveedor que no lo exija. Si no, el canal no se verá en ese televisor. HDCP no se elude." },
       { q: "¿Por qué no todos los canales funcionan en VLC?", a: "VLC y la mayoría de las aplicaciones IPTV no admiten Widevine. Los canales protegidos se ven en Kodi o en el navegador." },
       { q: "¿Tengo que abrir puertos a internet?", a: "En casa no. Si quieres ver la TV cuando estás fuera, redirige solo el puerto 443 de los dispositivos. La administración, Telerising y easyEPG están limitados a redes locales y a tu lista de permitidos." },
