@@ -107,7 +107,7 @@ const es: LandingContent = {
     rewind: "Rebobinado: unos",
     text: {
       title: "Subtítulos, teletexto y publicidad con el plugin de Kodi",
-      body: "Los subtítulos se eligen en el reproductor; el teletexto se abre sobre el canal. Ambos dependen del canal, porque no todos los ofrecen. El teletexto se activa en el servidor. La barra de rebobinado muestra en color los bloques de publicidad si el proveedor transmite las marcas del canal.",
+      body: "Los subtítulos se eligen en el reproductor; el teletexto se abre sobre el canal. Ambos dependen del canal, porque no todos los ofrecen. El teletexto se activa en el servidor. La barra de rebobinado muestra en color los bloques de publicidad si uno de tus proveedores transmite las marcas del canal.",
       inKodi: "En el plugin de Kodi",
       subtitles: "Subtítulos",
       teletext: "Teletexto",

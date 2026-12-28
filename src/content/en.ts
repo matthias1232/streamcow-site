@@ -129,7 +129,7 @@ const en: LandingContent = {
     rewind: "Rewind: about",
     text: {
       title: "Subtitles, teletext and adverts with the Kodi plugin",
-      body: "You pick subtitles in the player; teletext opens on top of the channel. Both depend on the channel, because not every one offers them. Teletext is switched on at the server. The rewind bar shows advert breaks in colour when the provider passes on the channel’s cue marks.",
+      body: "You pick subtitles in the player; teletext opens on top of the channel. Both depend on the channel, because not every one offers them. Teletext is switched on at the server. The rewind bar shows advert breaks in colour when one of your providers passes on the channel’s cue marks.",
       inKodi: "In the Kodi plugin",
       subtitles: "Subtitles",
       teletext: "Teletext",

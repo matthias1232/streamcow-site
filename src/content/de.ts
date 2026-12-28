@@ -129,7 +129,7 @@ const de: LandingContent = {
     rewind: "Zurückspulen: rund",
     text: {
       title: "Untertitel, Videotext und Werbung mit dem Kodi-Plugin",
-      body: "Untertitel wählst du im Player, der Videotext öffnet sich über dem Sender. Beides hängt vom Sender ab, denn nicht jeder bietet es an. Videotext schaltest du auf dem Server ein. Werbeblöcke zeigt die Rewind-Leiste farbig, wenn der Anbieter die Schnittmarken des Senders mitliefert.",
+      body: "Untertitel wählst du im Player, der Videotext öffnet sich über dem Sender. Beides hängt vom Sender ab, denn nicht jeder bietet es an. Videotext schaltest du auf dem Server ein. Werbeblöcke zeigt die Rewind-Leiste farbig, wenn einer deiner Anbieter die Schnittmarken des Senders mitliefert.",
       inKodi: "Im Kodi-Plugin",
       subtitles: "Untertitel",
       teletext: "Videotext",
