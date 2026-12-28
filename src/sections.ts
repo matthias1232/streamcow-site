@@ -179,14 +179,14 @@ function flag(code: Country | OtherCountry, className: string): string {
   return `<svg class="${className}" viewBox="0 0 30 20" aria-hidden="true" focusable="false">${flags[code]}</svg>`;
 }
 
-/** Zwei kurze Zeilen je Anbieter: Untertitel und Videotext mit dem Kodi-Plugin. */
+/** Drei kurze Zeilen je Anbieter: Untertitel, Videotext und Werbemarken mit dem Kodi-Plugin. */
 function textLines(c: LandingContent, name: string): string {
   const x = c.providers.text;
   const has = providerText[name];
-  if (!has) throw new Error(`Untertitel/Videotext fehlen in provider-text.ts: ${name}`);
+  if (!has) throw new Error(`Untertitel/Videotext/Werbemarken fehlen in provider-text.ts: ${name}`);
   const line = (mark: string, label: string, value: string) =>
     `<li><span class="mark" aria-hidden="true">${mark}</span><span>${esc(label)}: ${esc(value)}</span></li>`;
-  return `<p class="in-kodi">${esc(x.inKodi)}</p><ul class="text-lines">${line("CC", x.subtitles, has.subtitles === "tracks" ? x.depends : x.fromTeletext)}${line("TXT", x.teletext, x.depends)}</ul>`;
+  return `<p class="in-kodi">${esc(x.inKodi)}</p><ul class="text-lines">${line("CC", x.subtitles, has.subtitles === "tracks" ? x.depends : x.fromTeletext)}${line("TXT", x.teletext, x.depends)}${line("AD", x.ads, x.adsState[has.ads])}</ul>`;
 }
 
 /** Anbieter, die über das mitgelieferte Telerising dazukommen: Logo, Name, Hinweis. */

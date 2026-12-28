@@ -80,8 +80,8 @@ export interface LandingContent {
     viaTelerising: string;
     others: { title: string; names: Record<OtherCountry, string> };
     rewind: string;
-    /** Untertitel und Videotext mit dem Kodi-Plugin; welcher Anbieter was kann, steht in provider-text.ts. */
-    text: { title: string; body: string; inKodi: string; subtitles: string; teletext: string; depends: string; fromTeletext: string };
+    /** Untertitel, Videotext und Werbemarken mit dem Kodi-Plugin; welcher Anbieter was kann, steht in provider-text.ts. */
+    text: { title: string; body: string; inKodi: string; subtitles: string; teletext: string; depends: string; fromTeletext: string; ads: string; adsState: Record<"marks" | "none" | "unknown", string> };
     open: string;
     widevine: string;
     partners: Partners;
