@@ -274,3 +274,14 @@ if (location.hash.length > 1) {
 } else if (document.readyState === "complete") later();
 else window.addEventListener("load", later);
 document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", settleAll));
+
+// Doku: Kapitelliste am Handy zugeklappt, ohne Skript bleibt sie offen.
+const docsMenu = document.querySelector<HTMLDetailsElement>("[data-docs-menu]");
+if (docsMenu) {
+  const wide = matchMedia("(min-width: 961px)");
+  const fit = (): void => {
+    docsMenu.open = wide.matches;
+  };
+  wide.addEventListener("change", fit);
+  fit();
+}

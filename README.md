@@ -10,6 +10,7 @@ JavaScript bleibt alles lesbar; die Aufnahmen startet man dann selbst.
 | `src/content/en.ts`, `de.ts`, `es.ts` | alle Texte, gleiche Struktur über `types.ts` |
 | `src/content/index.ts` | Liste der Sprachen; Umschalter, hreflang und Sitemap folgen ihr |
 | `src/content/guides.ts` | Themenseiten (`/de/kodi-live-tv/` …), je Thema und Sprache eine Adresse |
+| `src/docs/` | Doku (`/docs/`, `/de/doku/`, `/es/docs/`): ein Markdown je Kapitel und Sprache, `index.ts` macht daraus HTML |
 | `src/content/release.ts` | Schalter `released`: stellt die ganze Seite auf „veröffentlicht“ um |
 | `src/content/platforms.ts` | Geräte und Systeme mit Stufe, einzeln abschaltbar; speist alle Stellen der Seite |
 | `src/content/media.ts` | welche Fassung (noch) Aufnahmen einer anderen Sprache zeigt |
@@ -29,6 +30,7 @@ npm run dev
 npm run build
 npm run preview -- --port 4321 --strictPort
 npm run check        # Verhaltenstest gegen die Vorschau (CHECK_URL für andere Adressen)
+npm run check:docs   # Doku: stimmen die fett gedruckten Beschriftungen mit dem Repo streamcow überein?
 npm run screens      # Screenshots Desktop/Handy, hell/dunkel
 npm run lighthouse
 npm run og           # Vorschaubilder und PNG-Icons neu erzeugen
@@ -73,3 +75,19 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 - Der Installationsbefehl entsteht in `src/installer.ts`. Optionen, erlaubte Zeichen und interne Ports
   müssen zu `install.sh` im Repo `streamcow` passen.
 - Titel höchstens 70, Beschreibungen 100 bis 165 Zeichen (`npm run check` prüft die Themenseiten).
+
+## Doku
+
+Kapitel und Reihenfolge stehen in `docGroups` (`src/docs/index.ts`), die Texte in `src/docs/<sprache>/<id>.md`.
+Jedes Kapitel gibt es in allen drei Sprachen. Kopf: `slug`, `nav`, `title`, `description`, danach `# Überschrift`.
+
+- **Fett** nur für Beschriftungen aus der Oberfläche oder dem Kodi-Plugin, *kursiv* für Kodis eigene Menüs.
+  Hervorhebung am Zeilenanfang endet mit Doppelpunkt. `npm run check:docs` prüft das.
+- Spanisch nennt die englischen Beschriftungen, weil es die Web-Oberfläche nur auf Deutsch und Englisch gibt.
+- Nur beschreiben, was der Code wirklich kann. Ändert sich eine Seite der Oberfläche, Kapitel und Bild mitziehen.
+- Links: `[Text](doc:kodi)`, `doc:plex#abschnitt`, `home#install` für die Startseite.
+- Bilder: `![Beschreibung](d-login "Unterschrift")`, Name ohne `s-<sprache>-`. Zwei Zeilen direkt untereinander
+  stehen nebeneinander. Neue Bilder: `scripts/aufnahmen/doku.mjs`.
+- Kästen: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`. HTML ist nicht erlaubt.
+- Code: ` ```installer ` enthält nur die Optionen von `install.sh`, den Rest ergänzt der Baustein. ` ```text ` hat
+  keinen Kopierknopf.

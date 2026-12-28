@@ -2765,3 +2765,355 @@ details[open] .plus::after {
   color: var(--muted);
   font-size: 0.95rem;
 }
+
+/* Doku */
+.docs-link {
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.docs-link:hover {
+  background: var(--tint);
+}
+
+@media (min-width: 1201px) and (max-width: 1320px) {
+  .nav ~ .tools .docs-link {
+    padding: 0.55rem 0.15rem;
+  }
+}
+
+/* Auf der Startseite steht die Doku am Handy im Menü, neben dem Namen ist kein Platz. */
+.nav-docs {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .nav-docs {
+    display: block;
+  }
+  .nav ~ .tools .docs-link {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .docs-link {
+    padding: 0.55rem 0.2rem;
+  }
+  .bar:not(:has(.nav)) {
+    gap: 0.4rem;
+  }
+  .bar:not(:has(.nav)) .wordmark {
+    font-size: 1.15rem;
+  }
+}
+
+.install-docs ul {
+  margin: 0.8rem 0 1.2rem;
+  padding-left: 1.2rem;
+}
+
+.footer-docs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+}
+
+.docs-grid {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 46rem) minmax(0, 12rem);
+  justify-content: space-between;
+  gap: 3rem;
+  padding-top: 2.2rem;
+  padding-bottom: 5rem;
+}
+
+.docs-menu,
+.docs-toc {
+  align-self: start;
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  font-size: 0.95rem;
+}
+
+.docs-menu summary {
+  display: none;
+}
+
+.docs-menu p,
+.docs-toc p {
+  margin: 1.3rem 0 0.35rem;
+  font: 700 0.95rem/1.3 var(--font-head);
+}
+
+.docs-menu nav > p:first-child,
+.docs-toc p {
+  margin-top: 0;
+}
+
+.docs-menu ul,
+.docs-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-menu a,
+.docs-toc a {
+  display: block;
+  padding: 0.36rem 0.7rem;
+  border-radius: 8px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.docs-toc a {
+  padding-left: 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.docs-menu a:hover,
+.docs-toc a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.docs-menu a[aria-current] {
+  background: var(--green-soft);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.docs-text {
+  min-width: 0;
+}
+
+.docs-text h1 {
+  margin: 0.7rem 0 1.1rem;
+  font-size: clamp(1.8rem, 4.4vw, 2.7rem);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.docs-text h1 + p {
+  color: var(--muted);
+  font-size: 1.15rem;
+}
+
+.docs-text h2 {
+  margin: 3rem 0 0.8rem;
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
+}
+
+.docs-text h3 {
+  margin: 2rem 0 0.6rem;
+  font-size: 1.2rem;
+}
+
+.docs-text h2,
+.docs-text h3 {
+  scroll-margin-top: 90px;
+}
+
+.anchor {
+  margin-left: 0.4rem;
+  color: var(--muted);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+}
+
+:is(h2, h3):hover > .anchor,
+.anchor:focus-visible {
+  opacity: 1;
+}
+
+.docs-text p,
+.docs-text li {
+  line-height: 1.65;
+}
+
+.docs-text :is(ul, ol):not(.steps-nav *) {
+  margin: 0.8rem 0 1.1rem;
+  padding-left: 1.4rem;
+}
+
+.docs-text ul {
+  list-style: disc;
+}
+
+.docs-text ol {
+  list-style: decimal;
+}
+
+.docs-text li + li {
+  margin-top: 0.4rem;
+}
+
+.docs-text li::marker {
+  color: var(--green-text);
+  font-weight: 700;
+}
+
+.docs-text .shot {
+  margin: 1.4rem 0 1.8rem;
+}
+
+.docs-text .shot figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.93rem;
+}
+
+.doc-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.doc-pair .shot {
+  flex: 1 1 16rem;
+}
+
+.docs-text :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: var(--tint);
+  font: 0.88em var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.docs-text .code {
+  margin: 1rem 0 1.4rem;
+}
+
+[data-installer] pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.docs-text .table {
+  margin: 1rem 0 1.5rem;
+  overflow-x: auto;
+}
+
+.docs-text table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.docs-text :is(th, td) {
+  padding: 0.6rem 0.8rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+/* Optionen und Befehle nicht mitten im Wort trennen, dann lieber seitlich schieben */
+.docs-text td:first-child > code {
+  white-space: nowrap;
+}
+
+.hint {
+  margin: 1.2rem 0 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 4px solid var(--green);
+  border-radius: 0 10px 10px 0;
+  background: var(--green-soft);
+}
+
+.hint :is(p, ul):last-child {
+  margin-bottom: 0;
+}
+
+.hint-note {
+  border-color: var(--brown);
+  background: var(--tint);
+}
+
+.hint-warning,
+.hint-soon {
+  border-color: var(--amber-text);
+  background: var(--amber-soft);
+}
+
+.steps-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 3.5rem;
+}
+
+.step {
+  flex: 1 1 12rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.step:hover {
+  border-color: var(--brown);
+}
+
+.step small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.step-next {
+  text-align: right;
+}
+
+@media (max-width: 1240px) {
+  .docs-grid {
+    grid-template-columns: 13rem minmax(0, 48rem);
+    justify-content: start;
+  }
+  .docs-toc {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .docs-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+    padding-top: 1.2rem;
+  }
+  .docs-menu {
+    position: static;
+    max-height: none;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .docs-menu summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+  .docs-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .docs-menu summary .down {
+    width: 14px;
+    height: 14px;
+  }
+  .docs-menu[open] summary {
+    margin-bottom: 1rem;
+  }
+}

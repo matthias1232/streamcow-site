@@ -568,7 +568,7 @@ const es: LandingContent = {
         img: "dns",
         title: "DNS por acceso",
         body: "SmartDNS en lugar de proxy, con un servidor propio para cada acceso.",
-        alt: "Página de DNS con servidor predeterminado, botón de prueba y un ajuste para cada acceso."
+        alt: "Página de DNS, en inglés, con un conjunto de dos servidores y sus reglas."
       },
     ],
     points: [
@@ -754,6 +754,11 @@ const es: LandingContent = {
       never: "En Xbox, iPhone, iPad y Apple TV no funciona: allí Kodi no permite instalar plugins de este tipo.",
       note: "Los canales cifrados necesitan Widevine: Android lo trae incluido; en Linux y Windows hay que configurar el módulo Widevine en Kodi. Los canales sin cifrar funcionan sin él. Los nombres de los dispositivos pertenecen a sus dueños y solo indican dónde funciona el plugin.",
     },
+  },
+  docs: {
+    button: "Ver la documentación",
+    title: "Paso a paso, con imágenes",
+    body: "La documentación te lleva desde la instalación hasta el primer canal y después explica cada página de la interfaz.",
   },
   install: {
     title: released

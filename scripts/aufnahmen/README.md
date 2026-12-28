@@ -45,6 +45,7 @@ Mit `AUFNAHME_DIR` außerhalb des Standards muss die Variable für alle Schritte
 | `kodi.py` | bedient Kodi über JSON-RPC und fotografiert |
 | `limit.py` | „Limit erreicht“: zweites Gerät belegt den einzigen Stream, danach startet der Sender von selbst |
 | `gui.mjs` | Bilder der Web-Oberfläche, nur Deutsch und Englisch |
+| `doku.mjs` | Bilder für die Doku: `doku.mjs <de\|en> [Namen]` nach `aufsetzen.sh`, legt `shots/d-<Sprache>-*.png` an; als `s-<Sprache>-d-<Name>.webp` (1600 Pixel) und `-720.webp` nach `public/img` |
 | `portal_seed.py`, `portal.mjs` | Zuschauerseite mit Webplayer an Rechner und Handy (`w-<Sprache>-d-*`, `-m-*`) |
 | `zuschnitt.py`, `umwandeln.sh` | WebP in zwei Größen; H.264 stumm samt Standbild |
 | `material/` | Sendermotive und Clips (KI) und ihre Umwandlung in Segmente |

@@ -744,7 +744,7 @@ const de: LandingContent = {
         img: "dns",
         title: "DNS je Zugang",
         body: "SmartDNS statt Proxy, mit eigenem Server je Zugang.",
-        alt: "DNS-Seite mit Standardserver, Testknopf und Einstellung je Zugang."
+        alt: "DNS-Seite mit einem DNS-Set aus zwei Servern und den Regeln dazu."
       }
     ],
     points: [
@@ -1467,6 +1467,11 @@ const de: LandingContent = {
       never: "Auf Xbox, iPhone, iPad und Apple TV geht es nicht: Dort lässt Kodi solche Plugins nicht nachinstallieren.",
       note: "Verschlüsselte Sender brauchen Widevine: Android hat es an Bord, unter Linux und Windows muss das Widevine-Modul in Kodi eingerichtet sein. Unverschlüsselte Sender laufen auch ohne. Gerätenamen gehören ihren Inhabern und sagen nur, wo das Plugin läuft.",
     },
+  },
+  docs: {
+    button: "Zur Dokumentation",
+    title: "Schritt für Schritt, mit Bildern",
+    body: "Die Dokumentation führt dich von der Installation bis zum ersten Sender und erklärt danach jede Seite der Oberfläche.",
   },
   install: {
     title: released

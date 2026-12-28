@@ -146,6 +146,8 @@ export interface LandingContent {
   /** Spuren: 1 Gerät, 2 StreamCow, 3 Anbieter */
   how: { title: string; lead: string; lanes: [string, string, string]; steps: (TextItem & { from: 1 | 2 | 3; to: 1 | 2 | 3 })[]; facts: string[]; note: string };
   devices: { title: string; lead: string; items: (TextItem & { badge: string; tone: "yes" | "partial" })[]; imageAlt: string; platforms: Platforms };
+  /** Hinweis auf die Dokumentation (src/docs) im Hero und bei der Installation */
+  docs: { button: string; title: string; body: string };
   install: {
     title: string;
     lead: string;

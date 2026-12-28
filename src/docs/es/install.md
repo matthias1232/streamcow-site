@@ -1,0 +1,132 @@
+---
+slug: instalacion
+nav: Instalación
+title: Instalar StreamCow: Linux, Docker, Podman o VM
+description: Instala StreamCow en Linux con un solo comando, como máquina virtual ya preparada o a mano con Docker Compose. Con requisitos y todas las opciones.
+---
+# Instalar StreamCow
+
+Hay tres formas: un comando en un Linux que ya tengas, una máquina virtual ya preparada o Docker Compose a mano. Para la mayoría, lo mejor es el comando.
+
+## Requisitos
+
+| | |
+|---|---|
+| Sistema | Linux de 64 bits, Intel/AMD o ARM. En Windows y macOS necesitas una máquina virtual. |
+| Software | Docker con Docker Compose, o Podman con podman-compose. Tiene que estar ya instalado. |
+| Recursos | La máquina virtual ya preparada pide como mínimo 2 núcleos, 4 GB de RAM y 20 GB de disco. Es una buena referencia en general. Las grabaciones necesitan espacio aparte. |
+| Puertos libres | 443, 8443, 5000 y 4000 (todos se pueden cambiar) y, de uso interno, 5433, 8248, 8249, 5001, 4001 y 2019 |
+| Red | El servidor necesita internet. Es muy recomendable que tenga una IP fija en tu red. |
+
+¿Aún no tienes Docker? Las instrucciones para tu distribución están en la web de [Docker](https://docs.docker.com/engine/install/).
+
+## Opción 1: un comando
+
+```installer
+```
+
+El comando descarga StreamCow, lo inicia junto con la base de datos, HTTPS, Telerising y easyEPG, y crea el usuario `admin`. Tarda unos minutos. Si ya eres root, quita `sudo`.
+
+Al final, el terminal muestra un resumen:
+
+```text
+------------------------------------------------------------
+  StreamCow is running.
+
+  Admin:      https://192.168.1.10:8443
+  Kodi:       https://192.168.1.10/repo/
+  Telerising: https://192.168.1.10:5000
+  easyEPG:    https://192.168.1.10:4000
+
+  User:       admin
+  Password:   …
+------------------------------------------------------------
+```
+
+> [!WARNING] La contraseña solo se muestra esta vez. Apúntala enseguida.
+
+### Con dominio propio y certificado válido
+
+Si no indicas nada más, el servidor usa un certificado autofirmado. Para casa es suficiente, aunque el navegador avisa en la primera visita. Si tienes un dominio, StreamCow obtiene un certificado de Let's Encrypt:
+
+```installer
+--host tv.example.org --tls letsencrypt --email tu@example.org
+```
+
+Antes de ejecutar el comando se deben cumplir dos cosas:
+
+- El dominio apunta a tu conexión a internet.
+- Tu router redirige el puerto 443 de internet al servidor.
+
+Procura decidir ahora la dirección, los puertos y el certificado. Se pueden cambiar después, pero cuesta más, como verás en [Dirección, puertos y certificado](doc:access).
+
+### Todas las opciones
+
+| Opción | Por defecto | Significado |
+|---|---|---|
+| `--host` | primera IP | nombre o IP del servidor, sin `https://` ni puerto |
+| `--tls` | `selfsigned` | `selfsigned` o `letsencrypt` |
+| `--email` | vacío | contacto para Let's Encrypt, opcional |
+| `--port` | 443 | dispositivos, transmisiones y página para espectadores |
+| `--admin-port` | 8443 | administración |
+| `--telerising-port` | 5000 | interfaz de Telerising |
+| `--easyepg-port` | 4000 | interfaz de easyEPG |
+| `--dir` | `/opt/streamcow` | carpeta del archivo Compose y de las claves |
+| `--engine` | Docker o, si no, Podman | `docker` o `podman` |
+| `--reset-password` | | nueva contraseña para `admin` en una instalación existente |
+| `--lang` | idioma del sistema | `de` o `en` para los mensajes |
+
+El formulario de la [página de inicio](home#install) te prepara el comando.
+
+## Opción 2: máquina virtual ya preparada
+
+Si no tienes un Linux, StreamCow configura su propia máquina virtual, por ejemplo en Proxmox, VMware, Hyper-V o VirtualBox. Se basa en un Fedora CoreOS original.
+
+> [!NOTE] La descarga se activará en el [formulario](home#install) en cuanto esté disponible.
+
+1. Elige la máquina virtual en el [formulario](home#install) e indica el nombre del equipo, la red y, a ser posible, una clave SSH pública. Tu navegador escribe los datos en la ISO, no se envían a ningún sitio.
+2. Crea una máquina virtual con 2 núcleos, 4 GB de RAM y un único disco de al menos 20 GB. ARM necesita UEFI.
+3. Inserta la ISO y enciende la máquina. Se instala sola y después descarga StreamCow.
+4. Al terminar, la pantalla de la máquina muestra la dirección y la contraseña de `admin`.
+
+Conviene saber:
+
+- Si el disco ya contiene datos, el instalador pregunta en pantalla antes de borrar nada. Si hay varios discos, se detiene sin cambiar nada.
+- La ISO puede quedarse insertada: una instalación terminada no se sobrescribe.
+- Por SSH solo se entra con tu clave: `ssh core@<dirección>`.
+- Las actualizaciones se hacen solas por la noche, nunca durante una grabación.
+
+## Opción 3: Docker Compose a mano
+
+Solo tiene sentido si quieres gestionar los contenedores por tu cuenta. Necesitas el `docker-compose.yml` del proyecto y, al lado, un archivo `.env`:
+
+```text
+STREAMCOW_DB_PASSWORD=<texto aleatorio largo>
+STREAMCOW_SECRET_KEY=<texto aleatorio aún más largo>
+STREAMCOW_PUBLIC_HOST=tv.example.org
+STREAMCOW_TLS=selfsigned
+TZ=Europe/Madrid
+```
+
+`openssl rand -hex 48` genera valores aleatorios. Después, inicia todo y crea el primer usuario:
+
+```bash
+chmod 600 .env
+docker compose up -d
+docker compose exec app python -m streamcow.cli init-admin
+```
+
+El último comando muestra la contraseña de `admin`.
+
+> [!WARNING] Guarda bien el archivo `.env`. `STREAMCOW_SECRET_KEY` cifra los datos de acceso guardados. Sin esa clave ya no se pueden leer.
+
+## Qué queda en marcha
+
+| Contenedor | Función |
+|---|---|
+| `app` | servidor, interfaz y streaming |
+| `db` | PostgreSQL, accesible solo internamente |
+| `front` | Caddy, recibe por HTTPS todas las conexiones de fuera |
+| `addons` | Telerising y easyEPG |
+
+Sigue con los [primeros pasos](doc:start).

@@ -12,6 +12,7 @@ import { command, installUrl, portNames, ports } from "./installer";
 import { mediaLang } from "./content/media";
 import { providerText } from "./content/provider-text";
 import { platformNames } from "./content/platforms";
+import { doc, docGroups, docIds, docPath, docsUi, renderDoc, type DocId, type Picture } from "./docs";
 import type { Clip, Country, OtherCountry, LandingContent, Lang, RelayStep, Shot, Step, TextItem } from "./content/types";
 
 const brandDir = resolve(__dirname, "brand");
@@ -100,7 +101,7 @@ export function header(c: LandingContent, base: string, withNav = true, path?: P
   ];
   const nav = withNav
     ? `<nav id="site-nav" class="nav" aria-label="${esc(n.menu)}">
-        <ul>${links.map(([id, label]) => `<li><a href="#${id}">${esc(label)}</a></li>`).join("")}</ul>
+        <ul>${links.map(([id, label]) => `<li><a href="#${id}">${esc(label)}</a></li>`).join("")}<li class="nav-docs"><a href="${docPath(c.lang, "index", base)}">${esc(docsUi[c.lang].name)}</a></li></ul>
       </nav>`
     : "";
   const menuButton = withNav
@@ -112,6 +113,7 @@ export function header(c: LandingContent, base: string, withNav = true, path?: P
     <a class="brand" href="${home}" aria-label="${esc(n.home)}">${cowMark("brand-mark")}<span class="wordmark">Stream<span>Cow</span></span></a>
     ${nav}
     <div class="tools">
+      <a class="docs-link" href="${docPath(c.lang, "index", base)}">${esc(docsUi[c.lang].name)}</a>
       <details class="lang-menu" data-lang-menu><summary class="lang" title="${esc(n.language)}"><span class="sr">${esc(n.language)}: ${esc(langNames[c.lang])}</span><span aria-hidden="true">${c.lang.toUpperCase()}</span>${ui.down}</summary><div>${langLinks(c, base, "", path)}</div></details>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="${esc(n.theme)}" aria-pressed="false">${ui.sun}${ui.moon}</button>
       ${menuButton}
@@ -129,6 +131,7 @@ function hero(c: LandingContent, base: string): string {
     <div class="cta">
       <a class="btn btn-primary" href="#demo">${esc(h.primary)}${ui.arrow}</a>
       <a class="btn btn-ghost" href="#compare">${esc(h.secondary)}</a>
+      <a class="btn btn-ghost" href="${docPath(c.lang, "index", base)}">${esc(c.docs.button)}</a>
     </div>
     <p class="hero-status">${esc(h.devices)}</p>
     <p class="hero-status">${esc(h.status)}${released ? ` <a href="${repoUrl}" rel="noopener">GitHub</a>` : ""}</p>
@@ -684,7 +687,7 @@ function stepList(steps: Step[], c: LandingContent): string {
   </ol>`;
 }
 
-function install(c: LandingContent): string {
+function install(c: LandingContent, base: string): string {
   const i = c.install;
   return `<section id="install" class="section" aria-labelledby="install-title" data-copied="${esc(i.copied)}">
   <div class="wrap">
@@ -701,6 +704,12 @@ function install(c: LandingContent): string {
           <h3>${esc(i.pluginTitle)}</h3>
           ${stepList(i.plugin, c)}
           <p class="fine">${esc(i.pluginNote)}</p>
+        </div>
+        <div class="card install-docs">
+          <h3>${esc(c.docs.title)}</h3>
+          <p>${esc(c.docs.body)}</p>
+          <ul>${docLinks(c.lang, base, ["install", "start", "access", "providers", "kodi", "trouble"])}</ul>
+          <p><a class="btn btn-ghost" href="${docPath(c.lang, "index", base)}">${esc(c.docs.button)}</a></p>
         </div>
         <div class="card">
           <h3>${esc(i.portsTitle)}</h3>
@@ -736,6 +745,10 @@ function guideLinks(c: LandingContent, base: string, except?: GuideKey): string 
     .join("");
 }
 
+function docLinks(lang: Lang, base: string, ids: readonly DocId[]): string {
+  return ids.map((id) => `<li><a href="${docPath(lang, id, base)}">${esc(doc(lang, id).nav)}</a></li>`).join("");
+}
+
 export function footer(c: LandingContent, base: string, path?: PathOf): string {
   const f = c.footer;
   const n = c.nav;
@@ -745,6 +758,7 @@ export function footer(c: LandingContent, base: string, path?: PathOf): string {
       <a class="brand" href="${pagePath(c.lang, base)}" aria-label="${esc(n.home)}">${cowMark("brand-mark")}<span class="wordmark">Stream<span>Cow</span></span></a>
       <p class="footer-tag">${esc(f.tagline)}</p>
       <nav class="footer-guides" aria-label="${esc(guideNav[c.lang].title)}"><strong>${esc(guideNav[c.lang].title)}</strong><ul>${guideLinks(c, base)}</ul></nav>
+      <nav class="footer-guides footer-docs" aria-label="${esc(docsUi[c.lang].name)}"><strong>${esc(docsUi[c.lang].name)}</strong><ul>${docLinks(c.lang, base, ["index", "install", "kodi", "trouble"])}</ul></nav>
     </div>
     <div class="footer-text">
       <p>${esc(f.disclaimer)}</p>
@@ -771,7 +785,7 @@ ${network(c, base)}
 ${how(c)}
 ${features(c, base)}
 ${devices(c, base)}
-${install(c)}
+${install(c, base)}
 ${faq(c)}
 <dialog class="zoom" data-zoom-dialog aria-label="${esc(c.zoom)}"><form method="dialog"><button class="icon-btn" aria-label="${esc(c.close)}">✕</button></form><img alt=""></dialog>
 </main>
@@ -826,6 +840,53 @@ export function guidePage(c: LandingContent, key: GuideKey, base: string): strin
   <dialog class="zoom" data-zoom-dialog aria-label="${esc(c.zoom)}"><form method="dialog"><button class="icon-btn" aria-label="${esc(c.close)}">✕</button></form><img alt=""></dialog>
 </main>
 ${footer(c, base, path)}`;
+}
+
+/** Bild in der Doku. Fenster (Dialoge) und Handy-Bilder nicht größer als in echt. */
+function docPicture(c: LandingContent, base: string): Picture {
+  return (img, alt, caption) => {
+    // Die Oberflächen von Telerising und easyEPG gibt es nur auf Englisch als Bild.
+    const from = img === "telerising" || img === "easyepg" ? "en" : mediaLang(c.lang, img);
+    const file = `${base}img/s-${from}-${img}`;
+    const [w, h] = shotSize(from, img);
+    const width = img.startsWith("m-") ? 280 : img.startsWith("d-") && w < 1500 ? Math.round(w / 1.6) : 0;
+    const small = Math.min(720, w);
+    return `<figure class="shot"${width ? ` style="max-width:${width}px"` : ""}><a href="${file}.webp" data-zoom aria-label="${esc(`${c.zoom}: ${caption}`)}"><img src="${file}.webp" srcset="${file}-720.webp ${small}w${w > small ? `, ${file}.webp ${w}w` : ""}" sizes="${width ? `(max-width: ${width + 40}px) 92vw, ${width}px` : "(max-width: 860px) 92vw, 760px"}" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async"></a><figcaption>${esc(caption)}</figcaption></figure>`;
+  };
+}
+
+/** Seite der Dokumentation: Kapitel links, Text, Abschnitte rechts. */
+export function docPage(c: LandingContent, id: DocId, base: string): string {
+  const lang = c.lang;
+  const u = docsUi[lang];
+  const d = doc(lang, id);
+  const { html, toc } = renderDoc(lang, id, base, docPicture(c, base));
+  const at = docIds.indexOf(id);
+  const step = (to: DocId | undefined, label: string, rel: string) =>
+    to ? `<a class="step step-${rel}" rel="${rel}" href="${docPath(lang, to, base)}"><small>${esc(label)}</small>${esc(doc(lang, to).nav)}</a>` : "";
+  const chapters = docGroups
+    .map(
+      (g) => `<p>${esc(u.groups[g.id])}</p><ul>${g.docs
+        .map((x) => `<li><a href="${docPath(lang, x, base)}"${x === id ? ' aria-current="page"' : ""}>${esc(doc(lang, x).nav)}</a></li>`)
+        .join("")}</ul>`,
+    )
+    .join("");
+  const crumbs = [`<a href="${pagePath(lang, base)}">${esc(u.home)}</a>`, id === "index" ? esc(u.name) : `<a href="${docPath(lang, "index", base)}">${esc(u.name)}</a> › ${esc(d.nav)}`];
+  return `${header(c, base, false, (l) => docPath(l, id, base))}
+<main id="main" class="docs" data-copied="${esc(u.copied)}">
+  <div class="wrap docs-grid">
+    <details class="docs-menu" data-docs-menu open><summary>${esc(u.menu)}${ui.down}</summary><nav aria-label="${esc(u.menu)}">${chapters}</nav></details>
+    <article class="docs-text">
+      <p class="crumbs">${crumbs.join(" › ")}</p>
+      <h1>${esc(d.h1)}</h1>
+      ${html}
+      <nav class="steps-nav" aria-label="${esc(`${u.previous}/${u.next}`)}">${step(docIds[at - 1], u.previous, "prev")}${step(docIds[at + 1], u.next, "next")}</nav>
+    </article>
+    ${toc.length > 1 ? `<nav class="docs-toc" aria-label="${esc(u.toc)}"><p>${esc(u.toc)}</p><ul>${toc.map((t) => `<li><a href="#${t.id}">${esc(t.text)}</a></li>`).join("")}</ul></nav>` : ""}
+  </div>
+  <dialog class="zoom" data-zoom-dialog aria-label="${esc(c.zoom)}"><form method="dialog"><button class="icon-btn" aria-label="${esc(c.close)}">✕</button></form><img alt=""></dialog>
+</main>
+${footer(c, base, (l) => docPath(l, id, base))}`;
 }
 
 export function notFoundPage(base: string): string {

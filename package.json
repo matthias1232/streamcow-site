@@ -12,10 +12,12 @@
     "og": "node scripts/og.mjs",
     "screens": "node scripts/screens.mjs",
     "check": "node scripts/check.mjs",
+    "check:docs": "node scripts/docs-check.mjs",
     "lighthouse": "node scripts/lighthouse.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "marked": "^15.0.12",
     "typescript": "^5.7.2",
     "vite": "^6.0.7"
   }

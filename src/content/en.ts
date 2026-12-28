@@ -744,7 +744,7 @@ const en: LandingContent = {
         img: "dns",
         title: "DNS per login",
         body: "SmartDNS instead of a proxy, with a separate server per login.",
-        alt: "DNS page with default server, test button and a setting per login."
+        alt: "DNS page with one DNS set of two servers and the rules for it."
       }
     ],
     points: [
@@ -1467,6 +1467,11 @@ const en: LandingContent = {
       never: "It won’t work on Xbox, iPhone, iPad or Apple TV: Kodi doesn’t allow plugins like this to be added there.",
       note: "Encrypted channels need Widevine: Android has it on board; on Linux and Windows the Widevine module has to be set up in Kodi. Unencrypted channels play without it. Device names belong to their owners and only say where the plugin runs.",
     },
+  },
+  docs: {
+    button: "Read the docs",
+    title: "Step by step, with pictures",
+    body: "The documentation takes you from installation to your first channel and then explains every page of the interface.",
   },
   install: {
     title: released

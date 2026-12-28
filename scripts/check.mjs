@@ -99,7 +99,7 @@ try {
     assert.ok(!(await page.isVisible("[data-zoom-dialog]")));
 
     // Jeder Menüpunkt landet auf seinem Abschnitt (Abschnitte werden erst beim Zeigen berechnet)
-    for (const id of await page.$$eval("#site-nav a", (as) => as.map((a) => a.hash.slice(1)))) {
+    for (const id of await page.$$eval("#site-nav a[href^='#']", (as) => as.map((a) => a.hash.slice(1)))) {
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       await page.click(`#site-nav a[href="#${id}"]`);
       const top = () => page.$eval(`#${id}`, (e) => Math.round(e.getBoundingClientRect().top));
@@ -132,13 +132,41 @@ try {
     assert.equal(graph.find((x) => x["@type"] === "FAQPage").mainEntity.length, await page.$$eval(".faq details", (l) => l.length));
     for (const v of graph.filter((x) => x["@type"] === "VideoObject"))
       for (const file of [v.contentUrl, v.thumbnailUrl]) assert.ok((await page.request.head(url + new URL(file).pathname.slice(1))).ok(), file);
-    const guides = await page.$$eval(".footer-guides a", (l) => l.map((a) => a.getAttribute("href")));
+    const guides = await page.$$eval(".footer-guides:not(.footer-docs) a", (l) => l.map((a) => a.getAttribute("href")));
     assert.equal(guides.length, 4);
+    // Doku: aus Kopf, Hero, Installation und Fußzeile erreichbar
+    const docsHome = await page.getAttribute(".docs-link", "href");
+    assert.equal(docsHome, new URL(url).pathname + { en: "docs/", de: "de/doku/", es: "es/docs/" }[lang]);
+    for (const at of [".hero", "#install", ".footer-docs"]) assert.ok((await page.locator(`${at} a[href="${docsHome}"]`).count()) > 0, `${at}: Link zur Doku`);
     await page.close();
     console.log(`ok: ${url}${path}`);
 
-    // Themenseiten
-    for (const guide of guides) {
+    // Alle Kapitel der Doku, dazu: Menü am Handy, Kopieren, Vergrößern
+    const start = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await start.goto(new URL(docsHome, url).href);
+    const docs = await start.$$eval(".docs-menu a", (l) => l.map((a) => a.getAttribute("href")));
+    assert.equal(docs.length, 19);
+    assert.equal(docs[0], docsHome);
+    await start.click(".docs-text [data-zoom]");
+    await start.waitForSelector("[data-zoom-dialog] img", { state: "visible" });
+    await start.keyboard.press("Escape");
+    await start.setViewportSize({ width: 390, height: 800 });
+    await start.waitForFunction(() => !document.querySelector(".docs-menu").open);
+    await start.click(".docs-menu summary");
+    assert.ok(await start.isVisible(".docs-menu a[aria-current=page]"));
+    await start.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await start.goto(new URL(docs[3], url).href);
+    await start.click(".docs-text [data-copy]");
+    assert.match(await start.evaluate(() => navigator.clipboard.readText()), /access-reset/);
+    await start.close();
+    const targets = new Map();
+    const idsOf = async (g, to) => {
+      if (!targets.has(to)) targets.set(to, new Set([...(await (await g.request.get(new URL(to, url).href)).text()).matchAll(/ id="([^"]+)"/g)].map((m) => m[1])));
+      return targets.get(to);
+    };
+
+    // Themenseiten und Doku
+    for (const guide of [...guides, ...docs]) {
       const g = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       g.on("console", (m) => m.type() === "error" && problems.push(m.text()));
       g.on("pageerror", (e) => problems.push(String(e)));
@@ -156,6 +184,8 @@ try {
       assert.equal(alternates.length, 4);
       for (const to of [...alternates, ...(await g.$$eval("main a[href^='/'], footer a[href^='/']", (l) => l.map((a) => a.pathname)))])
         assert.ok((await g.request.head(new URL(to, url).href)).ok(), `${guide} -> ${to}`);
+      for (const [to, hash] of await g.$$eval("main a[href*='#']", (l) => l.filter((a) => a.origin === location.origin).map((a) => [a.pathname, decodeURIComponent(a.hash.slice(1))])))
+        assert.ok((await idsOf(g, to)).has(hash), `${guide} -> ${to}#${hash}: Abschnitt fehlt`);
       for (const img of await g.$$("main img:not(dialog img)")) {
         await img.scrollIntoViewIfNeeded();
         await img.evaluate((i) => i.decode());
@@ -190,7 +220,7 @@ try {
     if (open) assert.ok(links >= 3);
     else {
       assert.equal(links, 0, "vor der Veröffentlichung keine Links aufs Repo");
-      assert.ok(await visit.isVisible(".note-soon strong"), "Hinweis: noch nicht veröffentlicht");
+      await visit.waitForSelector(".note-soon strong", { state: "visible" }); // Abschnitte werden erst beim Zeigen berechnet
       assert.equal(await visit.locator(".install-main button:not([disabled])").count(), 0, "nichts zu kopieren oder zu laden");
       assert.equal(await visit.locator(".install-main .locked").count(), 2);
     }

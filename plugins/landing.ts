@@ -6,7 +6,8 @@ import { guideKeys, guides, type GuideKey } from "../src/content/guides";
 import { mediaLang } from "../src/content/media";
 import { released, repoUrl, version } from "../src/content/release";
 import { operatingSystem } from "../src/content/platforms";
-import { esc, guidePage, guidePath, notFoundPage, page, pagePath } from "../src/sections";
+import { doc, docIds, docPath, docsUi, type DocId } from "../src/docs";
+import { docPage, esc, guidePage, guidePath, notFoundPage, page, pagePath } from "../src/sections";
 
 interface Options {
   /** z. B. https://matthias1232.github.io – ohne Schrägstrich am Ende */
@@ -100,6 +101,25 @@ function guidePageMeta(lang: Lang, key: GuideKey, base: string, origin: string):
   };
 }
 
+function docPageMeta(lang: Lang, id: DocId, base: string, origin: string): Page {
+  const d = doc(lang, id);
+  const url = origin + docPath(lang, id, base);
+  const trail: [string, string][] = [["StreamCow", origin + pagePath(lang, base)], [docsUi[lang].name, origin + docPath(lang, "index", base)]];
+  if (id !== "index") trail.push([d.nav, url]);
+  return {
+    lang,
+    title: d.title,
+    description: d.description,
+    imageAlt: content[lang].meta.ogTitle,
+    paths: byLang((l) => docPath(l, id, base)),
+    graph: [
+      { "@type": "TechArticle", "@id": url, url, headline: d.h1, description: d.description, inLanguage: lang, isPartOf: { "@id": `${origin}${base}#website` }, about: { "@id": `${origin}${base}#app` } },
+      { "@type": "SoftwareApplication", "@id": `${origin}${base}#app`, name: "StreamCow", applicationCategory: "MultimediaApplication", operatingSystem, url: `${origin}${base}` },
+      { "@type": "BreadcrumbList", itemListElement: trail.map(([name, item], n) => ({ "@type": "ListItem", position: n + 1, name, item })) },
+    ],
+  };
+}
+
 function byLang<T>(make: (l: Lang) => T): Record<Lang, T> {
   return Object.fromEntries(langs.map((l) => [l, make(l)])) as Record<Lang, T>;
 }
@@ -156,7 +176,7 @@ function lastChange(): string {
 
 function sitemap(base: string, origin: string): string {
   const date = lastChange();
-  const sets = [byLang((l) => pagePath(l, base)), ...guideKeys.map((k) => byLang((l) => guidePath(l, k, base)))];
+  const sets = [byLang((l) => pagePath(l, base)), ...guideKeys.map((k) => byLang((l) => guidePath(l, k, base))), ...docIds.map((d) => byLang((l) => docPath(l, d, base)))];
   const entry = (paths: Record<Lang, string>, l: Lang) => `  <url>
     <loc>${origin}${paths[l]}</loc>
     <lastmod>${date}</lastmod>
@@ -218,16 +238,19 @@ export function landingPlugin(opts: Options): Plugin {
       }
       // Themenseiten aus der fertig gebauten Vorlage
       const template = await readFile(join(dir, "guide.html"), "utf8");
-      for (const key of guideKeys) {
-        for (const lang of langs) {
-          const target = join(dir, guidePath(lang, key, "/"));
-          await mkdir(target, { recursive: true });
-          const html = template
-            .replace("<!--HEAD-->", () => head(guidePageMeta(lang, key, base, opts.origin), base, opts.origin))
-            .replace("<!--APP-->", () => guidePage(content[lang], key, base))
-            .replaceAll("%LANG%", lang);
-          await writeFile(join(target, "index.html"), html);
-        }
+      const write = async (lang: Lang, path: string, meta: Page, body: string) => {
+        const target = join(dir, path);
+        await mkdir(target, { recursive: true });
+        const html = template
+          .replace("<!--HEAD-->", () => head(meta, base, opts.origin))
+          .replace("<!--APP-->", () => body)
+          .replaceAll("%LANG%", lang);
+        await writeFile(join(target, "index.html"), html);
+      };
+      for (const lang of langs) {
+        for (const key of guideKeys)
+          await write(lang, guidePath(lang, key, "/"), guidePageMeta(lang, key, base, opts.origin), guidePage(content[lang], key, base));
+        for (const id of docIds) await write(lang, docPath(lang, id, "/"), docPageMeta(lang, id, base, opts.origin), docPage(content[lang], id, base));
       }
       await rm(join(dir, "guide.html"));
     },
