@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { content, langNames, langs } from "./content";
 import { guideKeys, guideNav, guides, type GuideKey } from "./content/guides";
+import { mcpTools } from "./content/mcp-tools";
 import { isoBase, isoReady, released, repoUrl } from "./content/release";
 import { command, installUrl, portNames, ports } from "./installer";
 import { mediaLang } from "./content/media";
@@ -765,19 +766,21 @@ function install(c: LandingContent, base: string): string {
 </section>`;
 }
 
+function faqList(items: { q: string; a: string }[]): string {
+  return `<div class="faq">${items
+    .map(
+      (it, n) =>
+        `<details${n === 0 ? " open" : ""}><summary><span>${esc(it.q)}</span><span class="plus" aria-hidden="true"></span></summary><p>${esc(it.a)}</p></details>`,
+    )
+    .join("")}</div>`;
+}
+
 function faq(c: LandingContent): string {
   const f = c.faq;
   return `<section id="faq" class="section section-tint" aria-labelledby="faq-title">
   <div class="wrap narrow">
     ${sectionHead("faq", f.title)}
-    <div class="faq">
-      ${f.items
-        .map(
-          (it, n) =>
-            `<details${n === 0 ? " open" : ""}><summary><span>${esc(it.q)}</span><span class="plus" aria-hidden="true"></span></summary><p>${esc(it.a)}</p></details>`,
-        )
-        .join("")}
-    </div>
+    ${faqList(f.items)}
   </div>
 </section>`;
 }
@@ -859,22 +862,31 @@ export function guidePage(c: LandingContent, key: GuideKey, base: string): strin
     if (!s) throw new Error(`Themenseite ${c.lang}/${key}: Bild ${img} fehlt`);
     return shot(c, base, s, "(max-width: 860px) 92vw, 760px");
   };
+  const jumps = [...g.sections.flatMap((s) => (s.id && s.nav ? [{ id: s.id, nav: s.nav }] : [])), ...(g.faq ? [{ id: "faq", nav: "FAQ" }] : [])];
+  const toolNames = (names: string[]) => names.map((x) => `<code>${esc(x)}</code>`).join(" ");
   return `${header(c, base, false, path)}
-<main id="main" class="guide">
+<main id="main" class="guide" data-copied="${esc(c.install.copied)}">
   <article class="wrap">
     <p class="crumbs"><a href="${home}">${esc(nav.home)}</a> › ${esc(g.label)}</p>
     <h1>${esc(g.h1)}</h1>
     <p class="lead">${esc(g.lead)}</p>
+    ${g.toc ? `<nav class="guide-toc" aria-label="${esc(g.toc)}"><p>${esc(g.toc)}</p><ul>${jumps.map((x) => `<li><a href="#${x.id}">${esc(x.nav)}</a></li>`).join("")}</ul></nav>` : ""}
     ${g.sections
       .map(
-        (s) => `<section>
+        (s) => `<section${s.id ? ` id="${s.id}"` : ""}>
       <h2>${esc(s.title)}</h2>
       ${s.body.map((x) => `<p>${esc(x)}</p>`).join("")}
+      ${s.setup ? assistantTabs(c) : ""}
       ${s.points ? `<ul class="guide-points">${s.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${(s.prompts ?? []).map((x) => `<div class="prompt"><h3>${esc(x.title)}</h3>${codeBox(x.text, c.install.copy)}</div>`).join("")}
+      ${s.steps ? `<h3>${esc(s.stepsTitle ?? "")}</h3><ol class="guide-steps">${s.steps.map((x) => `<li>${esc(x.text)}<span>${toolNames(x.tools)}</span></li>`).join("")}</ol>` : ""}
+      ${s.tools ? `<dl class="guide-tools">${mcpTools.map((x) => `<div><dt>${esc(x.label[c.lang])}</dt><dd>${toolNames(x.tools)}</dd></div>`).join("")}</dl>` : ""}
+      ${s.after ? `<p class="fine">${esc(s.after)}</p>` : ""}
       ${s.shot ? picture(s.shot) : ""}
     </section>`,
       )
       .join("\n    ")}
+    ${g.faq ? `<section id="faq"><h2>${esc(g.faq.title)}</h2>${faqList(g.faq.items)}</section>` : ""}
     <div class="cta">
       <a class="btn btn-primary" href="${home}#install">${esc(nav.install)}${ui.arrow}</a>
       <a class="btn btn-ghost" href="${home}#${g.more.anchor}">${esc(g.more.label)}</a>

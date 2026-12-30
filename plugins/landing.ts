@@ -78,12 +78,7 @@ function homeGraph(c: LandingContent, base: string, origin: string): object[] {
         ? { softwareVersion: version, isAccessibleForFree: true, downloadUrl: repoUrl, installUrl: `${url}#install`, sameAs: repoUrl, offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" } }
         : {}),
     },
-    {
-      "@type": "FAQPage",
-      "@id": `${url}#faq`,
-      inLanguage: c.lang,
-      mainEntity: c.faq.items.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
-    },
+    faqGraph(`${url}#faq`, c.lang, c.faq.items),
     ...clips.map((v, n) => ({
       "@type": "VideoObject",
       name: titles[n],
@@ -94,6 +89,10 @@ function homeGraph(c: LandingContent, base: string, origin: string): object[] {
       inLanguage: c.lang,
     })),
   ];
+}
+
+function faqGraph(id: string, lang: Lang, items: { q: string; a: string }[]): object {
+  return { "@type": "FAQPage", "@id": id, inLanguage: lang, mainEntity: items.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) };
 }
 
 function homePage(c: LandingContent, base: string, origin: string): Page {
@@ -126,6 +125,7 @@ function guidePageMeta(lang: Lang, key: GuideKey, base: string, origin: string):
           { "@type": "ListItem", position: 2, name: g.label, item: url },
         ],
       },
+      ...(g.faq ? [faqGraph(`${url}#faq`, lang, g.faq.items)] : []),
     ],
   };
 }

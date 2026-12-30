@@ -80,5 +80,18 @@ for (const [key, value] of listed) {
   const same = (x) => x === value || (x !== "" && value !== "" && Number(x) === Number(value));
   if (!found.some(same)) complain(`${key}: Vorgabe ${value || "leer"}, im Code ${found.join(", ")}`);
 }
+
+/** Werkzeuge des MCP-Servers: Liste und Abläufe der Themenseite gegen den Server */
+const server = read("backend/src/streamcow/mcp/tools.py");
+const offered = new Set([...server.matchAll(/^ {4}\("(\w+)", "(?:GET|POST|PUT|PATCH|DELETE) |_tool\("(\w+)"/gm)].map((m) => m[1] ?? m[2]));
+const quoted = (f) => [...readFileSync(f, "utf8").matchAll(/tools: \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/"(\w+)"/g)].map((x) => x[1]));
+const shownTools = quoted("src/content/mcp-tools.ts");
+const usedTools = quoted("src/content/guide-assistant.ts");
+const wrong = (text) => (bad++, console.log(`src/content: ${text}`));
+if (!usedTools.length) wrong("keine Werkzeuge in guide-assistant.ts gefunden");
+for (const tool of offered) if (!shownTools.includes(tool)) wrong(`Werkzeug ${tool} fehlt in mcp-tools.ts`);
+for (const tool of [...shownTools, ...usedTools]) if (!offered.has(tool)) wrong(`Werkzeug ${tool} gibt es nicht (mehr)`);
+if (shownTools.length !== new Set(shownTools).size) wrong("Werkzeug doppelt in mcp-tools.ts");
+
 if (bad) process.exit(1);
-console.log(`ok: alle Beschriftungen der Doku stimmen, ${listed.length} Umgebungsvariablen vollständig, ${compared} Vorgaben mit dem Code verglichen`);
+console.log(`ok: alle Beschriftungen der Doku stimmen, ${listed.length} Umgebungsvariablen vollständig, ${compared} Vorgaben mit dem Code verglichen, ${offered.size} MCP-Werkzeuge vollständig`);

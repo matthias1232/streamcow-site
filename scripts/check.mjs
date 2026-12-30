@@ -200,6 +200,15 @@ try {
         await g.setViewportSize({ width, height: 800 });
         assert.ok((await g.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${guide} ${width}px: Überlauf`);
       }
+      // Themenseite MCP: Prompts lassen sich kopieren, Fragen stehen auch in den strukturierten Daten
+      const prompt = g.locator("#orf-on .prompt");
+      if (await prompt.count()) {
+        await g.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+        await prompt.locator("[data-copy]").click();
+        assert.equal(await g.evaluate(() => navigator.clipboard.readText()), await prompt.locator("code").textContent());
+        const faq = JSON.parse(await g.textContent('script[type="application/ld+json"]'))["@graph"].find((x) => x["@type"] === "FAQPage");
+        assert.equal(faq.mainEntity.length, await g.locator("#faq details").count());
+      }
       assert.deepEqual(problems, []);
       await g.close();
       console.log(`ok: ${guide}`);

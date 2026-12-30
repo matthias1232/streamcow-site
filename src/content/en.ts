@@ -86,7 +86,7 @@ const en: LandingContent = {
       { title: "Proxies and DNS", body: "Create, test and assign them, per provider, per account and separately for sign-in, manifest, video and license." },
       { title: "Providers", body: "Add an account, hand in the code, load the channels. Playlists and Xtream sources too." },
       { title: "Viewers and packages", body: "Create accounts, put packages together and hand them out, pair devices: “Pair Anna’s box, the code is …” is all it takes." },
-      { title: "Everything else", body: "Plan recordings, read logs, certificates, backups, settings. If the administration can do it, so can the assistant." },
+      { title: "Everything else", body: "Plan recordings, read logs, certificates, statistics, settings. If the administration can do it, so can the assistant." },
     ],
     setup: {
       title: "Connected in three steps",

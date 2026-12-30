@@ -2794,6 +2794,105 @@ details[open] .plus::after {
   margin-top: 0.45rem;
 }
 
+.guide h3 {
+  margin: 1.8rem 0 0.6rem;
+  font-size: 1.1rem;
+}
+
+.guide [id] {
+  scroll-margin-top: 5.5rem;
+}
+
+.guide .guide-toc {
+  margin-top: 1.8rem;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.guide-toc p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.guide-toc ul {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  columns: 14rem;
+  list-style: none;
+}
+
+.guide-toc a {
+  display: inline-block;
+  padding: 0.25rem 0;
+}
+
+/* Aufträge sind Fließtext, kein Quellcode. */
+.prompt pre {
+  padding: 1rem 6.5rem 1.1rem 1.1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 1rem/1.6 var(--font);
+}
+
+.prompt code {
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .prompt pre {
+    padding: 3.3rem 1.1rem 1.1rem;
+  }
+}
+
+.guide-steps {
+  margin: 0.9rem 0 0;
+  list-style: decimal;
+  padding-left: 1.3rem;
+}
+
+.guide-steps li + li {
+  margin-top: 0.7rem;
+}
+
+.guide-steps span {
+  display: block;
+}
+
+.guide-steps code,
+.guide-tools code {
+  color: var(--muted);
+  font: 0.86rem/1.7 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.guide-tools code:not(:last-child)::after,
+.guide-steps code:not(:last-child)::after {
+  content: ",";
+}
+
+.guide-tools {
+  margin: 1.2rem 0 0;
+}
+
+.guide-tools div {
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.guide-tools dt {
+  font-weight: 700;
+}
+
+.guide-tools dd {
+  margin: 0.2rem 0 0;
+}
+
+.guide .faq p {
+  max-width: none;
+}
+
 .crumbs {
   margin: 0;
   color: var(--muted);

@@ -86,7 +86,7 @@ const de: LandingContent = {
       { title: "Proxys und DNS", body: "Anlegen, testen und zuweisen, je Anbieter, je Zugang und getrennt nach Anmeldung, Manifest, Video und Lizenz." },
       { title: "Anbieter", body: "Zugang anlegen, Code nachreichen, Sender laden. Playlists und Xtream-Quellen auch." },
       { title: "Zuschauer und Pakete", body: "Konten anlegen, Pakete schnüren und vergeben, Geräte koppeln: „Kopple Annas Box, der Code ist …“ genügt." },
-      { title: "Alles Übrige", body: "Aufnahmen planen, Protokolle lesen, Zertifikate, Sicherungen, Einstellungen. Was die Verwaltung kann, kann auch er." },
+      { title: "Alles Übrige", body: "Aufnahmen planen, Protokolle lesen, Zertifikate, Statistik, Einstellungen. Was die Verwaltung kann, kann auch er." },
     ],
     setup: {
       title: "In drei Schritten verbunden",

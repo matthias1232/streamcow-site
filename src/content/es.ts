@@ -76,7 +76,7 @@ const es: LandingContent = {
       { title: "Proxies y DNS", body: "Los crea, prueba y asigna por proveedor, por cuenta y por separado para inicio de sesión, manifiesto, vídeo y licencia." },
       { title: "Proveedores", body: "Añade una cuenta, entrega el código, carga los canales. También listas y fuentes Xtream." },
       { title: "Espectadores y paquetes", body: "Crea cuentas, prepara y reparte paquetes, vincula dispositivos: basta con «Vincula el aparato de Ana, el código es…»." },
-      { title: "Todo lo demás", body: "Programar grabaciones, leer registros, certificados, copias, ajustes. Lo que puede la administración, lo puede él." },
+      { title: "Todo lo demás", body: "Programar grabaciones, leer registros, certificados, estadísticas, ajustes. Lo que puede la administración, lo puede él." },
     ],
     setup: {
       title: "Conectado en tres pasos",
