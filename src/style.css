@@ -3185,3 +3185,171 @@ details[open] .plus::after {
     margin-bottom: 1rem;
   }
 }
+
+/* KI-Assistent (MCP) */
+.hero-new {
+  margin-bottom: 0.7rem;
+}
+
+.hero-new a {
+  color: #8fd296;
+  font-weight: 650;
+}
+
+.talks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.8rem 2.2rem;
+}
+
+.talks li {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+}
+
+.talks p {
+  margin: 0;
+}
+
+.talks .say {
+  justify-self: start;
+  padding: 0.9rem 1.15rem;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font-size: 1.08rem;
+  line-height: 1.45;
+}
+
+.talks .does {
+  display: flex;
+  gap: 0.6rem;
+  padding-left: 0.4rem;
+  color: var(--muted);
+}
+
+.talks .check,
+.safe .check {
+  margin-top: 0.3rem;
+  color: var(--green-text);
+}
+
+.connect {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2.4rem;
+  align-items: start;
+}
+
+.connect > * {
+  min-width: 0;
+}
+
+.safe {
+  margin-top: 2rem;
+}
+
+.safe h3 {
+  font-size: 1.3rem;
+}
+
+.safe ul {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.safe li {
+  display: flex;
+  gap: 0.6rem;
+  color: var(--muted);
+}
+
+.safe-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin: 1.4rem 0 0;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.tabs label {
+  position: relative;
+  cursor: pointer;
+}
+
+.tabs input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tabs label span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
+.tabs :checked + span {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.tabs :focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tab {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.tab p {
+  margin: 0.6rem 0 0.4rem;
+  font-size: 0.92rem;
+}
+
+@supports selector(:has(*)) {
+  .tab {
+    display: none;
+  }
+
+  .tabs:has([value="claude"]:checked) [data-for="claude"],
+  .tabs:has([value="opencode"]:checked) [data-for="opencode"],
+  .tabs:has([value="codex"]:checked) [data-for="codex"],
+  .tabs:has([value="cursor"]:checked) [data-for="cursor"],
+  .tabs:has([value="vscode"]:checked) [data-for="vscode"] {
+    display: block;
+  }
+}
+
+@media (max-width: 960px) {
+  .connect {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .talks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

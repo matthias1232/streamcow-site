@@ -33,6 +33,7 @@ Calcula algo más de media hora para estos tres pasos. Lo demás se puede config
 | Conectar VLC o una app de IPTV | [Otras apps](doc:apps) |
 | Dar acceso a familiares o amigos | [Usuarios y paquetes](doc:users) |
 | Ver la tele fuera de casa | [Dirección, puertos y certificado](doc:access) |
+| Dejar que una IA configure canales, guía y Plex | [Asistente de IA](doc:assistant) |
 | Actualizar y hacer copias de seguridad | [Mantenimiento](doc:maintenance) |
 | Encontrar un fallo | [Solución de problemas](doc:trouble) |
 | Consultar los ajustes finos del `.env` | [Variables de entorno](doc:env) |

@@ -64,7 +64,7 @@ export interface LandingContent {
   meta: { title: string; description: string; ogTitle: string; ogSubtitle: string; locale: string };
   nav: {
     skip: string;
-    demo: string;
+    assistant: string;
     compare: string;
     providers: string;
     plex: string;
@@ -79,7 +79,21 @@ export interface LandingContent {
     language: string;
     home: string;
   };
-  hero: { title: string; lead: string; primary: string; secondary: string; status: string; devices: string; imageAlt: string };
+  hero: { title: string; lead: string; primary: string; secondary: string; status: string; devices: string; imageAlt: string; /** Zeile mit Link zum Abschnitt über den MCP-Server */ assistant: { text: string; link: string } };
+  /** Verwalten per KI-Assistent (MCP-Server); die Einträge je Assistent stehen in assistants.ts */
+  assistant: {
+    title: string;
+    lead: string;
+    talks: { say: string; does: string }[];
+    /** {file} = Datei */
+    setup: { title: string; steps: TextItem[]; client: string; terminal: string; file: string; note: string };
+    points: TextItem[];
+    safeTitle: string;
+    safe: string[];
+    shot: Shot;
+    guide: string;
+    docs: string;
+  };
   demo: { title: string; lead: string; video: Clip; points: TextItem[] };
   providers: {
     title: string;

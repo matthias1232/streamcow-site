@@ -58,4 +58,4 @@ A menudo, los canales nuevos de tu lista deben completar uno que ya tienes de un
 
 ![Página Assignment con propuestas y su fiabilidad en porcentaje](d-assign "Revisar propuestas. Nada cambia sin tu confirmación.")
 
-Si quieres, una IA ayuda con los nombres difíciles. Para ello, indica en **AI endpoint** un servicio compatible con OpenAI. Sin él, StreamCow solo compara los nombres.
+Para ello StreamCow solo compara los nombres. De los casos difíciles puede encargarse tu [asistente de IA por MCP](doc:assistant).

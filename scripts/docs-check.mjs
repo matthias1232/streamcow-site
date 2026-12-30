@@ -39,6 +39,8 @@ const unused = new Set([
   "STREAMCOW_P247_WINDOW_SEGMENTS", "STREAMCOW_P247_EXTRA_WINDOW_SEGMENTS",
   "GW_HLS_WINDOW_S", "GW_MANIFEST_IDLE_SEC", "GW_PREWARM", "GW_REPLAY_WINDOW_S",
 ]);
+/** Nur Platzhalter in den Codebeispielen der API-Seite */
+unused.add("STREAMCOW_TOKEN").add("STREAMCOW_PORTAL");
 const read = (f) => readFileSync(join(repo, f), "utf8");
 const python = readdirSync(join(repo, "backend/src"), { recursive: true }).filter((f) => f.endsWith(".py")).map((f) => read(`backend/src/${f}`)).join("\n");
 const shell = ["deploy/backend-entrypoint.sh", "docker-compose.yml", "install.sh"].map(read).join("\n");

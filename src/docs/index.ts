@@ -14,7 +14,7 @@ export const docGroups = [
   { id: "sources", docs: ["providers", "telerising", "sources", "plex", "network"] },
   { id: "tv", docs: ["channels", "epg", "recordings"] },
   { id: "watch", docs: ["kodi", "browser", "apps", "users"] },
-  { id: "run", docs: ["maintenance", "trouble", "env", "internals"] },
+  { id: "run", docs: ["assistant", "maintenance", "trouble", "env", "internals"] },
 ] as const;
 export type DocId = (typeof docGroups)[number]["docs"][number];
 export const docIds: DocId[] = docGroups.flatMap((g) => [...g.docs]);

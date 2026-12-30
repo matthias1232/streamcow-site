@@ -31,6 +31,7 @@ Rechne für diese drei Schritte mit einer guten halben Stunde. Alles Weitere kan
 | VLC oder eine IPTV-App verbinden | [Andere Apps](doc:apps) |
 | Familie oder Freunden einen Zugang geben | [Nutzer und Pakete](doc:users) |
 | Von unterwegs schauen | [Adresse, Ports und Zertifikat](doc:access) |
+| Sender, Programm und Plex von einer KI einrichten lassen | [KI-Assistent](doc:assistant) |
 | Aktualisieren und sichern | [Wartung](doc:maintenance) |
 | Einen Fehler finden | [Fehlersuche](doc:trouble) |
 | Feineinstellungen in der `.env` nachschlagen | [Umgebungsvariablen](doc:env) |

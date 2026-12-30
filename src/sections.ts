@@ -2,6 +2,7 @@
  * Rendert die Landingpage zur Build-Zeit zu reinem HTML.
  * Wird nur vom Vite-Plugin (plugins/landing.ts) in Node ausgeführt.
  */
+import { assistants } from "./content/assistants";
 import { partnerLinks, telerisingProviders, type TelerisingProvider } from "./content/partners";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -89,7 +90,7 @@ export function header(c: LandingContent, base: string, withNav = true, path?: P
   const home = pagePath(c.lang, base);
   const links: [string, string][] = [
     ["compare", n.compare],
-    ["demo", n.demo],
+    ["assistant", n.assistant],
     ["providers", n.providers],
     ["plex", n.plex],
     ["kodi", n.kodi],
@@ -133,6 +134,7 @@ function hero(c: LandingContent, base: string): string {
       <a class="btn btn-ghost" href="#compare">${esc(h.secondary)}</a>
       <a class="btn btn-ghost" href="${docPath(c.lang, "index", base)}">${esc(c.docs.button)}</a>
     </div>
+    <p class="hero-status hero-new">${esc(h.assistant.text)} <a href="#assistant">${esc(h.assistant.link)}</a></p>
     <p class="hero-status">${esc(h.devices)}</p>
     <p class="hero-status">${esc(h.status)}${released ? ` <a href="${repoUrl}" rel="noopener">GitHub</a>` : ""}</p>
   </div>
@@ -158,6 +160,41 @@ function demo(c: LandingContent, base: string): string {
     ${pointList(d.points, "points-3")}
   </div>
 </section>`;
+}
+
+/** KI-Assistent über MCP: was man sagen kann, Einrichtung je Assistent, was er alles darf. */
+function assistant(c: LandingContent, base: string): string {
+  const a = c.assistant;
+  const s = a.setup;
+  return `<section id="assistant" class="section" aria-labelledby="assistant-title">
+  <div class="wrap">
+    ${sectionHead("assistant", a.title, a.lead)}
+    <ul class="talks">${a.talks.map((t) => `<li><p class="say">${esc(t.say)}</p><p class="does">${ui.check}<span>${esc(t.does)}</span></p></li>`).join("")}</ul>
+    ${pointList(a.points)}
+    <div class="connect">
+      <div class="card">
+        <h3>${esc(s.title)}</h3>
+        <ol class="install-steps">${s.steps.map((x, n) => `<li><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p>${n === 1 ? assistantTabs(c) : ""}</li>`).join("")}</ol>
+        <p class="fine">${esc(s.note)}</p>
+      </div>
+      <div>
+        ${shot(c, base, a.shot)}
+        <div class="safe"><h3>${esc(a.safeTitle)}</h3><ul>${a.safe.map((x) => `<li>${ui.check}<span>${esc(x)}</span></li>`).join("")}</ul></div>
+        <p class="safe-links"><a href="${guidePath(c.lang, "assistant", base)}">${esc(a.guide)}</a><a href="${docPath(c.lang, "assistant", base)}">${esc(a.docs)}</a></p>
+      </div>
+    </div>
+  </div>
+</section>`;
+}
+
+/** Eintrag je Assistent; umgeschaltet wird allein per CSS (:has), ohne :has stehen alle da. */
+function assistantTabs(c: LandingContent): string {
+  const s = c.assistant.setup;
+  return `<fieldset class="tabs">
+      <legend class="sr">${esc(s.client)}</legend>
+      ${assistants.map((x, n) => `<label><input type="radio" name="assistant" value="${x.id}" autocomplete="off"${n === 0 ? " checked" : ""}><span>${esc(x.name)}</span></label>`).join("")}
+      ${assistants.map((x) => `<div class="tab" data-for="${x.id}"><p>${esc(x.file ? s.file.replace("{file}", x.file) : s.terminal)}</p>${codeBox(x.code, c.install.copy)}</div>`).join("")}
+    </fieldset>`;
 }
 
 function pointList(points: TextItem[], extra = ""): string {
@@ -782,6 +819,7 @@ export function page(c: LandingContent, base: string): string {
 ${hero(c, base)}
 ${compare(c)}
 ${demo(c, base)}
+${assistant(c, base)}
 ${providers(c, base)}
 ${plex(c, base)}
 ${kodi(c, base)}

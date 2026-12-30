@@ -139,7 +139,7 @@ try {
     for (const v of graph.filter((x) => x["@type"] === "VideoObject"))
       for (const file of [v.contentUrl, v.thumbnailUrl]) assert.ok((await page.request.head(url + new URL(file).pathname.slice(1))).ok(), file);
     const guides = await page.$$eval(".footer-guides:not(.footer-docs) a", (l) => l.map((a) => a.getAttribute("href")));
-    assert.equal(guides.length, 5);
+    assert.equal(guides.length, 6);
     // Doku: aus Kopf, Hero, Installation und Fußzeile erreichbar
     const docsHome = await page.getAttribute(".docs-link", "href");
     assert.equal(docsHome, new URL(url).pathname + { en: "docs/", de: "de/doku/", es: "es/docs/" }[lang]);
@@ -151,7 +151,7 @@ try {
     const start = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await start.goto(new URL(docsHome, url).href);
     const docs = await start.$$eval(".docs-menu a", (l) => l.map((a) => a.getAttribute("href")));
-    assert.equal(docs.length, 20);
+    assert.equal(docs.length, 21);
     assert.equal(docs[0], docsHome);
     await start.click(".docs-text [data-zoom]");
     await start.waitForSelector("[data-zoom-dialog] img", { state: "visible" });

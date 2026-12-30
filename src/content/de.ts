@@ -18,7 +18,7 @@ const de: LandingContent = {
   },
   nav: {
     skip: "Zum Inhalt springen",
-    demo: "In Aktion",
+    assistant: "KI",
     compare: "Vergleich",
     providers: "Anbieter",
     plex: "Plex",
@@ -44,6 +44,7 @@ const de: LandingContent = {
       : "Der Quellcode ist noch nicht öffentlich. Die Freigabe wird hier angekündigt.",
     devices: `Das Kodi-Plugin ist im Einsatz auf ${usedOn("de")}.`,
     imageAlt: "Eine braun-weiße Kuh steht nachts auf einer Blumenwiese und schaut zu einem Bogen aus leuchtenden Fernsehern am Himmel.",
+    assistant: { text: "Neu: Dein KI-Assistent richtet alles ein.", link: "So geht’s" },
   },
   demo: {
     title: "Einmal durchzappen, bitte.",
@@ -67,6 +68,48 @@ const de: LandingContent = {
         body: "StreamCow macht mit der nächsten Quelle weiter, die den Sender auch hat."
       }
     ]
+  },
+  assistant: {
+    title: "Sag einfach, was du willst.",
+    lead: "StreamCow hat einen MCP-Server eingebaut. Damit bedient dein KI-Assistent die ganze Verwaltung: Er sucht, sortiert und richtet ein, du liest mit und sagst Ja.",
+    talks: [
+      { say: "Räum meine Senderliste auf. Doppelte zusammenlegen, Sport und Kinder in eigene Gruppen, bestes Bild zuerst.", does: "Ordnet freie Sender zu, legt Dubletten zusammen, bildet Gruppen, nummeriert neu und sortiert die Quellen nach Bildqualität." },
+      { say: "Bei einigen Sendern fehlt das Programm. Besorg es.", does: "Findet die Lücken, sucht die Sender bei den Anbietern in easyEPG, fügt sie dort hinzu und ordnet sie zu." },
+      { say: "Bau mir aus Plex einen Sender mit Krimiserien der 90er, die sich abwechseln.", does: "Durchsucht deine Mediathek nach Genre und Jahr, stellt die Folgen zusammen und legt den 24/7-Sender an." },
+      { say: "Anmeldung bei Joyn über den Proxy in Österreich, das Video direkt.", does: "Legt den Proxy an, testet ihn und weist ihn nur der Anmeldung zu." },
+    ],
+    points: [
+      { title: "Senderliste", body: "Suchen, umbenennen, zusammenlegen, gruppieren, nummerieren. Hunderte Sender in einem Auftrag." },
+      { title: "Quellen und Reihenfolge", body: "Welcher Anbieter zuerst spielt, für alle Sender oder für einen einzelnen. Auch nach gemessener Bildqualität." },
+      { title: "Programm und Videotext", body: "Fehlende Sender in easyEPG und deinen XMLTV-Quellen finden, hinzufügen und zuordnen. Beim Videotext Quelle, Treffer und Reihenfolge wählen." },
+      { title: "Plex", body: "Nach Genre, Jahrgang, Studio, Altersfreigabe und Länge suchen. 24/7-Sender bauen und später ändern." },
+      { title: "Proxys und DNS", body: "Anlegen, testen und zuweisen, je Anbieter, je Zugang und getrennt nach Anmeldung, Manifest, Video und Lizenz." },
+      { title: "Anbieter", body: "Zugang anlegen, Code nachreichen, Sender laden. Playlists und Xtream-Quellen auch." },
+      { title: "Zuschauer und Pakete", body: "Konten anlegen, Pakete schnüren und vergeben, Geräte koppeln: „Kopple Annas Box, der Code ist …“ genügt." },
+      { title: "Alles Übrige", body: "Aufnahmen planen, Protokolle lesen, Zertifikate, Sicherungen, Einstellungen. Was die Verwaltung kann, kann auch er." },
+    ],
+    setup: {
+      title: "In drei Schritten verbunden",
+      steps: [
+        { title: "Token anlegen", body: "In der Oberfläche unter MCP einen Namen eintragen und auf Token anlegen klicken." },
+        { title: "Beim Assistenten eintragen", body: "Die Oberfläche zeigt den fertigen Eintrag mit deiner Adresse und deinem Token. Hier als Muster:" },
+        { title: "Loslegen", body: "Schreib, was du brauchst. Fünf fertige Aufträge bringt der Server mit, etwa Senderliste aufräumen und Programm ergänzen." },
+      ],
+      client: "Assistent wählen",
+      terminal: "Im Terminal ausführen",
+      file: "Eintragen in {file}",
+      note: "Viele Assistenten lehnen selbst signierte Zertifikate ab. Dann hilft ein Zertifikat von Let’s Encrypt oder die Verbindung über SSH, ganz ohne Token.",
+    },
+    safeTitle: "Du behältst die Zügel",
+    safe: [
+      "In StreamCow ist kein KI-Dienst und kein API-Key hinterlegt. Welches Modell arbeitet, bestimmt dein Assistent.",
+      "Ein Token kann nie mehr als dein Konto. Auf Wunsch darf es nur lesen.",
+      "Große Änderungen lassen sich vorher als Vorschau ansehen.",
+      "Jede Änderung steht im Protokoll, und ein Token widerrufst du mit einem Klick.",
+    ],
+    shot: { img: "mcp", title: "Token anlegen, Eintrag kopieren, fertig", body: "Die Seite MCP kennt das Format von Claude Code, OpenCode, Codex, Cursor und VS Code.", alt: "Seite MCP der Oberfläche: Formular für ein neues Token und die fertige Einrichtung für Claude Code." },
+    guide: "Mehr über den MCP-Server",
+    docs: "Anleitung in der Doku",
   },
   providers: {
     title: "Joyn, ORF ON, waipu.tv, Zattoo, o2 TV, blue TV und viele mehr. In einer Liste.",
@@ -790,7 +833,7 @@ const de: LandingContent = {
         lead: "Hunderte Sender, kein Durcheinander.",
         items: [
           { title: "Automatische Zuordnung", body: "Gleiche Sender finden von selbst zusammen. Verschwindet einer und kommt zurück, landet er wieder an seinem Platz." },
-          { title: "KI, wenn du willst", body: "Über einen OpenAI-kompatiblen Dienst schlägt sie Zuordnungen und Plex-Playlists vor. Du bestätigst." },
+          { title: "Dein KI-Assistent hilft mit", body: "Über den eingebauten MCP-Server verwaltet er Sender, Programm, Plex, Proxys und Zuschauer. Ein API-Key in StreamCow ist dafür nicht nötig." },
           { title: "Feste Nummern", body: "Etwa 1 bis 199 von Hand, 24/7-Sender ab 200 alphabetisch. Neue Sender werden einsortiert." },
           { title: "Täglicher Abgleich", body: "Senderlisten aktualisieren sich zur gewünschten Uhrzeit oder auf Knopfdruck." },
           { title: "Programmführer", body: "Daten von Anbietern, aus XMLTV und vom mitgelieferten easyEPG." },
@@ -1100,17 +1143,7 @@ const de: LandingContent = {
               "Behalten ihren Platz und kommen von selbst zurück"
             ]
           ],
-          [
-            "KI-Vorschläge",
-            [
-              "no",
-              "Nein"
-            ],
-            [
-              "yes",
-              "Optional, über deinen eigenen Dienst"
-            ]
-          ]
+          ["Verwalten per KI-Assistent", ["no", "Nichts eingebaut"], ["yes", "MCP-Server eingebaut, für Claude Code, Codex, Cursor und andere"]]
         ]
       },
       {
@@ -1621,6 +1654,7 @@ const de: LandingContent = {
       { q: "Welche Anbieter werden unterstützt?", a: "Direkt eingebaut: Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV von A1 in Österreich, Teleboy und Yallo. Über das mitgelieferte Telerising kommen viele dazu, etwa o2 TV, 1&1 TV, M-net, blue TV Air und Salt TV; die ganze Liste steht im Abschnitt Anbieter. Dazu M3U- und Xtream-Quellen." },
       { q: "Auf welchen Geräten läuft das Kodi-Plugin?", a: `Im Einsatz ist es auf ${usedOn("de")}.${ifLikely(` Pakete gibt es auch hierfür, ausprobiert sind sie dort noch nicht: ${platformNames("likely", "de").join(", ")}.`)} Nötig ist Kodi 21 oder Kodi 22. Kodi 22 ist noch eine Vorabversion, dort ist das Plugin bisher auf dem Linux-PC ausprobiert. Auf Xbox, iPhone, iPad und Apple TV geht es nicht, weil Kodi dort solche Plugins nicht nachinstallieren lässt. Für verschlüsselte Sender hat Android Widevine an Bord, unter Linux und Windows muss das Modul in Kodi eingerichtet sein.` },
       { q: "Welche Sprachen spricht StreamCow?", a: "Das Kodi-Plugin gibt es auf Deutsch, Englisch und Spanisch, samt Rewind-Leiste. Es folgt der Sprache von Kodi. Die Web-Oberfläche des Servers gibt es auf Deutsch und Englisch." },
+      { q: "Brauche ich eine KI oder einen API-Key?", a: "Nein. StreamCow läuft komplett ohne KI, gleiche Sender ordnet es nach Namen zu. Wenn du magst, verbindest du deinen eigenen Assistenten über den eingebauten MCP-Server. Ein API-Key wird in StreamCow nicht hinterlegt. Bedenke: Was der Assistent liest oder du ihm schreibst, geht an dessen Anbieter. Passwörter gibst du deshalb besser selbst in der Oberfläche ein." },
       { q: "Laufen Plex-Sender ständig und verbrauchen Traffic?", a: "Nein. Bereit liegen nur der Sendeplan und ein kleiner Index der nächsten Folgen. Der Stream startet auf Abruf und endet, kurz nachdem das letzte Gerät abgeschaltet hat." },
       released
         ? { q: "Wo bekomme ich StreamCow?", a: "Auf GitHub, kostenlos und quelloffen. Der schnellste Weg ist der Befehl aus dem Abschnitt Installation. Das Kodi-Plugin bringt dein Server gleich mit." }

@@ -18,7 +18,7 @@ const es: LandingContent = {
   },
   nav: {
     skip: "Saltar al contenido",
-    demo: "En acción",
+    assistant: "IA",
     compare: "Comparativa",
     providers: "Proveedores",
     plex: "Plex",
@@ -43,6 +43,7 @@ const es: LandingContent = {
       : "El código fuente todavía no es público. Anunciaremos aquí la publicación.",
     devices: `El plugin de Kodi ya se usa en ${usedOn("es")}.`,
     imageAlt: "Una vaca marrón y blanca, de noche en un prado con flores, contempla un arco de televisores encendidos en el cielo.",
+    assistant: { text: "Nuevo: tu asistente de IA lo configura todo.", link: "Ver cómo" },
   },
   demo: {
     title: "Anda, haz un poco de zapping.",
@@ -57,6 +58,48 @@ const es: LandingContent = {
       { title: "Sabes qué dan", body: "El nombre del canal, su número y el programa actual aparecen al cambiar." },
       { title: "¿Se cayó la fuente?", body: "StreamCow sigue con la próxima fuente que tenga el canal." },
     ],
+  },
+  assistant: {
+    title: "Solo di lo que quieres.",
+    lead: "StreamCow incluye un servidor MCP. Con él, tu asistente de IA maneja toda la administración: busca, ordena y configura mientras tú lees y das el visto bueno.",
+    talks: [
+      { say: "Ordena mi lista de canales. Une los duplicados, deportes e infantil en grupos propios y la mejor imagen primero.", does: "Asigna los canales libres, une los duplicados, crea grupos, vuelve a numerar y ordena las fuentes por calidad de imagen." },
+      { say: "A algunos canales les falta la guía. Consíguela.", does: "Encuentra los huecos, busca los canales en los proveedores de easyEPG, los añade allí y los asigna." },
+      { say: "Hazme un canal de Plex con series policíacas de los 90 que se vayan alternando.", does: "Busca en tu biblioteca por género y año, reúne los episodios y crea el canal 24/7." },
+      { say: "Inicia sesión en Joyn por el proxy de Austria, pero el vídeo directo.", does: "Crea el proxy, lo prueba y lo asigna solo al inicio de sesión." },
+    ],
+    points: [
+      { title: "Lista de canales", body: "Buscar, renombrar, unir, agrupar, numerar. Cientos de canales en un solo encargo." },
+      { title: "Fuentes y orden", body: "Qué proveedor se usa primero, para todos los canales o para uno solo. También según la calidad de imagen medida." },
+      { title: "Guía y teletexto", body: "Encuentra los canales que faltan en easyEPG y en tus fuentes XMLTV, los añade y los asigna. En el teletexto elige fuente, coincidencia y orden." },
+      { title: "Plex", body: "Busca por género, año, estudio, clasificación por edad y duración. Crea canales 24/7 y los cambia después." },
+      { title: "Proxies y DNS", body: "Los crea, prueba y asigna por proveedor, por cuenta y por separado para inicio de sesión, manifiesto, vídeo y licencia." },
+      { title: "Proveedores", body: "Añade una cuenta, entrega el código, carga los canales. También listas y fuentes Xtream." },
+      { title: "Espectadores y paquetes", body: "Crea cuentas, prepara y reparte paquetes, vincula dispositivos: basta con «Vincula el aparato de Ana, el código es…»." },
+      { title: "Todo lo demás", body: "Programar grabaciones, leer registros, certificados, copias, ajustes. Lo que puede la administración, lo puede él." },
+    ],
+    setup: {
+      title: "Conectado en tres pasos",
+      steps: [
+        { title: "Crea un token", body: "Abre MCP en la interfaz web, escribe un nombre y haz clic en Create token." },
+        { title: "Añádelo a tu asistente", body: "La interfaz muestra la entrada lista con tu dirección y tu token. Aquí, como ejemplo:" },
+        { title: "Empieza", body: "Escribe lo que necesitas. El servidor trae cinco encargos listos, como ordenar la lista de canales y completar la guía." },
+      ],
+      client: "Elige un asistente",
+      terminal: "Ejecuta en la terminal",
+      file: "Añadir a {file}",
+      note: "Muchos asistentes rechazan los certificados autofirmados. Usa un certificado de Let’s Encrypt o conéctate por SSH, sin ningún token.",
+    },
+    safeTitle: "Tú llevas las riendas",
+    safe: [
+      "StreamCow no guarda ningún servicio de IA ni clave de API. Tu asistente decide qué modelo trabaja.",
+      "Un token nunca puede más que tu cuenta. Si quieres, solo puede leer.",
+      "Los cambios grandes se pueden ver antes como vista previa.",
+      "Cada cambio queda en el registro, y un token se revoca con un clic.",
+    ],
+    shot: { img: "mcp", title: "Crear un token, copiar la entrada y listo", body: "La página MCP conoce el formato de Claude Code, OpenCode, Codex, Cursor y VS Code.", alt: "Página MCP de la interfaz: formulario para un token nuevo y la configuración lista para Claude Code." },
+    guide: "Más sobre el servidor MCP",
+    docs: "Instrucciones en la documentación",
   },
   providers: {
     title: "Joyn, ORF ON, waipu.tv, Zattoo, o2 TV, blue TV y muchos más. Todo junto.",
@@ -602,7 +645,7 @@ const es: LandingContent = {
         lead: "Cientos de canales, cero caos.",
         items: [
           { title: "Asignación automática", body: "Los canales iguales se encuentran solos. Si uno desaparece y vuelve, recupera su lugar." },
-          { title: "IA, si la quieres", body: "Mediante un servicio compatible con OpenAI propone asignaciones y listas de Plex. Tú confirmas." },
+          { title: "Tu asistente de IA echa una mano", body: "A través del servidor MCP incluido gestiona canales, guía, Plex, proxies y espectadores. StreamCow no necesita ninguna clave de API para ello." },
           { title: "Números fijos", body: "Por ejemplo, del 1 al 199 a mano y los canales 24/7 desde el 200 por orden alfabético. Los nuevos se colocan solos." },
           { title: "Actualización diaria", body: "Las listas de canales se actualizan a la hora que elijas o con un botón." },
           { title: "Guía de programación", body: "Datos de los proveedores, de XMLTV y de easyEPG, que viene incluido." },
@@ -678,7 +721,7 @@ const es: LandingContent = {
           ["Ordenar fuentes por calidad", ["part", "Prioridad a mano"], ["yes", "Por resolución, fotogramas, bitrate, audio y rebobinado"]],
           ["Números fijos y favoritos", ["yes", "Números y etiquetas"], ["yes", "Números, favoritos, rango 24/7"]],
           ["Canales desaparecidos", ["part", "Quedan como servicio"], ["yes", "Conservan su lugar y vuelven solos"]],
-          ["Sugerencias con IA", ["no", "No"], ["yes", "Opcional, con tu propio servicio"]],
+          ["Administrar con un asistente de IA", ["no", "Nada incluido"], ["yes", "Servidor MCP incluido, para Claude Code, Codex, Cursor y otros"]],
         ],
       },
       {
@@ -898,6 +941,7 @@ const es: LandingContent = {
       { q: "¿Qué proveedores son compatibles?", a: "Integrados: Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV de A1 en Austria, Teleboy y Yallo. El Telerising incluido suma muchos más, como o2 TV, 1&1 TV, M-net, blue TV Air y Salt TV; la lista completa está en la sección de proveedores. También funcionan fuentes M3U y Xtream." },
       { q: "¿En qué dispositivos funciona el plugin de Kodi?", a: `Ya se usa en ${usedOn("es")}.${ifLikely(` También hay paquetes para estos, aunque aún no se han probado ahí: ${platformNames("likely", "es").join(", ")}.`)} Necesitas Kodi 21 o Kodi 22. Kodi 22 aún es una versión preliminar; de momento el plugin se ha probado ahí en un PC con Linux. En Xbox, iPhone, iPad y Apple TV no funciona, porque allí Kodi no permite instalar plugins de este tipo. Para los canales cifrados, Android trae Widevine incluido; en Linux y Windows hay que configurar el módulo en Kodi.` },
       { q: "¿En qué idiomas está StreamCow?", a: "El plugin de Kodi está en español, inglés y alemán, incluida la barra de rebobinado, y sigue el idioma de Kodi. La interfaz web del servidor está en inglés y alemán; por ahora no hay versión en español." },
+      { q: "¿Necesito una IA o una clave de API?", a: "No. StreamCow funciona por completo sin IA y asigna los canales iguales por su nombre. Si quieres, conecta tu propio asistente con el servidor MCP incluido. En StreamCow no se guarda ninguna clave de API. Ten en cuenta que lo que el asistente lee o tú le escribes llega a su proveedor, así que es mejor que escribas tú mismo las contraseñas en la interfaz." },
       { q: "¿Los canales de Plex emiten todo el tiempo y gastan tráfico?", a: "No. Solo se mantienen la programación y un pequeño índice de lo que viene. El stream empieza cuando alguien lo pide y termina poco después de que se apague el último dispositivo." },
       released
         ? { q: "¿Dónde consigo StreamCow?", a: "En GitHub, gratis y de código abierto. Lo más rápido es el comando de la sección de instalación. El plugin de Kodi viene con tu servidor." }

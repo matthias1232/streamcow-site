@@ -9,6 +9,7 @@ JavaScript bleibt alles lesbar; die Aufnahmen startet man dann selbst.
 |---|---|
 | `src/content/en.ts`, `de.ts`, `es.ts` | alle Texte, gleiche Struktur über `types.ts` |
 | `src/content/index.ts` | Liste der Sprachen; Umschalter, hreflang und Sitemap folgen ihr |
+| `src/content/assistants.ts` | Einrichtung je KI-Assistent; dieselben Formate wie auf der Seite MCP im Repo `streamcow`, beide zusammen ändern |
 | `src/content/guides.ts` | Themenseiten (`/de/kodi-live-tv/` …), je Thema und Sprache eine Adresse |
 | `src/docs/` | Doku (`/docs/`, `/de/doku/`, `/es/docs/`): ein Markdown je Kapitel und Sprache, `index.ts` macht daraus HTML |
 | `src/content/release.ts` | Schalter `released`: stellt die ganze Seite auf „veröffentlicht“ um |

@@ -58,4 +58,4 @@ New channels in your list should often add to a channel you already have from a 
 
 ![Assignment page with suggestions and confidence in percent](d-assign "Review suggestions. Nothing changes without your confirmation.")
 
-An AI can help with difficult names if you like. Enter an OpenAI-compatible service under **AI endpoint** for that. Without one StreamCow only compares names.
+StreamCow only compares the names for this. Your [AI assistant can handle difficult cases through MCP](doc:assistant).

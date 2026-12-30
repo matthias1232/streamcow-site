@@ -58,4 +58,4 @@ Neue Sender deiner Liste sollen oft denselben Sender ergänzen, den du schon von
 
 ![Seite Zuordnung mit Vorschlägen und Sicherheit in Prozent](d-assign "Vorschläge prüfen. Ohne deine Bestätigung ändert sich nichts.")
 
-Optional hilft eine KI bei schwierigen Namen. Unter **KI-Endpunkt** trägst du dafür einen OpenAI-kompatiblen Dienst ein. Ohne ihn vergleicht StreamCow nur die Namen.
+StreamCow vergleicht dafür nur die Namen. Schwierige Fälle kann dein [KI-Assistent über MCP](doc:assistant) übernehmen.

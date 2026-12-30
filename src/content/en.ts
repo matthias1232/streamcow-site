@@ -18,7 +18,7 @@ const en: LandingContent = {
   },
   nav: {
     skip: "Skip to content",
-    demo: "In action",
+    assistant: "AI",
     compare: "Compare",
     providers: "Providers",
     plex: "Plex",
@@ -44,6 +44,7 @@ const en: LandingContent = {
       : "The source code is not public yet. The release will be announced here.",
     devices: `The Kodi plugin is in use on ${usedOn("en")}.`,
     imageAlt: "A brown and white cow stands in a flower meadow at night, looking up at an arc of glowing televisions in the sky.",
+    assistant: { text: "New: your AI assistant sets everything up.", link: "See how" },
   },
   demo: {
     title: "Go on, flip through the channels.",
@@ -67,6 +68,48 @@ const en: LandingContent = {
         body: "StreamCow carries on with the next source that has the channel."
       }
     ]
+  },
+  assistant: {
+    title: "Just say what you want.",
+    lead: "StreamCow has an MCP server built in. It lets your AI assistant run the entire administration: it searches, sorts and sets things up while you read along and say yes.",
+    talks: [
+      { say: "Tidy up my channel list. Merge duplicates, put sport and kids into groups of their own, best picture first.", does: "Assigns free channels, merges duplicates, creates groups, renumbers the list and sorts the sources by picture quality." },
+      { say: "Some channels have no guide. Get it for them.", does: "Finds the gaps, looks the channels up at the providers in easyEPG, adds them there and assigns them." },
+      { say: "Build me a channel from Plex with crime shows from the 90s that take turns.", does: "Searches your library by genre and year, puts the episodes together and creates the 24/7 channel." },
+      { say: "Sign in to Joyn through the proxy in Austria, but keep the video direct.", does: "Creates the proxy, tests it and assigns it to the sign-in only." },
+    ],
+    points: [
+      { title: "Channel list", body: "Search, rename, merge, group, number. Hundreds of channels in one request." },
+      { title: "Sources and order", body: "Which provider plays first, for all channels or a single one. Also by measured picture quality." },
+      { title: "Guide and teletext", body: "Find missing channels in easyEPG and your XMLTV sources, add them and assign them. For teletext, choose source, match and order." },
+      { title: "Plex", body: "Search by genre, year, studio, age rating and length. Build 24/7 channels and change them later." },
+      { title: "Proxies and DNS", body: "Create, test and assign them, per provider, per account and separately for sign-in, manifest, video and license." },
+      { title: "Providers", body: "Add an account, hand in the code, load the channels. Playlists and Xtream sources too." },
+      { title: "Viewers and packages", body: "Create accounts, put packages together and hand them out, pair devices: “Pair Anna’s box, the code is …” is all it takes." },
+      { title: "Everything else", body: "Plan recordings, read logs, certificates, backups, settings. If the administration can do it, so can the assistant." },
+    ],
+    setup: {
+      title: "Connected in three steps",
+      steps: [
+        { title: "Create a token", body: "Open MCP in the web interface, enter a name and click Create token." },
+        { title: "Add it to your assistant", body: "The interface shows the finished entry with your address and token. Here is what it looks like:" },
+        { title: "Get going", body: "Write what you need. The server brings five ready-made requests, such as tidying the channel list and completing the guide." },
+      ],
+      client: "Choose an assistant",
+      terminal: "Run in the terminal",
+      file: "Add to {file}",
+      note: "Many assistants reject self-signed certificates. Use a Let’s Encrypt certificate or connect over SSH, which needs no token at all.",
+    },
+    safeTitle: "You hold the reins",
+    safe: [
+      "StreamCow stores no AI service and no API key. Your assistant decides which model does the work.",
+      "A token can never do more than your account. If you like, it may only read.",
+      "Large changes can be previewed first.",
+      "Every change is in the audit log, and one click revokes a token.",
+    ],
+    shot: { img: "mcp", title: "Create a token, copy the entry, done", body: "The MCP page knows the format of Claude Code, OpenCode, Codex, Cursor and VS Code.", alt: "MCP page of the web interface: form for a new token and the finished setup for Claude Code." },
+    guide: "More about the MCP server",
+    docs: "Instructions in the docs",
   },
   providers: {
     title: "Joyn, ORF ON, waipu.tv, Zattoo, o2 TV, blue TV and many more. In one list.",
@@ -790,7 +833,7 @@ const en: LandingContent = {
         lead: "Hundreds of channels, no mess.",
         items: [
           { title: "Automatic matching", body: "Identical channels find each other. If one disappears and returns, it goes back to its old place." },
-          { title: "AI, if you want it", body: "Through an OpenAI-compatible service it suggests matches and Plex playlists. You confirm." },
+          { title: "Your AI assistant lends a hand", body: "Through the built-in MCP server it manages channels, guide, Plex, proxies and viewers. StreamCow needs no API key for that." },
           { title: "Fixed numbers", body: "Say 1 to 199 by hand, 24/7 channels from 200 in alphabetical order. New channels are sorted in." },
           { title: "Daily refresh", body: "Channel lists update at the time you choose, or at the push of a button." },
           { title: "Programme guide", body: "Data from providers, XMLTV and the bundled easyEPG." },
@@ -1100,17 +1143,7 @@ const en: LandingContent = {
               "Keep their place and come back by themselves"
             ]
           ],
-          [
-            "AI suggestions",
-            [
-              "no",
-              "No"
-            ],
-            [
-              "yes",
-              "Optional, through your own service"
-            ]
-          ]
+          ["Managing with an AI assistant", ["no", "Nothing built in"], ["yes", "MCP server built in, for Claude Code, Codex, Cursor and others"]]
         ]
       },
       {
@@ -1621,6 +1654,7 @@ const en: LandingContent = {
       { q: "Which providers are supported?", a: "Built in: Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV by A1 in Austria, Teleboy and Yallo. The included Telerising adds many more, such as o2 TV, 1&1 TV, M-net, blue TV Air and Salt TV; the providers section has the full list. M3U and Xtream sources work too." },
       { q: "Which devices does the Kodi plugin run on?", a: `It is in use on ${usedOn("en")}.${ifLikely(` There are packages for these too, though they haven’t been tried there yet: ${platformNames("likely", "en").join(", ")}.`)} You need Kodi 21 or Kodi 22. Kodi 22 is still a pre-release; so far the plugin has been tried there on a Linux PC. It won’t work on Xbox, iPhone, iPad or Apple TV, because Kodi doesn’t allow plugins like this to be added there. For encrypted channels, Android has Widevine on board; on Linux and Windows the module has to be set up in Kodi.` },
       { q: "Which languages does StreamCow speak?", a: "The Kodi plugin comes in English, German and Spanish, rewind bar included, and follows Kodi’s language. The server’s web interface is available in English and German." },
+      { q: "Do I need an AI or an API key?", a: "No. StreamCow runs entirely without AI and matches identical channels by name. If you like, connect your own assistant through the built-in MCP server. No API key is stored in StreamCow. Keep in mind that whatever the assistant reads or you type goes to its provider, so it is better to enter passwords in the web interface yourself." },
       { q: "Do Plex channels run all the time and use traffic?", a: "No. Only the schedule and a small index of the next items are kept ready. The stream starts on request and ends shortly after the last device switches off." },
       released
         ? { q: "Where do I get StreamCow?", a: "On GitHub, free and open source. The quickest way is the command from the installation section. Your server brings the Kodi plugin along." }

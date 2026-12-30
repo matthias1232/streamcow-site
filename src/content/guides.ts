@@ -15,8 +15,8 @@ export interface Guide {
   more: { anchor: string; label: string };
 }
 
-export type GuideKey = "tvheadend" | "kodi" | "timeshift" | "plex" | "telerising";
-export const guideKeys: GuideKey[] = ["tvheadend", "kodi", "timeshift", "plex", "telerising"];
+export type GuideKey = "tvheadend" | "kodi" | "timeshift" | "plex" | "telerising" | "assistant";
+export const guideKeys: GuideKey[] = ["tvheadend", "kodi", "timeshift", "plex", "telerising", "assistant"];
 
 export const guideNav: Record<Lang, { title: string; home: string; install: string }> = {
   de: { title: "Themen", home: "Startseite", install: "So läuft die Installation" },
@@ -246,6 +246,56 @@ export const guides: Record<GuideKey, Record<Lang, Guide>> = {
         { title: "Qué añade StreamCow", body: ["StreamCow pide por su cuenta subtítulos, audiodescripción, más niveles de calidad o imágenes de vista previa cuando Telerising no los entrega y la fuente los tiene. Está comprobado con Teleboy. Si Telerising se reinicia, StreamCow mantiene los canales en marcha."], shot: "services" },
       ],
       more: { anchor: "providers", label: "Todos los proveedores, también con Telerising" },
+    },
+  },
+  assistant: {
+    de: {
+      slug: "ki-assistent-mcp",
+      label: "KI-Assistent und MCP-Server",
+      title: "MCP-Server für dein TV-Backend: IPTV per KI einrichten | StreamCow",
+      description: "StreamCow bringt einen MCP-Server mit. Claude Code, Codex, Cursor und andere Assistenten sortieren Sender, ergänzen das Programm und bauen Plex-Sender.",
+      h1: "Dein KI-Assistent verwaltet den Fernsehserver",
+      lead: "Hunderte Sender sortieren ist Fleißarbeit. Über den eingebauten MCP-Server übernimmt sie der Assistent, den du ohnehin benutzt. Du beschreibst das Ergebnis.",
+      sections: [
+        { title: "Was MCP ist", body: ["Das Model Context Protocol ist ein offener Standard, über den KI-Assistenten andere Programme bedienen. StreamCow stellt darüber seine Verwaltung bereit. In StreamCow selbst steckt kein KI-Dienst, und ein API-Key wird dort nicht hinterlegt."] },
+        { title: "In drei Schritten verbunden", body: ["Auf der Seite MCP legst du ein Token an, kopierst den fertigen Eintrag in deinen Assistenten und schreibst los. Fertige Einträge gibt es für Claude Code, OpenCode, Codex, Cursor und VS Code. Wer kein vertrauenswürdiges Zertifikat hat, verbindet sich über SSH."], shot: "mcp" },
+        { title: "Senderliste und Programm", body: ["Das ist der größte Zeitgewinn, denn ein Auftrag umfasst beliebig viele Sender:"], points: ["Freie Sender zuordnen und doppelte zusammenlegen, Timer und Aufnahmen ziehen mit um", "Gruppen bilden und in Bereichen nummerieren, etwa Sport ab 200 und Kinder ab 300", "Quellen nach gemessener Bildqualität oder nach Anbieter ordnen", "Sender ohne Programm finden, in easyEPG suchen, dort hinzufügen und zuordnen", "Videotext zuordnen und festlegen, welche Quelle zuerst gilt"] },
+        { title: "Plex, Proxys, Zuschauer", body: ["Auch der Rest der Verwaltung ist erreichbar:"], points: ["24/7-Sender aus Plex nach Genre, Jahrgang, Studio, Altersfreigabe und Länge zusammenstellen", "Proxys und DNS-Sets anlegen, testen und je Anbieter oder Zugang zuweisen", "Konten anlegen, Pakete schnüren und mit Laufzeit vergeben, Geräte per Code koppeln", "Aufnahmen planen und Fehler im Protokoll finden"] },
+        { title: "Was du vorher wissen solltest", body: ["Der Assistent sieht, was er abfragt, und damit auch sein Anbieter. Passwörter für TV-Konten trägst du besser selbst in der Oberfläche ein. Ein Token darf nie mehr als dein Konto, und auf Wunsch nur lesen. Jede Änderung steht im Protokoll."] },
+      ],
+      more: { anchor: "assistant", label: "Zu den Beispielen auf der Startseite" },
+    },
+    en: {
+      slug: "ai-assistant-mcp",
+      label: "AI assistant and MCP server",
+      title: "MCP server for your TV backend: set up IPTV with AI | StreamCow",
+      description: "StreamCow comes with an MCP server. Claude Code, Codex, Cursor and other assistants sort channels, complete the guide and build channels from Plex.",
+      h1: "Let your AI assistant run the TV server",
+      lead: "Sorting hundreds of channels is tedious. Through the built-in MCP server, the assistant you already use does it for you. You describe the result.",
+      sections: [
+        { title: "What MCP is", body: ["The Model Context Protocol is an open standard that lets AI assistants operate other programs. StreamCow uses it to offer its administration. There is no AI service inside StreamCow, and no API key is stored there."] },
+        { title: "Connected in three steps", body: ["On the MCP page you create a token, copy the finished entry into your assistant and start writing. There are ready-made entries for Claude Code, OpenCode, Codex, Cursor and VS Code. Without a trusted certificate, connect over SSH."], shot: "mcp" },
+        { title: "Channel list and guide", body: ["This is where you save the most time, because one request covers any number of channels:"], points: ["Assign free channels and merge duplicates; timers and recordings move along", "Create groups and number them in blocks, such as sport from 200 and kids from 300", "Order sources by measured picture quality or by provider", "Find channels without a guide, look them up in easyEPG, add them there and assign them", "Assign teletext and decide which source comes first"] },
+        { title: "Plex, proxies, viewers", body: ["The rest of the administration is within reach too:"], points: ["Put together 24/7 channels from Plex by genre, year, studio, age rating and length", "Create and test proxies and DNS sets and assign them per provider or account", "Create accounts, put packages together and assign them with an end date, pair devices by code", "Plan recordings and find errors in the log"] },
+        { title: "Good to know beforehand", body: ["The assistant sees what it asks for, and so does its provider. It is better to enter passwords for TV accounts in the web interface yourself. A token can never do more than your account and can be limited to reading. Every change is in the audit log."] },
+      ],
+      more: { anchor: "assistant", label: "See the examples on the home page" },
+    },
+    es: {
+      slug: "asistente-ia-mcp",
+      label: "Asistente de IA y servidor MCP",
+      title: "Servidor MCP para tu backend de TV: IPTV con IA | StreamCow",
+      description: "StreamCow incluye un servidor MCP. Claude Code, Codex, Cursor y otros asistentes ordenan canales, completan la guía y crean canales desde Plex.",
+      h1: "Tu asistente de IA administra el servidor de TV",
+      lead: "Ordenar cientos de canales es pesado. Con el servidor MCP incluido lo hace el asistente que ya usas. Tú describes el resultado.",
+      sections: [
+        { title: "Qué es MCP", body: ["El Model Context Protocol es un estándar abierto con el que los asistentes de IA manejan otros programas. StreamCow ofrece así su administración. Dentro de StreamCow no hay ningún servicio de IA ni se guarda una clave de API."] },
+        { title: "Conectado en tres pasos", body: ["En la página MCP creas un token, copias la entrada lista en tu asistente y empiezas a escribir. Hay entradas preparadas para Claude Code, OpenCode, Codex, Cursor y VS Code. Sin un certificado de confianza, conéctate por SSH."], shot: "mcp" },
+        { title: "Lista de canales y guía", body: ["Aquí es donde más tiempo ahorras, porque un encargo abarca todos los canales que quieras:"], points: ["Asignar canales libres y unir duplicados; los temporizadores y las grabaciones se trasladan también", "Crear grupos y numerarlos por bloques, por ejemplo deportes desde el 200 e infantil desde el 300", "Ordenar las fuentes por la calidad de imagen medida o por proveedor", "Encontrar canales sin guía, buscarlos en easyEPG, añadirlos allí y asignarlos", "Asignar el teletexto y decidir qué fuente va primero"] },
+        { title: "Plex, proxies, espectadores", body: ["El resto de la administración también está a su alcance:"], points: ["Componer canales 24/7 de Plex por género, año, estudio, clasificación por edad y duración", "Crear y probar proxies y conjuntos DNS y asignarlos por proveedor o cuenta", "Crear cuentas, preparar paquetes y asignarlos con fecha de fin, vincular dispositivos con un código", "Programar grabaciones y encontrar errores en el registro"] },
+        { title: "Lo que conviene saber antes", body: ["El asistente ve lo que consulta, y por tanto también su proveedor. Es mejor que escribas tú mismo en la interfaz las contraseñas de las cuentas de TV. Un token nunca puede más que tu cuenta y se puede limitar a solo lectura. Cada cambio queda en el registro."] },
+      ],
+      more: { anchor: "assistant", label: "Ver los ejemplos en la página de inicio" },
     },
   },
 };

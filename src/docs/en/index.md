@@ -31,6 +31,7 @@ Allow a good half hour for these three steps. Everything else can be set up late
 | Connect VLC or an IPTV app | [Other apps](doc:apps) |
 | Give family or friends access | [Users and packages](doc:users) |
 | Watch while travelling | [Address, ports and certificate](doc:access) |
+| Let an AI set up channels, guide and Plex | [AI assistant](doc:assistant) |
 | Update and back up | [Maintenance](doc:maintenance) |
 | Track down a problem | [Troubleshooting](doc:trouble) |
 | Look up fine-tuning in the `.env` | [Environment variables](doc:env) |
