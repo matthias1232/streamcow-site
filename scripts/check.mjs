@@ -35,9 +35,86 @@ function tinyIso() {
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright");
 const url = (process.env.CHECK_URL ?? "http://localhost:4321/").replace(/\/?$/, "/");
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+/** Neuer Besucher; das Banner ist schon mit „Nur notwendige“ beantwortet, sonst läge es über der Seite. */
+async function tab(options) {
+  const page = await browser.newPage(options);
+  await page.addInitScript(() => localStorage.getItem("streamcow-consent") ?? localStorage.setItem("streamcow-consent", `no ${Date.now()}`));
+  return page;
+}
+
+/** Banner: ohne Zustimmung geht nichts hinaus, danach nur das Versprochene, nach dem Widerruf nichts mehr. */
+async function consent(path) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  const sent = [];
+  await context.route((u) => u.origin !== new URL(url).origin, (r) => {
+    sent.push({ to: r.request().url(), ...(r.request().postDataJSON()?.payload ?? {}) });
+    return r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, json: {} });
+  });
+  await page.goto(`${url}${path}?geheim=1`, { waitUntil: "load" });
+  const banner = page.locator("[data-consent]");
+  if (!(await banner.count())) {
+    await context.close();
+    return console.log(`ok: ${url}${path} ohne Statistik`);
+  }
+  const yes = banner.locator("[data-choice=yes]");
+  const no = banner.locator("[data-choice=no]");
+  await banner.waitFor({ state: "visible" });
+  const [a, b] = [await yes.boundingBox(), await no.boundingBox()];
+  assert.deepEqual([a.width, a.height], [b.width, b.height], "beide Antworten gleich groß");
+  const look = (l) => l.evaluate((e) => ["color", "backgroundColor", "borderColor", "fontWeight"].map((k) => getComputedStyle(e)[k]));
+  assert.deepEqual(await look(yes), await look(no), "beide Antworten gleich auffällig");
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 700 });
+    const box = await banner.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= 700, `Banner passt bei ${width}px`);
+    if (process.env.BILDER) await page.screenshot({ path: `${process.env.BILDER}/${path.slice(0, 2) || "en"}-banner-${width}.png` });
+  }
+  const view = async (id) => {
+    await page.evaluate((x) => { const e = document.getElementById(x); e.scrollIntoView({ behavior: "instant", block: "center" }); }, id);
+    await page.waitForTimeout(2600);
+  };
+  await view("compare");
+  assert.deepEqual(sent, [], "vor der Wahl geht nichts hinaus");
+  await no.click();
+  assert.ok(!(await banner.isVisible()));
+  await page.reload({ waitUntil: "load" });
+  await view("compare");
+  assert.ok(!(await banner.isVisible()), "Ablehnung bleibt gemerkt");
+  assert.deepEqual(sent, [], "nach der Ablehnung geht nichts hinaus");
+
+  const settings = page.locator("footer [data-consent-open]");
+  await settings.click();
+  assert.equal(await no.getAttribute("aria-pressed"), "true");
+  await yes.click();
+  await view("compare");
+  await page.fill("[name=host]", "geheim.example.org");
+  await page.locator(".footer-me a[href*='github.com']").first().click();
+  await page.waitForTimeout(300);
+  assert.ok(sent.filter((x) => x.website).every((x) => x.to === "https://gateway.umami.is/api/send" && x.url === new URL(url + path).pathname));
+  assert.equal(sent.filter((x) => x.website && !x.name).length, 1, "ein Seitenaufruf");
+  const names = sent.map((x) => x.name);
+  for (const n of ["Abschnitt: compare", "Link: github.com"]) assert.equal(names.filter((x) => x === n).length, 1, `${n}: ${names}`);
+  assert.ok(!JSON.stringify(sent).includes("geheim"), "keine Parameter, keine Eingaben");
+
+  await page.goto(url + path, { waitUntil: "load" });
+  await page.waitForTimeout(300);
+  assert.ok(!(await banner.isVisible()), "Zustimmung bleibt gemerkt");
+  await settings.click();
+  await no.click();
+  sent.length = 0;
+  await view("faq");
+  await page.reload({ waitUntil: "load" });
+  await view("compare");
+  assert.deepEqual(sent, [], "nach dem Widerruf geht nichts hinaus");
+  await context.close();
+  console.log(`ok: ${url}${path} Einwilligung`);
+}
+
 try {
   for (const path of ["", "de/", "es/"]) {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await consent(path);
+    const page = await tab({ viewport: { width: 1280, height: 900 } });
     const problems = [];
     page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
     page.on("pageerror", (e) => problems.push(String(e)));
@@ -154,11 +231,14 @@ try {
     assert.equal(me, new URL(url).pathname + { en: "about/", de: "de/ueber-mich/", es: "es/sobre-mi/" }[lang]);
     for (const at of [".hero", "#install", ".footer-me"]) assert.ok((await page.locator(`${at} a[href^="https://buymeacoffee.com/"]`).count()) > 0, `${at}: Buy Me a Coffee`);
     assert.equal(await page.$$eval('a[href=""]', (l) => l.length), 0);
+    // Impressum und Datenschutz, sobald die Kontaktdaten eingetragen sind
+    const legal = await page.$$eval(".footer-legal a", (l) => [...new Set(l.map((a) => a.pathname))]);
+    if (await page.locator("[data-consent]").count()) assert.deepEqual(legal, [new URL(url).pathname + { en: "privacy/", de: "de/datenschutz/", es: "es/privacidad/" }[lang]]);
     await page.close();
     console.log(`ok: ${url}${path}`);
 
     // Alle Kapitel der Doku, dazu: Menü am Handy, Kopieren, Vergrößern
-    const start = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const start = await tab({ viewport: { width: 1280, height: 900 } });
     await start.goto(new URL(docsHome, url).href);
     const docs = await start.$$eval(".docs-menu a", (l) => l.map((a) => a.getAttribute("href")));
     assert.equal(docs.length, 21);
@@ -182,8 +262,8 @@ try {
     };
 
     // Themenseiten und Doku
-    for (const guide of [...guides, ...docs, me]) {
-      const g = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    for (const guide of [...guides, ...docs, me, ...legal]) {
+      const g = await tab({ viewport: { width: 1280, height: 900 } });
       g.on("console", (m) => m.type() === "error" && problems.push(m.text()));
       g.on("pageerror", (e) => problems.push(String(e)));
       g.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
@@ -225,14 +305,16 @@ try {
     }
 
     // Installation: Formular immer da, Kopieren und Laden erst nach der Veröffentlichung
-    const visit = await browser.newPage({ viewport: { width: 390, height: 800 }, acceptDownloads: true, timezoneId: "Europe/Vienna" });
+    const visit = await tab({ viewport: { width: 390, height: 800 }, acceptDownloads: true, timezoneId: "Europe/Vienna" });
     visit.on("pageerror", (e) => problems.push(String(e)));
     await visit.goto(url + path);
     const links = await visit.$$eval("a[href*='github.com/matthias1232/streamcow']:not([href$='/streamcow-site']), a[href*='raw.githubusercontent.com']", (l) => l.length);
     const open = (await visit.locator("[data-command] [data-copy]").count()) > 0;
     const vmWay = (await visit.locator("[data-ways]").count()) > 0;
     const isoButton = visit.locator("[data-iso]");
-    const base = "curl -fsSL https://raw.githubusercontent.com/matthias1232/streamcow/main/install.sh | sudo sh";
+    const from = await visit.getAttribute("[data-command]", "data-command");
+    assert.ok(from === "https://raw.githubusercontent.com/matthias1232/streamcow/main/install.sh" || from.endsWith(`/${lang}/install.sh`), from);
+    const base = `curl -fsSL ${from} | sudo sh`;
     const end = lang === "de" ? " --lang de" : "";
     const shown = () => visit.textContent("[data-command] code");
     const refused = async (why) => {

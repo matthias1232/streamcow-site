@@ -53,7 +53,7 @@ export function serverArgs(c: Choices | null, lang: string): string[] {
   return args;
 }
 
-export function command(c: Choices | null, lang: string): string {
+export function command(c: Choices | null, lang: string, from: string): string {
   const args = serverArgs(c, lang);
-  return `curl -fsSL ${installUrl} | sudo sh${args.length ? ` -s -- ${args.join(" ")}` : ""}`;
+  return `curl -fsSL ${from} | sudo sh${args.length ? ` -s -- ${args.join(" ")}` : ""}`;
 }

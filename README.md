@@ -2,7 +2,7 @@
 
 Quelltext der Projektseite von StreamCow: Englisch unter `/`, Deutsch unter `/de/`, Spanisch
 unter `/es/`.
-Statisches HTML aus Vite, ohne Framework, Cookies oder fremde Ressourcen. Ohne
+Statisches HTML aus Vite, ohne Framework, Cookies oder fremde Ressourcen; Statistik nur nach Zustimmung. Ohne
 JavaScript bleibt alles lesbar; die Aufnahmen startet man dann selbst.
 
 | Pfad | Zweck |
@@ -15,6 +15,8 @@ JavaScript bleibt alles lesbar; die Aufnahmen startet man dann selbst.
 | `src/docs/` | Doku (`/docs/`, `/de/doku/`, `/es/docs/`): ein Markdown je Kapitel und Sprache, `index.ts` macht daraus HTML |
 | `src/content/about.ts` | Seite über den Entwickler und seine Profile; ein leeres Profil erscheint nirgends |
 | `src/content/release.ts` | Schalter `released`: stellt die ganze Seite auf „veröffentlicht“ um |
+| `src/content/legal.ts` | Impressum, Datenschutz und Text des Banners; `contact` sind die Angaben des Anbieters |
+| `src/stats.ts` | Banner und Seitenstatistik (Umami Cloud) |
 | `src/content/platforms.ts` | Geräte und Systeme mit Stufe, einzeln abschaltbar; speist alle Stellen der Seite |
 | `src/content/media.ts` | welche Fassung (noch) Aufnahmen einer anderen Sprache zeigt |
 | `src/sections.ts` | rendert die Abschnitte beim Build zu HTML |
@@ -46,6 +48,23 @@ installiert: `PLAYWRIGHT_MODULE=/pfad/zu/playwright/index.mjs`, optional `CHROME
 
 Ein Push auf `main` baut die Seite und veröffentlicht sie über GitHub Pages auf
 https://streamcow.org/ (`.github/workflows/pages.yml`).
+
+## Statistik und Download-Zähler
+
+Beides ist aus, bis die Werte eingetragen sind. Ohne Kontaktdaten bricht der Build dann ab.
+
+1. `contact` in `src/content/legal.ts`: Name, Anschrift, E-Mail. Damit erscheinen Impressum und Datenschutz.
+2. `umamiId` in `src/content/release.ts`: Website-ID aus Umami Cloud (Konto mit Region **EU**). Damit erscheint das Banner.
+3. `counter` in `src/content/release.ts`: `https://get.streamcow.org`, sobald der Worker dort läuft
+   (`tools/downloads` im Repo `streamcow`).
+
+Vorschau: `CONTACT="Name|Straße 1|12345 Ort|mail@example.org" UMAMI_ID=<id> COUNTER=<adresse> npm run build`.
+
+- Vor der Zustimmung geht keine Anfrage an Umami; `npm run check` prüft das samt Ablehnung und Widerruf.
+- `track("Name")` zählt ein Ereignis, höchstens einmal je Seitenaufruf und nie mit Eingaben aus Formularen. Was gesendet
+  wird, steht im Datenschutztext: beides zusammen ändern.
+- Umamis Gratis-Plan umfasst 100.000 Ereignisse im Monat (Seitenaufrufe und Ereignisse zusammen) und speichert
+  sechs Monate. Bei einem anderen Plan die Frist im Datenschutztext anpassen.
 
 ## Inhaltliche Regeln
 

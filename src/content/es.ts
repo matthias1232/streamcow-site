@@ -1,4 +1,4 @@
-import { isoReady, released } from "./release";
+import { isoReady, released, umamiId } from "./release";
 import { ifLikely, platformNames, usedOn } from "./platforms";
 import type { LandingContent } from "./types";
 
@@ -1009,7 +1009,8 @@ const es: LandingContent = {
     disclaimer:
       "StreamCow es un proyecto independiente, sin relación con Tvheadend, Kodi, Plex ni ningún proveedor de TV. Los nombres y marcas pertenecen a sus dueños. StreamCow no ofrece canales ni contenidos. Las imágenes de vacas están generadas con IA; las capturas de pantalla son reales, con canales inventados.",
     privacy:
-      "Este sitio no usa cookies ni carga nada de terceros. Está alojado en GitHub Pages; GitHub procesa datos técnicos de acceso, como tu dirección IP." +
+      (umamiId ? "Solo hay estadísticas si las aceptas. El sitio está alojado" : "Este sitio no usa cookies ni carga nada de terceros. Está alojado") +
+      " en GitHub Pages; GitHub procesa datos técnicos de acceso, como tu dirección IP." +
       (isoReady ? " La ISO de la máquina virtual viene de nuestro almacenamiento en Cloudflare, solo cuando la descargas. Lo que escribes en el formulario no sale de tu navegador." : ""),
   },
   notFound: {
