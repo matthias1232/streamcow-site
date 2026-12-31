@@ -2462,15 +2462,14 @@ html.js main > .section {
   cursor: not-allowed;
 }
 
-.iso-progress {
-  display: block;
-  width: 100%;
-  margin-top: 0.7rem;
-  accent-color: var(--green);
+.install-steps .file {
+  font-weight: 600;
+  font-size: 0.9rem;
 }
-
-.iso-progress[hidden] {
-  display: none;
+.originals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
 }
 
 .install-main .btn {
@@ -2481,7 +2480,7 @@ html.js main > .section {
   display: none;
 }
 
-.builder .file {
+:is(.builder, .install-steps) .file {
   position: relative;
   display: inline-block;
   margin: 0.5rem 0;
@@ -2491,12 +2490,12 @@ html.js main > .section {
   cursor: pointer;
 }
 
-.builder .file:focus-within {
+:is(.builder, .install-steps) .file:focus-within {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
-.builder .file input {
+:is(.builder, .install-steps) .file input {
   position: absolute;
   inset: 0;
   opacity: 0;

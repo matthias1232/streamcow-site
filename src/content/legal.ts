@@ -1,5 +1,5 @@
 import { developer } from "./about";
-import { counter, isoReady, umamiId } from "./release";
+import { isoReady, umamiId } from "./release";
 import type { Lang } from "./types";
 
 /**
@@ -37,7 +37,6 @@ const url = {
   github: "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
   umami: "https://umami.is/privacy",
   umamiSub: "https://umami.is/subprocessors",
-  cloudflare: "https://www.cloudflare.com/privacypolicy/",
 };
 const when = (on: unknown, ...sections: Section[]): Section[] => (on ? sections : []);
 
@@ -89,22 +88,13 @@ export const legal: Record<Lang, Legal> = {
         ],
         settings: true,
       }),
-      ...when(counter, {
-        title: "Zählen der Downloads",
-        body: [
-          "Der Installationsbefehl und der ISO-Download laufen über get.streamcow.org, einen eigenen Zähler bei Cloudflare, Inc. in den USA. Cloudflare verarbeitet dabei deine IP-Adresse, um die Anfrage zu beantworten, und kann Daten auch in den USA verarbeiten.",
-          "Gespeichert werden Zeitpunkt, Art, Version und Architektur des Downloads, das Land, die Sprache der Website und die Art des Programms, zum Beispiel curl. Deine IP-Adresse wird nicht gespeichert. Damit Wiederholungen nicht doppelt zählen, entsteht aus ihr und einem täglich neuen Zufallswert eine Kennung. Der Zufallswert wird am Folgetag gelöscht, danach lässt sich die Kennung niemandem mehr zuordnen. Die Zahlen selbst bleiben ohne Frist gespeichert.",
-          "Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist, zu wissen, wie oft und in welcher Form StreamCow installiert wird. Du kannst widersprechen oder das Skript direkt von GitHub laden, dann wird hier nichts gezählt.",
-        ],
-        links: [{ url: url.cloudflare, text: "Datenschutzerklärung von Cloudflare" }],
-      }),
       ...when(isoReady, {
-        title: "ISO für die fertige VM",
+        title: "Fertige VM und Proxmox-Container",
         body: [
-          "Das ISO kommt aus einem Speicher bei Cloudflare, Inc., erst wenn du es herunterlädst. Cloudflare verarbeitet dabei deine IP-Adresse. Deine Angaben aus dem Formular trägt dein Browser selbst in das ISO ein, sie verlassen ihn nicht.",
+          "Das ISO und das Template liegen bei GitHub und werden erst geladen, wenn du sie herunterlädst. GitHub verarbeitet dabei wie beim Aufruf der Website deine IP-Adresse und zählt die Downloads. Ich sehe nur deren Anzahl. Deine Angaben aus dem Formular schreibt dein Browser selbst in das ISO, sie verlassen ihn nicht.",
           "Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist, den von dir gewünschten Download bereitzustellen.",
         ],
-        links: [{ url: url.cloudflare, text: "Datenschutzerklärung von Cloudflare" }],
+        links: [{ url: url.github, text: "Datenschutzerklärung von GitHub" }],
       }),
       {
         title: "Deine Rechte",
@@ -161,22 +151,13 @@ export const legal: Record<Lang, Legal> = {
         ],
         settings: true,
       }),
-      ...when(counter, {
-        title: "Counting downloads",
-        body: [
-          "The installation command and the ISO download go through get.streamcow.org, our own counter hosted by Cloudflare, Inc. in the USA. Cloudflare processes your IP address to answer the request and may also process data in the USA.",
-          "What is stored: the time, type, version and architecture of the download, the country, the language of the website and the kind of program, such as curl. Your IP address is not stored. To avoid counting repeats twice, an identifier is derived from it and a random value that changes daily. The random value is deleted the following day; after that, the identifier can no longer be linked to anyone. The figures themselves are kept without a time limit.",
-          "The legal basis is Art. 6(1)(f) GDPR. The legitimate interest is to know how often and in which form StreamCow is installed. You can object, or download the script directly from GitHub, in which case nothing is counted here.",
-        ],
-        links: [{ url: url.cloudflare, text: "Cloudflare privacy policy" }],
-      }),
       ...when(isoReady, {
-        title: "ISO for the ready-made VM",
+        title: "Ready-made VM and Proxmox container",
         body: [
-          "The ISO comes from storage at Cloudflare, Inc., only when you download it. Cloudflare processes your IP address in doing so. Your browser itself writes your form entries into the ISO; they never leave it.",
+          "The ISO and the template are hosted by GitHub and are only loaded when you download them. As when you visit the website, GitHub processes your IP address, and it counts the downloads. I only see how many there were. Your browser itself writes your form entries into the ISO; they never leave it.",
           "The legal basis is Art. 6(1)(f) GDPR. The legitimate interest is to provide the download you requested.",
         ],
-        links: [{ url: url.cloudflare, text: "Cloudflare privacy policy" }],
+        links: [{ url: url.github, text: "GitHub privacy statement" }],
       }),
       {
         title: "Your rights",
@@ -233,22 +214,13 @@ export const legal: Record<Lang, Legal> = {
         ],
         settings: true,
       }),
-      ...when(counter, {
-        title: "Recuento de descargas",
-        body: [
-          "El comando de instalación y la descarga de la ISO pasan por get.streamcow.org, un contador propio alojado en Cloudflare, Inc. en EE. UU. Cloudflare trata tu dirección IP para responder a la solicitud y también puede tratar datos en EE. UU.",
-          "Se guardan el momento, el tipo, la versión y la arquitectura de la descarga, el país, el idioma del sitio y el tipo de programa, por ejemplo curl. Tu dirección IP no se guarda. Para no contar dos veces las repeticiones, se crea un identificador a partir de ella y de un valor aleatorio que cambia cada día. Ese valor se borra al día siguiente y después el identificador ya no se puede asociar a nadie. Las cifras se conservan sin límite de tiempo.",
-          "La base jurídica es el art. 6.1.f del RGPD. El interés legítimo es saber con qué frecuencia y de qué forma se instala StreamCow. Puedes oponerte o descargar el script directamente de GitHub; en ese caso aquí no se cuenta nada.",
-        ],
-        links: [{ url: url.cloudflare, text: "Política de privacidad de Cloudflare" }],
-      }),
       ...when(isoReady, {
-        title: "ISO de la máquina virtual",
+        title: "Máquina virtual lista y contenedor de Proxmox",
         body: [
-          "La ISO viene de un almacenamiento en Cloudflare, Inc., solo cuando la descargas. Cloudflare trata entonces tu dirección IP. Tu propio navegador escribe en la ISO los datos del formulario, que no salen de él.",
+          "La ISO y la plantilla están en GitHub y solo se cargan cuando las descargas. Igual que al visitar el sitio, GitHub trata tu dirección IP, y cuenta las descargas. Yo solo veo cuántas ha habido. Tu propio navegador escribe en la ISO los datos del formulario, que no salen de él.",
           "La base jurídica es el art. 6.1.f del RGPD. El interés legítimo es ofrecer la descarga que has pedido.",
         ],
-        links: [{ url: url.cloudflare, text: "Política de privacidad de Cloudflare" }],
+        links: [{ url: url.github, text: "Declaración de privacidad de GitHub" }],
       }),
       {
         title: "Tus derechos",

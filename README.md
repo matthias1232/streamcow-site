@@ -49,15 +49,13 @@ installiert: `PLAYWRIGHT_MODULE=/pfad/zu/playwright/index.mjs`, optional `CHROME
 Ein Push auf `main` baut die Seite und veröffentlicht sie über GitHub Pages auf
 https://streamcow.org/ (`.github/workflows/pages.yml`).
 
-## Statistik und Download-Zähler
+## Statistik
 
-Beides steht in `src/content/release.ts`, ein leerer Wert schaltet es ab:
+`umamiId` in `src/content/release.ts` ist die Website-ID aus Umami Cloud (Konto mit Region **EU**). Damit erscheint das
+Banner, ein leerer Wert schaltet beides ab. Downloads zählt GitHub, auch ohne Zustimmung: im Repo `streamcow`
+`tools/install-release.sh zahlen` (Linux-Befehl) und `coreos/upload.sh zahlen` (ISO und Proxmox-Template).
 
-1. `umamiId`: Website-ID aus Umami Cloud (Konto mit Region **EU**). Damit erscheint das Banner.
-2. `counter`: `https://get.streamcow.org`, sobald der Worker dort läuft
-   (`tools/downloads` im Repo `streamcow`).
-
-Vorschau: `COUNTER=<adresse> npm run build`, ohne Statistik `UMAMI_ID= npm run build`. Umamis eigenes Skript nicht einbauen,
+Vorschau ohne Statistik: `UMAMI_ID= npm run build`. Umamis eigenes Skript nicht einbauen,
 es würde ohne Zustimmung laden.
 
 - Vor der Zustimmung geht keine Anfrage an Umami; `npm run check` prüft das samt Ablehnung und Widerruf.
@@ -96,8 +94,8 @@ es würde ohne Zustimmung laden.
   `ghcr.io/matthias1232/streamcow` öffentlich sein, sonst laufen Links und Befehl ins Leere.
 - Bis dahin sind beide Installationswege sichtbar und ausfüllbar, aber Kopieren und Download gesperrt.
 - Der Download der fertigen VM hat den eigenen Schalter `isoReady` (Vorschau: `RELEASED=1 ISO=1`, mit `ISO_BASE=/iso`
-  kommen die ISOs aus dem Ordner `iso/` neben der Seite; nur intern anbieten). Vorher muss
-  der Speicher stehen, Anleitung in `coreos/README.md` im Repo `streamcow`. Ohne ihn blendet die
+  kommen die Dateien aus dem Ordner `iso/` neben der Seite; nur intern anbieten). Vorher müssen die Dateien im Release
+  `images` liegen, siehe `coreos/README.md` im Repo `streamcow`. Ohne den Schalter blendet die
   veröffentlichte Seite den VM-Weg aus.
 - `src/coreos/` ist eine Kopie aus dem Repo `streamcow` und wird nur dort geändert: `npm run coreos`.
 - Der Installationsbefehl entsteht in `src/installer.ts`. Optionen, erlaubte Zeichen und interne Ports

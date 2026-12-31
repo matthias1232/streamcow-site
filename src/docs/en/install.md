@@ -84,7 +84,7 @@ If you have no Linux machine, StreamCow sets up its own virtual machine, for exa
 
 > [!NOTE] The download in the [form](home#install) is unlocked as soon as it is available.
 
-1. In the [form](home#install) choose the ready-made VM and enter host name, network and preferably a public SSH key. Your browser writes these into the ISO, nothing is transmitted.
+1. In the [form](home#install) choose the ready-made VM and download the ISO. It also works as it is, with DHCP. For your own settings, enter host name, network and preferably a public SSH key, then choose the ISO you downloaded. Your browser writes the details into it and saves a new ISO, nothing is transmitted.
 2. Create a VM with 2 cores, 4 GB RAM and exactly one disk of at least 20 GB. ARM needs UEFI.
 3. Insert the ISO and start the VM. It installs itself and starts StreamCow. No internet access is needed for that, StreamCow is already on the ISO.
 4. When it is done, the VM's screen shows the address and the password for `admin`.

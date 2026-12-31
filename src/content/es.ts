@@ -889,11 +889,12 @@ const es: LandingContent = {
       : "Aquí ya puedes verlo y rellenarlo todo. Instalar y descargar será posible cuando se publique.",
     serverTitle: "Servidor",
     server: [
+      { title: "Descarga la ISO", body: "La ISO ya incluye Fedora CoreOS y StreamCow y ocupa unos 1,6 GB. También funciona tal cual, con la dirección que asigne tu router (DHCP), la hora de Berlín y sin acceso por SSH. Si te sirve así, salta los dos pasos siguientes.", slot: "original", way: "vm" },
       { title: "Introduce tus datos", body: "Los valores por defecto sirven en la mayoría de los casos. Cambia solo lo que sea distinto en el tuyo.", slot: "form" },
       { title: "Pégalo en el servidor", body: "Descarga StreamCow y lo inicia junto con Telerising y easyEPG. Tarda unos minutos. Docker con Docker Compose, o Podman con podman-compose, ya tiene que estar instalado. Si ya eres root, quita sudo.", slot: "command", way: "linux" },
       { title: "Inicia sesión", body: "Al final, la terminal muestra la dirección y la contraseña del usuario admin. Solo se muestra una vez. El aviso del certificado autofirmado es normal la primera vez.", way: "linux" },
       { title: "Actualizar más adelante", body: "Ejecuta otra vez el mismo comando. Los datos, las cuentas y los ajustes se conservan, y llegan las nuevas versiones de Telerising y easyEPG.", way: "linux" },
-      { title: "Descarga la ISO", body: "Tu navegador escribe tus datos en una ISO original de Fedora CoreOS. Ya incluye StreamCow, por eso ocupa unos 1,6 GB.", slot: "iso", way: "vm" },
+      { title: "Escribe tus datos en la ISO", body: "Elige la ISO que has descargado. Tu navegador añade tus datos y la guarda como archivo nuevo. No se transmite nada.", slot: "iso", way: "vm" },
       { title: "Inicia la máquina virtual", body: "Inserta la ISO y enciéndela. La máquina se instala en su disco e inicia StreamCow. Todo lo necesario está en la ISO, no hace falta internet. La ISO puede quedarse puesta. El disco se borra; si ya contiene datos, pregunta antes.", way: "vm" },
       { title: "Inicia sesión", body: "La pantalla de la máquina virtual muestra la dirección y la contraseña del usuario admin. Se crea allí y no está en la ISO.", way: "vm" },
       { title: "Se actualiza sola", body: "Si la máquina tiene internet, justo después de instalarse descarga las últimas versiones de StreamCow y Fedora CoreOS. Después lo comprueba cada noche. Para actualizarse se reinicia; si hay una grabación en curso, espera.", way: "vm" },
@@ -948,7 +949,6 @@ const es: LandingContent = {
       docs: "Código fuente y guía en GitHub",
       vm: {
         needs: "La máquina virtual necesita 2 núcleos, 4 GB de RAM y un único disco vacío de al menos 20 GB, más si vas a grabar.",
-        arch: "Procesador",
         x86: "Intel/AMD (x86, 64 bits)",
         arm: "ARM (64 bits, con UEFI)",
         hostname: "Nombre del equipo",
@@ -981,10 +981,13 @@ const es: LandingContent = {
           privateKey: "Es una clave privada. No la compartas nunca; introduce aquí la pública del archivo .pub.",
         },
         download: "Crear y guardar la ISO",
-        loading: "Descargando Fedora CoreOS con StreamCow … {p} %",
-        ready: "Listo, tu ISO se está guardando.",
-        failed: "No ha funcionado. Comprueba tu conexión e inténtalo de nuevo.",
-        about: "La ISO contiene tus datos de red y tus claves públicas, pero ninguna contraseña.",
+        choose: "Elegir la ISO",
+        chosen: "Elegida: {name}",
+        ready: "Listo, tu ISO se está guardando como {name}. Usa este archivo para la máquina virtual.",
+        wrong: "Esto no es una ISO de StreamCow. Usa el archivo del primer paso.",
+        short: "Este archivo está incompleto. Espera a que termine la descarga o descarga la ISO de nuevo.",
+        failed: "No ha funcionado. Elige la ISO de nuevo.",
+        about: "La ISO contendrá entonces tus datos de red y tus claves públicas, pero ninguna contraseña.",
       },
     },
     pluginTitle: "Kodi",
@@ -1035,7 +1038,7 @@ const es: LandingContent = {
     privacy:
       (umamiId ? "Solo hay estadísticas si las aceptas. El sitio está alojado" : "Este sitio no usa cookies ni carga nada de terceros. Está alojado") +
       " en GitHub Pages; GitHub procesa datos técnicos de acceso, como tu dirección IP." +
-      (isoReady ? " La ISO de la máquina virtual viene de nuestro almacenamiento en Cloudflare, solo cuando la descargas. Lo que escribes en el formulario no sale de tu navegador." : ""),
+      (isoReady ? " La ISO de la máquina virtual y la plantilla para Proxmox también están en GitHub. Lo que escribes en el formulario no sale de tu navegador." : ""),
   },
   notFound: {
     title: "Este prado está vacío.",

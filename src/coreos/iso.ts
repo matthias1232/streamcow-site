@@ -2,8 +2,9 @@
  * Macht aus dem unveränderten Fedora-CoreOS-ISO ein ISO, das StreamCow von selbst einrichtet.
  *
  * Läuft im Browser (streamcow.org) und in Node (coreos/build.ts, Tests). Das ISO hat dafür einen
- * reservierten, leeren Bereich: images/ignition.img, 256 KB. Nur dort wird geschrieben, der Rest
+ * reservierten Bereich: images/ignition.img, 256 KB. Nur dort wird geschrieben, der Rest
  * bleibt Byte für Byte das Original. Angaben des Nutzers verlassen den Browser nicht.
+ * Das ISO im Release bringt dort schon Vorgaben mit (coreos/vorgaben.json), die das Formular ersetzt.
  *
  * Damit die VM ohne Internet startet, liegt StreamCow schon im ISO (coreos/offline.sh). Mit dem Original
  * von Fedora geht es auch, dann lädt der erste Start alles nach.
@@ -363,11 +364,11 @@ export async function reservedArea(iso: Blob): Promise<Range> {
   if (iso.size < 40960) throw new Error("iso");
   const head = await read(32768, 2048);
   if (text(head, 0, 6) !== "\x01CD001") throw new Error("iso");
+  // Abgebrochener Download: Das ISO nennt selbst seine Größe in Sektoren.
+  if (iso.size < head.getUint32(80, true) * 2048) throw new Error("short");
   const root = { offset: head.getUint32(158, true) * 2048, length: head.getUint32(166, true) };
   const area = await find(await find(root, "IMAGES"), "IGNITION.IMG");
   if (area.length < 65536 || area.offset + area.length > iso.size) throw new Error("iso");
-  // Muss leer sein, sonst ist es nicht das Original.
-  if (new Uint8Array((await read(area.offset, area.length)).buffer).some((b) => b)) throw new Error("iso");
   return area;
 }
 

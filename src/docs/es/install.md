@@ -84,7 +84,7 @@ Si no tienes un Linux, StreamCow configura su propia máquina virtual, por ejemp
 
 > [!NOTE] La descarga se activará en el [formulario](home#install) en cuanto esté disponible.
 
-1. Elige la máquina virtual en el [formulario](home#install) e indica el nombre del equipo, la red y, a ser posible, una clave SSH pública. Tu navegador escribe los datos en la ISO, no se envían a ningún sitio.
+1. Elige la máquina virtual en el [formulario](home#install) y descarga la ISO. También funciona tal cual, con DHCP. Si quieres tus propios datos, indica el nombre del equipo, la red y, a ser posible, una clave SSH pública, y elige después la ISO descargada. Tu navegador escribe los datos y guarda una ISO nueva, no se envía nada a ningún sitio.
 2. Crea una máquina virtual con 2 núcleos, 4 GB de RAM y un único disco de al menos 20 GB. ARM necesita UEFI.
 3. Inserta la ISO y enciende la máquina. Se instala sola e inicia StreamCow. Para eso no hace falta internet: StreamCow ya está en la ISO.
 4. Al terminar, la pantalla de la máquina muestra la dirección y la contraseña de `admin`.
