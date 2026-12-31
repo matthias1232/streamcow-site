@@ -4,8 +4,7 @@ import type { Lang } from "./types";
 export const profiles = {
   github: "https://github.com/matthias1232",
   linkedin: "https://www.linkedin.com/in/bindermat/",
-  /** Adresse des X-Profils, z. B. https://x.com/name */
-  x: "",
+  x: "https://x.com/maniasbln",
   coffee: "https://buymeacoffee.com/matthias1232",
 };
 export const siteRepoUrl = "https://github.com/matthias1232/streamcow-site";
