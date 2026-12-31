@@ -1601,11 +1601,12 @@ const en: LandingContent = {
       : "You can already look around and fill in everything here. Installing and downloading will work once it is released.",
     serverTitle: "Server",
     server: [
+      { title: "Download the ISO", body: "The ISO already includes Fedora CoreOS and StreamCow and is about 1.6 GB. It also works as it is, with an address from your router (DHCP), Berlin time and no SSH access. If that suits you, skip the next two steps.", slot: "original", way: "vm" },
       { title: "Enter your details", body: "The defaults suit most people. Only change what is different for you.", slot: "form" },
       { title: "Paste it on the server", body: "Downloads StreamCow and starts it together with Telerising and easyEPG. This takes a few minutes. Docker with Docker Compose, or Podman with podman-compose, must already be installed. If you are root already, leave out sudo.", slot: "command", way: "linux" },
       { title: "Sign in", body: "At the end, the terminal shows the address and the password for the user admin. It is shown only once. The warning about the self-signed certificate is normal the first time.", way: "linux" },
       { title: "Update later", body: "Run the same command again. Data, accounts and settings stay, and new versions of Telerising and easyEPG come along.", way: "linux" },
-      { title: "Download the ISO", body: "Your browser writes your details into an original Fedora CoreOS ISO. It already includes StreamCow, which is why it is about 1.6 GB.", slot: "iso", way: "vm" },
+      { title: "Write your details into the ISO", body: "Choose the ISO you downloaded. Your browser adds your details and saves it as a new file. Nothing is transmitted.", slot: "iso", way: "vm" },
       { title: "Start the VM", body: "Insert the ISO and turn it on. The VM installs itself to its disk and starts StreamCow. Everything it needs is on the ISO, no internet access required. The ISO can stay inserted. The disk is erased; if it already contains data, the VM asks first.", way: "vm" },
       { title: "Sign in", body: "The VM’s screen shows the address and the password for the user admin. It is created there and is not part of the ISO.", way: "vm" },
       { title: "Updates happen on their own", body: "Once the VM has internet access, it fetches the latest versions of StreamCow and Fedora CoreOS right after setup. After that it checks every night. It restarts for an update, and waits if a recording is running.", way: "vm" },
@@ -1660,7 +1661,6 @@ const en: LandingContent = {
       docs: "Source code and guide on GitHub",
       vm: {
         needs: "The VM needs 2 cores, 4 GB RAM and exactly one empty disk of at least 20 GB, more for recordings.",
-        arch: "Processor",
         x86: "Intel/AMD (x86, 64-bit)",
         arm: "ARM (64-bit, with UEFI)",
         hostname: "Host name",
@@ -1693,10 +1693,13 @@ const en: LandingContent = {
           privateKey: "This is a private key. Never share it; enter the public one from the .pub file here.",
         },
         download: "Create and save the ISO",
-        loading: "Downloading Fedora CoreOS with StreamCow … {p} %",
-        ready: "Done, your ISO is being saved.",
-        failed: "That did not work. Please check your connection and try again.",
-        about: "The ISO contains your network details and public keys, but no passwords.",
+        choose: "Choose the ISO",
+        chosen: "Chosen: {name}",
+        ready: "Done, your ISO is being saved as {name}. Use this file for the VM.",
+        wrong: "This is not a StreamCow ISO. Please use the file from the first step.",
+        short: "This file is incomplete. Wait until the download has finished, or download the ISO again.",
+        failed: "That did not work. Please choose the ISO again.",
+        about: "The ISO will then contain your network details and public keys, but no passwords.",
       },
     },
     pluginTitle: "Kodi",
@@ -1747,7 +1750,7 @@ const en: LandingContent = {
     privacy:
       (umamiId ? "Statistics are only collected if you agree. The site is hosted" : "This site sets no cookies and loads nothing from third parties. It is hosted") +
       " on GitHub Pages; GitHub processes technical access data such as your IP address." +
-      (isoReady ? " The ISO for the ready-made VM comes from our storage at Cloudflare, only when you download it. What you enter in the form never leaves your browser." : ""),
+      (isoReady ? " The ISO for the ready-made VM and the template for Proxmox are also hosted by GitHub. What you enter in the form never leaves your browser." : ""),
   },
   notFound: {
     title: "This field is empty.",

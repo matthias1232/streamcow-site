@@ -84,7 +84,7 @@ Ohne vorhandenes Linux richtet sich StreamCow seine eigene virtuelle Maschine ei
 
 > [!NOTE] Der Download wird im [Formular](home#install) freigeschaltet, sobald er bereitsteht.
 
-1. Wähle im [Formular](home#install) „Als fertige VM“ und trage Rechnername, Netzwerk und möglichst einen öffentlichen SSH-Schlüssel ein. Dein Browser schreibt die Angaben in das ISO, sie werden nicht übertragen.
+1. Wähle im [Formular](home#install) „Als fertige VM“ und lade das ISO herunter. Es läuft auch unverändert mit DHCP. Für eigene Angaben trage Rechnername, Netzwerk und möglichst einen öffentlichen SSH-Schlüssel ein und wähle danach das heruntergeladene ISO aus. Dein Browser schreibt die Angaben hinein und speichert ein neues ISO, übertragen wird nichts.
 2. Lege eine VM mit 2 Kernen, 4 GB RAM und genau einer Platte ab 20 GB an. ARM braucht UEFI.
 3. Lege das ISO ein und starte die VM. Sie installiert sich selbst und startet StreamCow. Internet braucht sie dafür nicht, StreamCow ist schon auf dem ISO.
 4. Adresse und Passwort für `admin` stehen am Ende auf dem Bildschirm der VM.

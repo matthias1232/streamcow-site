@@ -19,6 +19,7 @@ execFileSync(process.execPath, [new URL("coreos-sync.mjs", import.meta.url).path
 function tinyIso() {
   const iso = Buffer.alloc(2048 * 200, 0xab).fill(0, 32768, 204800);
   iso.write("\x01CD001", 32768, "latin1");
+  iso.writeUInt32LE(200, 32768 + 80);
   const record = (at, name, sector, length) => {
     iso[at] = 33 + name.length + ((33 + name.length) % 2);
     iso.writeUInt32LE(sector, at + 2);
@@ -313,7 +314,7 @@ try {
     const vmWay = (await visit.locator("[data-ways]").count()) > 0;
     const isoButton = visit.locator("[data-iso]");
     const from = await visit.getAttribute("[data-command]", "data-command");
-    assert.ok(from === "https://github.com/matthias1232/streamcow/releases/download/install/install.sh" || from.endsWith(`/${lang}/install.sh`), from);
+    assert.ok(from === "https://github.com/matthias1232/streamcow/releases/download/install/install.sh", from);
     const base = `curl -fsSL ${from} | sudo sh`;
     const end = lang === "de" ? " --lang de" : "";
     const shown = () => visit.textContent("[data-command] code");
@@ -332,7 +333,7 @@ try {
       assert.equal(links, 0, "vor der Veröffentlichung keine Links aufs Repo");
       await visit.waitForSelector(".note-soon strong", { state: "visible" }); // Abschnitte werden erst beim Zeigen berechnet
       assert.equal(await visit.locator(".install-main button:not([disabled])").count(), 0, "nichts zu kopieren oder zu laden");
-      assert.equal(await visit.locator(".install-main .locked").count(), 3);
+      assert.equal(await visit.locator(".install-main .locked").count(), 4);
     }
     assert.equal(await shown(), base + (end && ` -s --${end}`));
     await visit.fill("[name=host]", "192.168.1.10");
@@ -400,18 +401,26 @@ try {
       await allowed("öffentliche Datei");
       assert.ok(!(await visit.isVisible("[data-no-key]")));
 
-      // ISO im Browser bauen, aus einem winzigen Original
+      // Heruntergeladenes ISO wählen, der Browser schreibt die Angaben hinein
       if (await isoButton.count()) {
+        const release = open && "https://github.com/matthias1232/streamcow/releases/download/images";
+        assert.deepEqual(await visit.$$eval("[data-original]", (l) => l.map((a) => a.href)), [`${release}/streamcow-vm.iso`, `${release}/streamcow-vm-arm.iso`]);
+        assert.ok(await isoButton.isDisabled(), "ohne Datei nichts zu erstellen");
+        const texts = JSON.parse(await isoButton.getAttribute("data-say"));
+        const choose = async (buffer, text, name = "streamcow-vm.iso") => {
+          await visit.setInputFiles("[data-iso-file]", { name, mimeType: "application/x-iso9660-image", buffer });
+          await visit.waitForFunction((t) => document.querySelector("[data-iso-status]").textContent === t, text.replace("{name}", name));
+        };
         const original = tinyIso();
-        const isoFiles = /\/(isos\.json|a\/x\.iso)$/;
-        const cors = { "access-control-allow-origin": "*" };
-        await visit.route(isoFiles, (r) =>
-          r.request().url().endsWith("/isos.json")
-            ? r.fulfill({ headers: cors, json: { version: "1", isos: { aarch64: { file: "a/x.iso", size: original.length } } } })
-            : r.request().url().endsWith("/a/x.iso") ? r.fulfill({ headers: cors, body: original }) : r.abort());
-        await visit.selectOption("[name=arch]", "aarch64");
+        await choose(Buffer.alloc(300000, 1), texts.wrong, "anderes.iso");
+        assert.ok(await isoButton.isDisabled(), "fremde Datei");
+        await choose(original.subarray(0, 300000), texts.short);
+        assert.ok(await isoButton.isDisabled(), "abgebrochener Download");
+        original.fill(7, 122880, 204800); // das veröffentlichte ISO bringt Vorgaben mit
+        await choose(original, texts.chosen);
         const [download] = await Promise.all([visit.waitForEvent("download"), isoButton.click()]);
-        assert.equal(download.suggestedFilename(), "tv-aarch64.iso");
+        assert.equal(download.suggestedFilename(), "tv-ready.iso");
+        assert.equal(await visit.textContent("[data-iso-status]"), texts.ready.replace("{name}", "tv-ready.iso"));
         const made = readFileSync(await download.path());
         assert.equal(made.length, original.length);
         assert.ok(made.subarray(0, 122880).equals(original.subarray(0, 122880)), "Original unverändert");
@@ -421,11 +430,8 @@ try {
         const setup = /"path":"\/etc\/streamcow\/setup\.env"[^}]*?base64,([A-Za-z0-9+/=]+)/.exec(config)?.[1] ?? "";
         assert.match(Buffer.from(target, "base64").toString(), /"path":"\/etc\/hostname"/);
         assert.ok(Buffer.from(setup, "base64").toString().includes(`ARGUMENTE='--host tv.example.org --tls letsencrypt --admin-port 9443${end}'`));
-        // Speicher nicht erreichbar: Meldung, Knopf bleibt nutzbar
-        await visit.unroute(isoFiles);
-        await visit.route(isoFiles, (r) => r.abort());
-        await isoButton.click();
-        await visit.waitForFunction(() => { const b = document.querySelector("[data-iso]"); return !b.disabled && document.querySelector("[data-iso-status]").textContent === b.dataset.failed; });
+        assert.ok(made.subarray(204800).equals(original.subarray(204800)), "Rest unverändert");
+        assert.ok(!(await isoButton.isDisabled()), "noch einmal mit anderen Angaben");
       }
     }
     // Proxmox-Container: kein Formular, nur Links zur neuesten Fassung

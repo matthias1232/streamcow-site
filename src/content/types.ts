@@ -213,7 +213,6 @@ export interface LandingContent {
       docs: string;
       vm: {
         needs: string;
-        arch: string;
         x86: string;
         arm: string;
         hostname: string;
@@ -235,9 +234,12 @@ export interface LandingContent {
         noKey: string;
         problems: Record<VmProblem, string>;
         download: string;
-        /** {p} = Prozent */
-        loading: string;
+        choose: string;
+        /** {name} = Dateiname */
+        chosen: string;
         ready: string;
+        wrong: string;
+        short: string;
         failed: string;
         about: string;
       };
@@ -282,7 +284,7 @@ export interface Platforms {
 export interface Step extends TextItem {
   code?: string;
   /** Platz für das Formular oder den damit gebauten Befehl. */
-  slot?: "form" | "command" | "iso" | "template";
+  slot?: "form" | "command" | "original" | "iso" | "template";
   /** Schritt nur für einen der Wege. */
   way?: "linux" | "vm" | "lxc";
 }

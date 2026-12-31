@@ -11,8 +11,8 @@ import { content, langNames, langs } from "./content";
 import { guideKeys, guideNav, guides, type GuideKey } from "./content/guides";
 import { mcpTools } from "./content/mcp-tools";
 import { contact, legal } from "./content/legal";
-import { counter, installFrom, isoBase, isoReady, released, repoUrl, templateBase, umamiId } from "./content/release";
-import { command, portNames, sourceUrl, ports } from "./installer";
+import { isoBase, isoReady, released, repoUrl, umamiId } from "./content/release";
+import { command, installUrl, portNames, sourceUrl, ports } from "./installer";
 import { mediaLang } from "./content/media";
 import { providerText } from "./content/provider-text";
 import { platformNames } from "./content/platforms";
@@ -662,7 +662,7 @@ function codeBox(code: string, copy: string, attrs = ""): string {
   return `<div class="code"${attrs}><pre tabindex="0"><code>${esc(code)}</code></pre><button class="copy" type="button" data-copy>${esc(copy)}</button></div>`;
 }
 
-/** Formular für Befehl und ISO; main.ts baut beides bei jeder Eingabe neu, vm.ts das ISO. */
+/** Formular für Befehl und ISO; main.ts baut den Befehl bei jeder Eingabe neu, vm.ts das ISO. */
 const plain = 'autocomplete="off" autocapitalize="none" spellcheck="false"';
 const vmShown = !released || isoReady;
 
@@ -679,13 +679,7 @@ function builderForm(c: LandingContent): string {
   }).join("");
   const vm = `<div class="wide group" data-way="vm">
       <p class="fine wide">${esc(v.needs)}</p>
-      <label>${esc(v.arch)}
-        <select name="arch" autocomplete="off">
-          <option value="x86_64" selected>${esc(v.x86)}</option>
-          <option value="aarch64">${esc(v.arm)}</option>
-        </select>
-      </label>
-      ${field("hostname", v.hostname, 'value="streamcow"')}
+      ${field("hostname", v.hostname, 'value="streamcow"', "", "wide")}
       <label class="wide">${esc(v.network)}
         <select name="network" autocomplete="off">
           <option value="dhcp" selected>${esc(v.dhcp)}</option>
@@ -750,7 +744,7 @@ const locked = (c: LandingContent): string =>
 
 function commandBox(c: LandingContent): string {
   const b = c.install.builder;
-  const from = installFrom(c.lang);
+  const from = installUrl;
   const code = command(null, c.lang, from);
   // Vor der Veröffentlichung nur zum Ansehen: Der Befehl und die Links liefen ins Leere.
   if (!released) return `<div class="code" data-command="${from}"><pre tabindex="0"><code>${esc(code)}</code></pre></div>${locked(c)}`;
@@ -758,12 +752,22 @@ function commandBox(c: LandingContent): string {
     <p class="fine"><a href="${sourceUrl}" rel="noopener">${esc(b.source)}</a> · <a href="${repoUrl}#readme" rel="noopener">${esc(b.docs)}</a></p>`;
 }
 
+/** Das ISO von GitHub, dahinter liegt immer die neueste Fassung. */
+function originalBox(c: LandingContent): string {
+  const v = c.install.builder.vm;
+  if (!released || !isoReady) return locked(c);
+  const link = (file: string, label: string) => `<a class="btn btn-primary" href="${isoBase}/${file}.iso" rel="noopener" data-original="${file}">${esc(label)}</a>`;
+  return `<p class="originals">${link("streamcow-vm", v.x86)}${link("streamcow-vm-arm", v.arm)}</p>`;
+}
+
+/** Heruntergeladenes ISO wählen und mit den Angaben neu speichern: GitHub lässt andere Websites Dateien nicht laden. */
 function isoBox(c: LandingContent): string {
   const v = c.install.builder.vm;
   if (!released || !isoReady) return `${locked(c)}<p class="fine">${esc(v.about)}</p>`;
-  return `<button class="btn btn-primary" type="button" data-iso="${isoBase}"${counter ? ` data-iso-counter="${counter}/${c.lang}"` : ""} data-loading="${esc(v.loading)}" data-ready="${esc(v.ready)}" data-failed="${esc(v.failed)}">${esc(v.download)}</button>
-    <progress class="iso-progress" max="1" value="0" hidden></progress>
-    <p class="fine" role="status" data-iso-status>${esc(v.about)}</p>`;
+  const say = { chosen: v.chosen, ready: v.ready, wrong: v.wrong, short: v.short, failed: v.failed };
+  return `<label class="file">${esc(v.choose)}<input type="file" accept=".iso" data-iso-file aria-describedby="iso-status"></label>
+    <p class="fine" role="status" id="iso-status" data-iso-status>${esc(v.about)}</p>
+    <button class="btn btn-primary" type="button" data-iso data-say="${esc(JSON.stringify(say))}" disabled>${esc(v.download)}</button>`;
 }
 
 /** Adressen des Proxmox-Templates. Sie bleiben gleich, dahinter liegt immer die neueste Fassung. */
@@ -771,7 +775,7 @@ function templateBox(c: LandingContent): string {
   const t = c.install.builder.template;
   const open = released && isoReady;
   const link = (file: string, label: string) => {
-    const url = `${templateBase}/${file}.tar.zst`;
+    const url = `${isoBase}/${file}.tar.zst`;
     // Vor der Veröffentlichung nur zum Ansehen, wie der Befehl.
     return `<div data-template="${file}"><strong>${esc(label)}</strong>${open ? codeBox(url, c.install.copy) : `<div class="code"><pre tabindex="0"><code>${esc(url)}</code></pre></div>`}</div>`;
   };
@@ -794,7 +798,7 @@ function wayChoice(c: LandingContent): string {
 
 function stepList(steps: Step[], c: LandingContent): string {
   const { copy } = c.install;
-  const slots = { form: builderForm, command: commandBox, iso: isoBox, template: templateBox };
+  const slots = { form: builderForm, command: commandBox, original: originalBox, iso: isoBox, template: templateBox };
   return `<ol class="install-steps">
     ${steps
       .filter((s) => vmShown || !s.way || s.way === "linux")

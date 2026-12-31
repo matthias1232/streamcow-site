@@ -1,7 +1,7 @@
 import "./style.css";
 import { check, command, portNames, serverArgs, type Choices } from "./installer";
 import { track } from "./stats";
-import type { Arch, VmOptions } from "./vm";
+import type { VmOptions } from "./vm";
 
 const root = document.documentElement;
 const KEY = "streamcow-theme";
@@ -70,7 +70,7 @@ if (builder && commandBox && commandText) {
   const copyButton = commandBox.querySelector<HTMLButtonElement>("[data-copy]");
   const isoButton = document.querySelector<HTMLButtonElement>("[data-iso]");
   let vm: typeof import("./vm") | undefined;
-  let building = false;
+  let iso: File | undefined;
 
   const value = (name: string): string => String(new FormData(builder).get(name) ?? "").trim();
   const isVm = (): boolean => !!document.querySelector("[data-ways] [value=vm]:checked");
@@ -108,7 +108,7 @@ if (builder && commandBox && commandText) {
     // Mit falschen Angaben gibt es nichts zu kopieren oder zu laden.
     commandBox.classList.toggle("off", !!wrong);
     if (copyButton) copyButton.disabled = !!wrong;
-    if (isoButton) isoButton.disabled = !!wrong || building || !vm;
+    if (isoButton) isoButton.disabled = !!wrong || !vm || !iso;
     commandText.textContent = wrong ? "…" : command(c, root.lang, commandBox.dataset.command ?? "");
   };
   builder.addEventListener("input", update);
@@ -144,41 +144,43 @@ if (builder && commandBox && commandText) {
     update();
   });
 
-  if (isoButton) {
+  document.querySelectorAll<HTMLAnchorElement>("[data-original]").forEach((a) =>
+    a.addEventListener("click", () => track(`ISO geladen: ${a.dataset.original === "streamcow-vm-arm" ? "ARM" : "Intel/AMD"}`)),
+  );
+  const isoFile = document.querySelector<HTMLInputElement>("[data-iso-file]");
+  if (isoButton && isoFile) {
     const status = document.querySelector<HTMLElement>("[data-iso-status]");
-    const bar = document.querySelector<HTMLProgressElement>(".iso-progress");
-    const say = (text = ""): void => {
-      if (status && status.textContent !== text) status.textContent = text;
+    const texts = JSON.parse(isoButton.dataset.say ?? "{}") as Record<string, string>;
+    const say = (what: string, name = ""): void => {
+      if (status) status.textContent = (texts[what] ?? "").replace("{name}", () => name);
     };
-    isoButton.addEventListener("click", async () => {
-      if (!vm) return;
-      const options = vmOptions();
-      const arch = value("arch") as Arch;
-      building = true;
+    isoFile.addEventListener("change", async () => {
+      const chosen = isoFile.files?.[0];
+      isoFile.value = ""; // dieselbe Datei lässt sich nach dem Ende des Downloads noch einmal wählen
+      if (!vm || !chosen) return;
+      iso = undefined;
       update();
-      if (bar) bar.hidden = false;
-      const gone = (): void => track(`ISO abgebrochen: ${arch}`);
-      window.addEventListener("pagehide", gone);
-      track(`ISO begonnen: ${arch}`);
+      const wrong = await vm.checkIso(chosen);
+      if (!wrong) iso = chosen;
+      say(wrong ?? "chosen", chosen.name);
+      update();
+    });
+    isoButton.addEventListener("click", async () => {
+      if (!vm || !iso) return;
+      const options = vmOptions();
       try {
-        const iso = await vm.buildIso(isoButton.dataset.iso ?? "", isoButton.dataset.isoCounter, arch, options, serverArgs(choices(), root.lang), (part) => {
-          if (bar) bar.value = part;
-          say(isoButton.dataset.loading?.replace("{p}", String(Math.floor(part * 100))));
-        });
         const link = document.createElement("a");
-        link.href = URL.createObjectURL(iso);
-        link.download = `${options.hostname}-${arch}.iso`;
+        link.href = URL.createObjectURL(await vm.buildIso(iso, options, serverArgs(choices(), root.lang)));
+        // Nicht wie das Original: Sonst liegen zwei gleich benannte Dateien im Ordner.
+        link.download = `${options.hostname}-ready.iso`;
         link.click();
-        window.setTimeout(() => URL.revokeObjectURL(link.href), 600_000);
-        say(isoButton.dataset.ready);
-        track(`ISO fertig: ${arch}`);
+        window.setTimeout(() => URL.revokeObjectURL(link.href), 3_600_000);
+        say("ready", link.download);
+        track("ISO mit Angaben erstellt");
       } catch {
-        say(isoButton.dataset.failed);
-        track(`ISO fehlgeschlagen: ${arch}`);
+        iso = undefined; // Datei verschoben oder gelöscht
+        say("failed");
       }
-      window.removeEventListener("pagehide", gone);
-      if (bar) bar.hidden = true;
-      building = false;
       update();
     });
   }
