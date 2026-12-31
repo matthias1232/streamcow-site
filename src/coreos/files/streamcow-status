@@ -124,7 +124,7 @@ mehrzeilig() { # erste Zeile mit Titel, die weiteren darunter
 }
 
 anzeigen() {
-  local ip name os version kopf farbe schritt netz adresse k basis kodi dienste laufen x virt nutzer wann ssh
+  local ip name os version kopf farbe schritt netz adresse k basis kodi dienste laufen x virt nutzer datei wann ssh
   local p_geraete p_admin p_telerising p_easyepg p_http echt zert le
   virt=$(systemd-detect-virt 2>/dev/null)
   os=$(sed -n 's/^OSTREE_VERSION=//p' /etc/os-release | tr -d "\"'")
@@ -160,7 +160,8 @@ anzeigen() {
   zeile Hostname "$(hostname)$([ "$name" = "$(hostname)" ] || [ "$name" = "$ip" ] || printf ', public name %s' "$name")"
   mehrzeilig Network "${netz:--}"
   if [ -z "$ip" ]; then zeile "" "${rot}No IP address. Is the network adapter connected?$aus"; fi
-  x=$(awk '$1 == "nameserver" { printf "%s%s", (n++ ? ", " : ""), $2 }' "$(ls /run/systemd/resolve/resolv.conf /etc/resolv.conf 2>/dev/null | head -n 1)" 2>/dev/null)
+  datei=/run/systemd/resolve/resolv.conf; [ -e "$datei" ] || datei=/etc/resolv.conf
+  x=$(awk '$1 == "nameserver" { printf "%s%s", (n++ ? ", " : ""), $2 }' "$datei" 2>/dev/null)
   zeile "" "Gateway $(ip -4 route show default 2>/dev/null | awk '{ g = $3 } END { print (g ? g : "-") }'), DNS ${x:--}"
   echo
   zeile "Web interface" "$fett""https://$adresse:$p_admin$aus$([ "$adresse" = "$name" ] || printf '   or https://%s:%s' "$name" "$p_admin")"
