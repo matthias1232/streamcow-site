@@ -308,12 +308,12 @@ try {
     const visit = await tab({ viewport: { width: 390, height: 800 }, acceptDownloads: true, timezoneId: "Europe/Vienna" });
     visit.on("pageerror", (e) => problems.push(String(e)));
     await visit.goto(url + path);
-    const links = await visit.$$eval("a[href*='github.com/matthias1232/streamcow']:not([href$='/streamcow-site']), a[href*='raw.githubusercontent.com']", (l) => l.length);
+    const links = await visit.$$eval("a[href*='github.com/matthias1232/streamcow']:not([href$='/streamcow-site'])", (l) => l.length);
     const open = (await visit.locator("[data-command] [data-copy]").count()) > 0;
     const vmWay = (await visit.locator("[data-ways]").count()) > 0;
     const isoButton = visit.locator("[data-iso]");
     const from = await visit.getAttribute("[data-command]", "data-command");
-    assert.ok(from === "https://raw.githubusercontent.com/matthias1232/streamcow/main/install.sh" || from.endsWith(`/${lang}/install.sh`), from);
+    assert.ok(from === "https://github.com/matthias1232/streamcow/releases/download/install/install.sh" || from.endsWith(`/${lang}/install.sh`), from);
     const base = `curl -fsSL ${from} | sudo sh`;
     const end = lang === "de" ? " --lang de" : "";
     const shown = () => visit.textContent("[data-command] code");
@@ -324,7 +324,10 @@ try {
       if (await isoButton.count()) assert.ok(await isoButton.isDisabled(), why);
     };
     const allowed = async (why) => assert.ok(!(await visit.isVisible("#builder-problem")), `${why}: ${await visit.textContent("#builder-problem")}`);
-    if (open) assert.ok(links >= 3);
+    if (open) {
+      assert.ok(links >= 3);
+      assert.equal(await visit.locator(`a[href="${from}"]`).count(), 0, "Links auf das Skript zählten als Download");
+    }
     else {
       assert.equal(links, 0, "vor der Veröffentlichung keine Links aufs Repo");
       await visit.waitForSelector(".note-soon strong", { state: "visible" }); // Abschnitte werden erst beim Zeigen berechnet
