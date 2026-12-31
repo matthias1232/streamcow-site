@@ -12,7 +12,7 @@ import { guideKeys, guideNav, guides, type GuideKey } from "./content/guides";
 import { mcpTools } from "./content/mcp-tools";
 import { contact, legal } from "./content/legal";
 import { counter, installFrom, isoBase, isoReady, released, repoUrl, umamiId } from "./content/release";
-import { command, installUrl, portNames, ports } from "./installer";
+import { command, portNames, sourceUrl, ports } from "./installer";
 import { mediaLang } from "./content/media";
 import { providerText } from "./content/provider-text";
 import { platformNames } from "./content/platforms";
@@ -742,7 +742,7 @@ function commandBox(c: LandingContent): string {
   // Vor der Veröffentlichung nur zum Ansehen: Der Befehl und die Links liefen ins Leere.
   if (!released) return `<div class="code" data-command="${from}"><pre tabindex="0"><code>${esc(code)}</code></pre></div>${locked(c)}`;
   return `${codeBox(code, c.install.copy, ` data-command="${from}"`)}
-    <p class="fine"><a href="${installUrl}" rel="noopener">${esc(b.source)}</a> · <a href="${repoUrl}#readme" rel="noopener">${esc(b.docs)}</a></p>`;
+    <p class="fine"><a href="${sourceUrl}" rel="noopener">${esc(b.source)}</a> · <a href="${repoUrl}#readme" rel="noopener">${esc(b.docs)}</a></p>`;
 }
 
 function isoBox(c: LandingContent): string {
