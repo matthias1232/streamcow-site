@@ -109,6 +109,7 @@ Si tienes Proxmox VE, un contenedor es lo más rápido. Necesita menos memoria q
 
 Conviene saber:
 
+- Nesting no es virtualización anidada. Solo permite contenedores dentro del contenedor, y StreamCow se compone de varios contenedores Docker. Sin esa opción no arranca. La virtualización anidada no hace falta.
 - ¿Poca memoria o un disco demasiado pequeño? La consola te dice qué cambiar. Después sigue sola.
 - La red, el nombre y la contraseña se ajustan en Proxmox y valen desde el siguiente inicio.
 - En la consola entras como `root`. Por SSH solo se puede con una clave que añadas al crear el contenedor.

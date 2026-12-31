@@ -109,6 +109,7 @@ Hast du Proxmox VE, ist ein Container der schnellste Weg. Er braucht weniger Spe
 
 Gut zu wissen:
 
+- „Nesting“ ist keine verschachtelte Virtualisierung. Es erlaubt nur Container im Container, und StreamCow besteht aus mehreren Docker-Containern. Ohne den Haken startet es nicht. Verschachtelte Virtualisierung brauchst du nicht.
 - Zu wenig Speicher oder eine zu kleine Platte? Die Konsole sagt, was du ändern musst. Danach geht es von selbst weiter.
 - Netzwerk, Name und Kennwort stellst du in Proxmox ein, sie gelten ab dem nächsten Start.
 - An der Konsole meldest du dich als `root` an. Per SSH geht das nur mit einem Schlüssel, den du beim Erstellen hinterlegst.

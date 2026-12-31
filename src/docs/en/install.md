@@ -109,6 +109,7 @@ If you have Proxmox VE, a container is the quickest way. It needs less memory th
 
 Good to know:
 
+- “Nesting” is not nested virtualization. It only allows containers inside the container, and StreamCow consists of several Docker containers. Without it StreamCow does not start. You do not need nested virtualization.
 - Not enough memory, or the disk is too small? The console tells you what to change. Setup then continues by itself.
 - Network, name and password are set in Proxmox and apply from the next start.
 - On the console you sign in as `root`. Over SSH this only works with a key you add when creating the container.
