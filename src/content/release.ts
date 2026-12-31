@@ -19,9 +19,9 @@ export const isoBase = process.env.ISO_BASE ?? "https://iso.streamcow.org";
 
 /**
  * Seitenstatistik mit Umami Cloud: Website-ID aus dem Umami-Konto (Region EU). Leer = kein Banner,
- * keine Statistik. Gesendet wird erst nach der Zustimmung (src/stats.ts). Vorschau: UMAMI_ID=<id>
+ * keine Statistik. Gesendet wird erst nach der Zustimmung (src/stats.ts). Ohne Statistik bauen: UMAMI_ID= npm run build
  */
-export const umamiId = process.env.UMAMI_ID ?? "";
+export const umamiId = process.env.UMAMI_ID ?? "b739536d-4e5c-427c-91b1-f8d114563910";
 
 /**
  * Download-Zähler, z. B. https://get.streamcow.org (streamcow: tools/downloads). Leer = Skript und

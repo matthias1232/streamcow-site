@@ -10,7 +10,7 @@ import { resolve } from "node:path";
 import { content, langNames, langs } from "./content";
 import { guideKeys, guideNav, guides, type GuideKey } from "./content/guides";
 import { mcpTools } from "./content/mcp-tools";
-import { contact, legal, legalReady } from "./content/legal";
+import { contact, legal } from "./content/legal";
 import { counter, installFrom, isoBase, isoReady, released, repoUrl, umamiId } from "./content/release";
 import { command, installUrl, portNames, ports } from "./installer";
 import { mediaLang } from "./content/media";
@@ -912,7 +912,7 @@ export function footer(c: LandingContent, base: string, path?: PathOf): string {
         .join("")}</p>
       <p>${esc(f.disclaimer)}</p>
       <p>${esc(f.privacy)}</p>
-      ${legalReady ? `<p class="footer-legal">${legalLinks(c, base)}</p>` : ""}
+      <p class="footer-legal">${legalLinks(c, base)}</p>
       <p>${langLinks(c, base, " · ", path)}</p>
     </div>
   </div>
@@ -923,7 +923,7 @@ function legalLinks(c: LandingContent, base: string): string {
   const l = legal[c.lang];
   const page = legalPath(c.lang, base);
   return [
-    `<a href="${page}#${l.imprint.id}">${esc(l.imprint.title)}</a>`,
+    `<a href="${page}#${l.who.id}">${esc(l.who.title)}</a>`,
     `<a href="${page}">${esc(l.privacy)}</a>`,
     ...(umamiId ? [`<button class="link" type="button" data-consent-open hidden>${esc(l.consent.settings)}</button>`] : []),
   ].join(" · ");
@@ -945,17 +945,21 @@ function consent(c: LandingContent, base: string): string {
 
 export const legalPath = (lang: Lang, base: string): string => `${pagePath(lang, base)}${legal[lang].slug}/`;
 
-/** Impressum und Datenschutz */
+/** Kontakt oder Impressum, und Datenschutz */
 export function legalPage(c: LandingContent, base: string): string {
   const l = legal[c.lang];
   const lines = [contact.name, ...contact.address].map(esc).join("<br>");
-  const who = `<p>${lines}</p><p>${esc(l.email)}: <a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></p>`;
+  const found = [[profiles.linkedin, "LinkedIn"], [profiles.github, "GitHub"], [profiles.x, "X (Twitter)"]]
+    .filter(([url]) => url)
+    .map(([url, text]) => `<a href="${url}" rel="me noopener">${text}</a>`)
+    .join(" · ");
+  const who = `<p>${lines}</p><p>${esc(l.email)}: <a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></p><p>${found}</p>`;
   return `${header(c, base, false, (x) => legalPath(x, base))}
 <main id="main" class="guide legal">
   <article class="wrap">
     <p class="crumbs"><a href="${pagePath(c.lang, base)}">${esc(guideNav[c.lang].home)}</a> › ${esc(l.h1)}</p>
     <h1>${esc(l.h1)}</h1>
-    <section id="${l.imprint.id}"><h2>${esc(l.imprint.title)}</h2><p>${esc(l.imprint.body)}</p>${who}</section>
+    <section id="${l.who.id}"><h2>${esc(l.who.title)}</h2><p>${esc(l.who.body)}</p>${who}</section>
     <section><h2>${esc(l.privacy)}</h2><p>${esc(l.controller)}</p></section>
     ${l.sections
       .map(

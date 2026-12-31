@@ -231,9 +231,9 @@ try {
     assert.equal(me, new URL(url).pathname + { en: "about/", de: "de/ueber-mich/", es: "es/sobre-mi/" }[lang]);
     for (const at of [".hero", "#install", ".footer-me"]) assert.ok((await page.locator(`${at} a[href^="https://buymeacoffee.com/"]`).count()) > 0, `${at}: Buy Me a Coffee`);
     assert.equal(await page.$$eval('a[href=""]', (l) => l.length), 0);
-    // Impressum und Datenschutz, sobald die Kontaktdaten eingetragen sind
+    // Kontakt und Datenschutz
     const legal = await page.$$eval(".footer-legal a", (l) => [...new Set(l.map((a) => a.pathname))]);
-    if (await page.locator("[data-consent]").count()) assert.deepEqual(legal, [new URL(url).pathname + { en: "privacy/", de: "de/datenschutz/", es: "es/privacidad/" }[lang]]);
+    assert.deepEqual(legal, [new URL(url).pathname + { en: "privacy/", de: "de/datenschutz/", es: "es/privacidad/" }[lang]]);
     await page.close();
     console.log(`ok: ${url}${path}`);
 

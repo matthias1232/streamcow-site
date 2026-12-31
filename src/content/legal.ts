@@ -1,16 +1,17 @@
+import { developer } from "./about";
 import { counter, isoReady, umamiId } from "./release";
 import type { Lang } from "./types";
 
 /**
- * Anbieter der Seite, öffentlich sichtbar in Impressum und Datenschutz. Solange etwas fehlt, gibt es die
- * Seite und ihre Links nicht, und Statistik und Zähler lassen sich nicht einschalten (der Build bricht ab).
- * Vorschau: CONTACT="Name|Straße 1|12345 Ort|mail@example.org"
+ * Anbieter der Seite, öffentlich sichtbar. Ohne Anschrift heißt der Abschnitt „Kontakt“; steht sie in
+ * address (eine Zeile je Eintrag), wird daraus ein Impressum nach § 5 DDG.
  */
-const preview = process.env.CONTACT?.split("|");
-export const contact: { name: string; address: string[]; email: string } = preview
-  ? { name: preview[0] ?? "", address: preview.slice(1, -1), email: preview.at(-1) ?? "" }
-  : { name: "", address: [], email: "" };
-export const legalReady = !!contact.name && contact.address.length > 0 && contact.email.includes("@");
+export const contact: { name: string; address: string[]; email: string } = {
+  name: developer,
+  address: [],
+  email: "matthias.1232@gmail.com",
+};
+const imprint = contact.address.length > 0;
 
 interface Section {
   title: string;
@@ -24,7 +25,7 @@ export interface Legal {
   title: string;
   description: string;
   h1: string;
-  imprint: { id: string; title: string; body: string };
+  who: { id: string; title: string; body: string };
   privacy: string;
   email: string;
   controller: string;
@@ -44,13 +45,13 @@ const when = (on: unknown, ...sections: Section[]): Section[] => (on ? sections 
 export const legal: Record<Lang, Legal> = {
   de: {
     slug: "datenschutz",
-    title: "Impressum und Datenschutz – StreamCow",
+    title: `${imprint ? "Impressum" : "Kontakt"} und Datenschutz – StreamCow`,
     description: "Wer für streamcow.org verantwortlich ist, welche Daten die Seite verarbeitet, wozu das nötig ist und wie du eine Einwilligung widerrufst.",
-    h1: "Impressum und Datenschutz",
-    imprint: { id: "impressum", title: "Impressum", body: "Angaben gemäß § 5 DDG:" },
+    h1: `${imprint ? "Impressum" : "Kontakt"} und Datenschutz`,
+    who: imprint ? { id: "impressum", title: "Impressum", body: "Angaben gemäß § 5 DDG:" } : { id: "kontakt", title: "Kontakt", body: "StreamCow und diese Website sind ein Projekt von:" },
     privacy: "Datenschutz",
     email: "E-Mail",
-    controller: "Verantwortlich für die Datenverarbeitung auf dieser Website ist die im Impressum genannte Person.",
+    controller: "Verantwortlich für die Datenverarbeitung auf dieser Website ist die oben genannte Person.",
     consent: {
       title: "Darf StreamCow mitzählen?",
       body: "Die Statistik zeigt, welche Seiten und Abschnitte gelesen und welche Knöpfe benutzt werden. Dafür gehen Daten an Umami, einen Dienst aus den USA. Gespeichert wird in der EU, einzelne technische Daten auch in den USA. Notwendig ist das nicht. Deine Wahl änderst du jederzeit unten auf jeder Seite.",
@@ -116,13 +117,13 @@ export const legal: Record<Lang, Legal> = {
   },
   en: {
     slug: "privacy",
-    title: "Legal notice and privacy – StreamCow",
+    title: `${imprint ? "Legal notice" : "Contact"} and privacy – StreamCow`,
     description: "Who is responsible for streamcow.org, which data the site processes, why that is necessary and how to withdraw your consent at any time.",
-    h1: "Legal notice and privacy",
-    imprint: { id: "legal-notice", title: "Legal notice", body: "Information according to section 5 of the German Digital Services Act (DDG):" },
+    h1: `${imprint ? "Legal notice" : "Contact"} and privacy`,
+    who: imprint ? { id: "legal-notice", title: "Legal notice", body: "Information according to section 5 of the German Digital Services Act (DDG):" } : { id: "contact", title: "Contact", body: "StreamCow and this website are a project by:" },
     privacy: "Privacy",
     email: "Email",
-    controller: "The person named in the legal notice is the controller for data processing on this website.",
+    controller: "The person named above is the controller for data processing on this website.",
     consent: {
       title: "May StreamCow count your visit?",
       body: "Statistics show which pages and sections people read and which buttons they use. For this, data is sent to Umami, a service from the USA. It is stored in the EU; some technical data is also processed in the USA. This is not necessary to use the site. You can change your choice at the bottom of every page.",
@@ -188,13 +189,13 @@ export const legal: Record<Lang, Legal> = {
   },
   es: {
     slug: "privacidad",
-    title: "Aviso legal y privacidad – StreamCow",
+    title: `${imprint ? "Aviso legal" : "Contacto"} y privacidad – StreamCow`,
     description: "Quién es responsable de streamcow.org, qué datos trata el sitio, para qué hacen falta y cómo puedes retirar tu consentimiento en cualquier momento.",
-    h1: "Aviso legal y privacidad",
-    imprint: { id: "aviso-legal", title: "Aviso legal", body: "Información según el artículo 5 de la ley alemana de servicios digitales (DDG):" },
+    h1: `${imprint ? "Aviso legal" : "Contacto"} y privacidad`,
+    who: imprint ? { id: "aviso-legal", title: "Aviso legal", body: "Información según el artículo 5 de la ley alemana de servicios digitales (DDG):" } : { id: "contacto", title: "Contacto", body: "StreamCow y este sitio web son un proyecto de:" },
     privacy: "Privacidad",
     email: "Correo electrónico",
-    controller: "La persona indicada en el aviso legal es responsable del tratamiento de datos en este sitio web.",
+    controller: "La persona indicada arriba es responsable del tratamiento de datos en este sitio web.",
     consent: {
       title: "¿Puede StreamCow contar tu visita?",
       body: "Las estadísticas muestran qué páginas y secciones se leen y qué botones se usan. Para ello se envían datos a Umami, un servicio de EE. UU. Se guardan en la UE; algunos datos técnicos también se tratan en EE. UU. No es necesario para usar el sitio. Puedes cambiar tu elección al final de cada página.",
