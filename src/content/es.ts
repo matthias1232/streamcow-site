@@ -1,4 +1,4 @@
-import { isoReady, released } from "./release";
+import { isoReady, released, umamiId } from "./release";
 import { ifLikely, platformNames, usedOn } from "./platforms";
 import type { LandingContent } from "./types";
 
@@ -44,6 +44,21 @@ const es: LandingContent = {
     devices: `El plugin de Kodi ya se usa en ${usedOn("es")}.`,
     imageAlt: "Una vaca marrón y blanca, de noche en un prado con flores, contempla un arco de televisores encendidos en el cielo.",
     assistant: { text: "Nuevo: tu asistente de IA lo configura todo.", link: "Ver cómo" },
+  },
+  api: {
+    title: "Todo funciona también con la API.",
+    lead: "La interfaz web y tu asistente de IA usan la misma API abierta. Lo que ajustas allí también lo puedes controlar desde tus propios scripts y programas.",
+    shots: [
+      { img: "api-swagger", title: "Swagger UI: pruébalo al momento", body: "Abre una función, introduce los valores y ejecútala.", alt: "Swagger UI de StreamCow: la función «Grabar un temporizador ahora» abierta, con un campo de entrada, el botón azul «Ejecutar» y una respuesta de ejemplo." },
+      { img: "api-redoc", title: "ReDoc: para consultar con calma", body: "Con buscador y ejemplos listos para copiar.", alt: "ReDoc de StreamCow: a la izquierda las secciones, en el centro la función «Grabar un temporizador ahora» y a la derecha ejemplos para cURL, Python, JavaScript y otros lenguajes." },
+    ],
+    points: [
+      { title: "Ya viene incluido", body: "Swagger UI y ReDoc se cargan desde tu propio servidor y funcionan sin internet. Están en español, inglés y alemán." },
+      { title: "Ejemplos para 14 lenguajes y herramientas", body: "Desde cURL y Bash hasta Python, JavaScript, PHP, Go y PowerShell. La dirección de tu servidor ya aparece puesta." },
+      { title: "Estándar abierto", body: "Toda la API está descrita con OpenAPI 3.1. Descarga el archivo y genera un cliente para tu lenguaje." },
+      { title: "Solo con sesión iniciada", body: "La API forma parte de la administración. Sin iniciar sesión no hay acceso, y cada persona solo puede hacer lo que permite su rol." },
+    ],
+    docs: "Más sobre la API en la documentación",
   },
   demo: {
     title: "Anda, haz un poco de zapping.",
@@ -905,7 +920,7 @@ const es: LandingContent = {
           body: "Plantilla lista, en marcha en tres pasos",
         },
       },
-      template: { x86: "Intel/AMD", arm: "ARM", failed: "Ahora mismo no se puede cargar el enlace. Inténtalo más tarde." },
+      template: { x86: "Intel/AMD", arm: "ARM" },
       host: "Dirección del servidor",
       hostHint: "Dominio o dirección IP. Si lo dejas vacío, se detecta la dirección IP.",
       tls: "Certificado",
@@ -1018,8 +1033,9 @@ const es: LandingContent = {
     disclaimer:
       "StreamCow es un proyecto independiente, sin relación con Tvheadend, Kodi, Plex ni ningún proveedor de TV. Los nombres y marcas pertenecen a sus dueños. StreamCow no ofrece canales ni contenidos. Las imágenes de vacas están generadas con IA; las capturas de pantalla son reales, con canales inventados.",
     privacy:
-      "Este sitio no usa cookies ni carga nada de terceros. Está alojado en GitHub Pages; GitHub procesa datos técnicos de acceso, como tu dirección IP." +
-      (isoReady ? " La ISO de la máquina virtual y la plantilla para Proxmox vienen de nuestro almacenamiento en Cloudflare, solo cuando las descargas. Lo que escribes en el formulario no sale de tu navegador." : ""),
+      (umamiId ? "Solo hay estadísticas si las aceptas. El sitio está alojado" : "Este sitio no usa cookies ni carga nada de terceros. Está alojado") +
+      " en GitHub Pages; GitHub procesa datos técnicos de acceso, como tu dirección IP." +
+      (isoReady ? " La ISO de la máquina virtual viene de nuestro almacenamiento en Cloudflare, solo cuando la descargas. Lo que escribes en el formulario no sale de tu navegador." : ""),
   },
   notFound: {
     title: "Este prado está vacío.",

@@ -80,8 +80,11 @@ if [ -n "$pw" ]; then
 fi
 rm -f "$ausgabe"
 rm -f /run/streamcow-schritt
-# Schlaegt das fehl, versucht es streamcow-nightly wieder, sobald es Internet gibt.
-[ "$(systemd-detect-virt)" = lxc ] || /usr/local/bin/streamcow-nightly gast "$OFFLINE/gast.tar" ||
-  echo "open-vm-tools and qemu-guest-agent: trying again later"
+# Schlaegt das fehl oder geht der Strom weg, bevor CoreOS die Pakete festschreibt, versucht es streamcow-nightly wieder.
+if [ "$(systemd-detect-virt)" != lxc ]; then
+  # Zweiter Name fuer dieselbe Datei: Das Original gehoert zu SHA256SUMS, falls die Einrichtung noch einmal beginnt.
+  if [ -e "$OFFLINE/gast.tar" ]; then ln -f "$OFFLINE/gast.tar" /var/lib/streamcow-gast.tar; fi
+  /usr/local/bin/streamcow-nightly gast || echo "open-vm-tools and qemu-guest-agent: trying again later"
+fi
 touch /var/lib/streamcow-setup.done
 rm -rf "$OFFLINE"

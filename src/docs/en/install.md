@@ -101,9 +101,23 @@ Good to know:
 
 If you have Proxmox VE, a container is the quickest way. It needs less memory than a VM and runs Fedora CoreOS too.
 
-> [!NOTE] The link to the template on the [home page](home#install) is unlocked as soon as it is available.
+Address of the template for Intel/AMD:
 
-1. On the [home page](home#install) choose the Proxmox container and copy the link. In Proxmox open a storage such as `local`, then “CT Templates” and “Download from URL”.
+```text
+https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.tar.zst
+```
+
+For ARM:
+
+```text
+https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox-arm.tar.zst
+```
+
+It stays the same and always leads to the latest version.
+
+> [!NOTE] The download will work once StreamCow is released.
+
+1. In Proxmox open a storage such as `local`, then “CT Templates” and “Download from URL”. Paste the address, click “Query URL” and then “Download”.
 2. Click “Create CT” and choose a name, a password and the template. A 32 GB disk, 2 cores and 4096 MB of memory are a good choice. Leave “Unprivileged container” and “Nesting” ticked.
 3. Start the container and open its console. After a few minutes it shows the address and the password for `admin`.
 

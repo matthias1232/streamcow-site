@@ -7,13 +7,14 @@
 #   streamcow-nightly nachholen   alle zehn Minuten: nur, was noch nie oder seit drei Tagen nicht geklappt hat.
 #                                 So wird ein offline installiertes System aktuell, sobald es Internet hat.
 #   streamcow-nightly compose     nur Docker Compose in der Fassung unten holen
-#   streamcow-nightly gast [gast.tar]   nur open-vm-tools und qemu-guest-agent installieren, mit Archiv (vom ISO)
+#   streamcow-nightly gast              nur open-vm-tools und qemu-guest-agent installieren, mit $GAST (vom ISO)
 #                                       ohne Internet
 set -uo pipefail
 . /etc/streamcow/setup.env
 export TZ="$ZEITZONE"
 DIR=/opt/streamcow
 GUT=/var/lib/streamcow-updates
+GAST=/var/lib/streamcow-gast.tar
 FEDORA="https://updates.coreos.fedoraproject.org/v1/graph?basearch=$(uname -m)&stream=stable&rollout_wariness=0"
 
 # Auch coreos/offline.sh liest Fassung und Pruefsummen von hier.
@@ -38,20 +39,27 @@ compose() (
 # open-vm-tools fuer VMware, qemu-guest-agent fuer Proxmox und QEMU. Jeder startet nur dort, wo er hingehoert. Beide
 # bleiben gewoehnliche Pakete von Fedora: CoreOS erneuert sie bei jedem Systemupdate mit.
 gast() (
-  rpm -q --quiet open-vm-tools qemu-guest-agent && exit 0
+  if rpm -q --quiet open-vm-tools qemu-guest-agent; then
+    # Dauerhaft wird ein Paket erst beim naechsten ordentlichen Herunterfahren. Geht vorher der Strom weg, fehlt es
+    # wieder: Das Archiv bleibt, bis das gestartete System die Pakete selbst mitbringt.
+    if [ -e "$GAST" ] && rpm-ostree status --json |
+      jq -e '.deployments[] | select(.booted) | ."requested-packages" // [] | contains(["open-vm-tools", "qemu-guest-agent"])' >/dev/null; then rm -f "$GAST"; fi
+    exit 0
+  fi
   archiv=/run/streamcow-gast
-  if [ -s "${1:-}" ]; then
+  fedora_da() { curl -fsS -m 20 -o /dev/null "$FEDORA" 2>/dev/null; }
+  if [ -s "$GAST" ]; then
     # Solange nur die Paketquelle vom ISO: Ohne Internet haengt rpm-ostree sonst an denen von Fedora fest. Es liest
     # sie nicht aus /usr, sondern aus dem Ordner des laufenden Systems. Ein Mount ueberlebt keinen Abbruch.
     quellen=$(rpm-ostree status --json | jq -r '.deployments[] | select(.booted) | "/ostree/deploy/\(.osname)/deploy/\(.checksum).\(.serial)"')/usr/share/dnf5/repos.d
     trap 'umount "$quellen"; rm -rf "$archiv"' EXIT
-    mkdir -p "$archiv/quellen" && tar xf "$1" -C "$archiv" --no-same-owner
+    mkdir -p "$archiv/quellen" && tar xf "$GAST" -C "$archiv" --no-same-owner
     # shellcheck disable=SC2016  # ersetzt rpm-ostree
     printf '[streamcow-iso]\nname=StreamCow ISO\nbaseurl=file://%s\ngpgcheck=1\ngpgkey=%s\n' "$archiv" \
       'file:///usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-$releasever-$basearch' >"$archiv/quellen/streamcow-iso.repo"
     restorecon -R "$archiv"
     mount --bind "$archiv/quellen" "$quellen" || exit 1
-  fi
+  else fedora_da || exit 1; fi
   if timeout 900 rpm-ostree install -y --apply-live --idempotent --allow-inactive open-vm-tools qemu-guest-agent >/dev/null; then
     systemctl enable -q --now vmtoolsd.service vgauthd.service
     # Ohne das Geraet (Agent in Proxmox ausgeschaltet) wuerde der Start darauf warten. Kommt es spaeter, startet udev ihn.
@@ -60,6 +68,8 @@ gast() (
     echo "open-vm-tools und qemu-guest-agent: installiert"
   else
     rpm-ostree cancel >/dev/null 2>&1
+    # Passt das Archiv nicht mehr zu CoreOS, kommen die Pakete beim naechsten Mal von Fedora.
+    if fedora_da; then rm -f "$GAST"; fi
     exit 1
   fi
 )
@@ -106,7 +116,6 @@ streamcow() {
     rm -f "$n.neu"
   done
   systemctl try-restart streamcow-status
-  container || gast || echo "open-vm-tools und qemu-guest-agent: fehlgeschlagen, naechstes Mal wieder"
   docker image prune -f >/dev/null
 }
 
@@ -210,13 +219,16 @@ container_probe() {
   fi
 }
 
+gast_nachholen() { container || gast || echo "open-vm-tools und qemu-guest-agent: fehlgeschlagen, naechstes Mal wieder"; }
+
 nacht() {
   ende=$(($(date +%s) + ${FENSTER_MINUTEN:-120} * 60))
-  passwort_weg; streamcow
+  passwort_weg; gast_nachholen; streamcow
   if container; then container_coreos; else coreos nacht; fi
 }
 nachholen() {
   ende=$(($(date +%s) + ${NACHHOLEN_MINUTEN:-30} * 60))
+  gast_nachholen
   if faellig streamcow; then streamcow; fi
   if container; then
     container_probe
@@ -227,7 +239,7 @@ nachholen() {
 # Als Funktionen eingelesen: Das Skript darf sich selbst ersetzen.
 main() {
   if [ "${1:-}" = compose ]; then compose; exit; fi
-  if [ "${1:-}" = gast ]; then gast "${2:-}"; exit; fi
+  if [ "${1:-}" = gast ]; then gast; exit; fi
   exec 9>/run/streamcow-nightly.lock
   if [ "${1:-}" = nachholen ]; then flock -n 9 || exit 0; nachholen
   else flock 9; nacht; fi

@@ -1,4 +1,4 @@
-import { isoReady, released } from "./release";
+import { isoReady, released, umamiId } from "./release";
 import { ifLikely, platformNames, usedOn } from "./platforms";
 import type { LandingContent } from "./types";
 
@@ -44,6 +44,21 @@ const en: LandingContent = {
     devices: `The Kodi plugin is in use on ${usedOn("en")}.`,
     imageAlt: "A brown and white cow stands in a flower meadow at night, looking up at an arc of glowing televisions in the sky.",
     assistant: { text: "New: your AI assistant sets everything up.", link: "See how" },
+  },
+  api: {
+    title: "Everything works through the API, too.",
+    lead: "The web interface and your AI assistant use the same open API. Whatever you set there, you can also control from your own scripts and programs.",
+    shots: [
+      { img: "api-swagger", title: "Swagger UI: try it right away", body: "Open a function, enter values, execute.", alt: "StreamCow’s Swagger UI: the function “Record a timer now” is open, with an input field, a blue Execute button and an example response." },
+      { img: "api-redoc", title: "ReDoc: read up in peace", body: "With search and ready-made examples to copy.", alt: "StreamCow’s ReDoc: sections on the left, the function “Record a timer now” in the middle, examples for cURL, Python, JavaScript and more languages on the right." },
+    ],
+    points: [
+      { title: "Built in", body: "Swagger UI and ReDoc come from your own server and work without internet access. They are available in English, German and Spanish." },
+      { title: "Examples for 14 languages and tools", body: "From cURL and Bash to Python, JavaScript, PHP, Go and PowerShell. Your server’s address is already filled in." },
+      { title: "Open standard", body: "The whole API is described with OpenAPI 3.1. Download the file and generate a client for your language." },
+      { title: "Sign-in required", body: "The API is part of the administration. Without signing in there is no access, and everyone can only do what their role allows." },
+    ],
+    docs: "More about the API in the documentation",
   },
   demo: {
     title: "Go on, flip through the channels.",
@@ -1617,7 +1632,7 @@ const en: LandingContent = {
           body: "Ready-made template, running in three steps",
         },
       },
-      template: { x86: "Intel/AMD", arm: "ARM", failed: "The link cannot be loaded right now. Please try again later." },
+      template: { x86: "Intel/AMD", arm: "ARM" },
       host: "Server address",
       hostHint: "Domain or IP address. Leave empty to detect the IP address.",
       tls: "Certificate",
@@ -1730,8 +1745,9 @@ const en: LandingContent = {
     disclaimer:
       "StreamCow is an independent project, not affiliated with Tvheadend, Kodi, Plex or any TV provider. Names and trademarks belong to their owners. StreamCow does not provide channels or content. The cow pictures are AI-generated; the screenshots are real, with made-up channels.",
     privacy:
-      "This site sets no cookies and loads nothing from third parties. It is hosted on GitHub Pages; GitHub processes technical access data such as your IP address." +
-      (isoReady ? " The ISO for the ready-made VM and the template for Proxmox come from our storage at Cloudflare, only when you download them. What you enter in the form never leaves your browser." : ""),
+      (umamiId ? "Statistics are only collected if you agree. The site is hosted" : "This site sets no cookies and loads nothing from third parties. It is hosted") +
+      " on GitHub Pages; GitHub processes technical access data such as your IP address." +
+      (isoReady ? " The ISO for the ready-made VM comes from our storage at Cloudflare, only when you download it. What you enter in the form never leaves your browser." : ""),
   },
   notFound: {
     title: "This field is empty.",

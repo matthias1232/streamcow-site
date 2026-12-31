@@ -101,9 +101,23 @@ Conviene saber:
 
 Si tienes Proxmox VE, un contenedor es lo más rápido. Necesita menos memoria que una máquina virtual y también usa Fedora CoreOS.
 
-> [!NOTE] El enlace a la plantilla se activará en la [página de inicio](home#install) en cuanto esté disponible.
+Dirección de la plantilla para Intel/AMD:
 
-1. En la [página de inicio](home#install) elige el contenedor de Proxmox y copia el enlace. En Proxmox abre un almacenamiento, por ejemplo `local`, ve a las plantillas CT y elige la descarga desde URL (Download from URL).
+```text
+https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.tar.zst
+```
+
+Para ARM:
+
+```text
+https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox-arm.tar.zst
+```
+
+No cambia y siempre lleva a la última versión.
+
+> [!NOTE] La descarga funcionará cuando se publique StreamCow.
+
+1. En Proxmox abre un almacenamiento, por ejemplo `local`, ve a las plantillas CT y elige la descarga desde URL (Download from URL). Pega la dirección, consulta la URL y descarga.
 2. Crea el contenedor (Create CT) con un nombre, una contraseña y la plantilla. Van bien 32 GB de disco, 2 núcleos y 4096 MB de memoria. Deja marcados el modo sin privilegios (Unprivileged) y Nesting.
 3. Inicia el contenedor y abre su consola. A los pocos minutos muestra la dirección y la contraseña de `admin`.
 

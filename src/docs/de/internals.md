@@ -53,7 +53,24 @@ Darum lassen sich solche Sender nicht aufnehmen, und Geräte ohne Widevine könn
 
 ## API
 
-Die Beschreibung aller Endpunkte liegt auf deinem Server unter `https://<server>:8443/docs`. Anfragen von dort laufen mit deiner Anmeldung und ändern echte Daten.
+Die Verwaltung im Browser arbeitet selbst über diese API. Alles, was du dort einstellst, geht deshalb auch aus eigenen Skripten.
+
+Die Beschreibung aller Endpunkte liegt auf deinem Server unter `https://<server>:8443/docs`, auf Deutsch, Englisch und Spanisch:
+
+- **Swagger UI:** zum Ausprobieren. Anfragen von dort laufen mit deiner Anmeldung und ändern echte Daten.
+- **ReDoc:** zum Nachlesen, mit Suche und fertigen Beispielen für 14 Sprachen und Werkzeuge.
+- **OpenAPI-Datei:** die Beschreibung nach OpenAPI 3.1 zum Herunterladen, etwa um einen Client zu erzeugen.
+
+Skripte melden sich einmal an und schicken das Token bei jeder Anfrage mit:
+
+```bash
+export STREAMCOW_TOKEN=$(curl -fsS https://SERVER:8443/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username": "admin", "password": "…"}' | jq -r .access_token)
+curl -fsS https://SERVER:8443/api/channels -H "Authorization: Bearer $STREAMCOW_TOKEN"
+```
+
+Das Token gilt 15 Minuten, `POST /api/auth/refresh` erneuert es. Bei einem selbst signierten Zertifikat muss der Aufrufer ihm vertrauen, bei curl mit `--cacert`.
 
 ## Daten importieren
 

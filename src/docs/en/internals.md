@@ -53,7 +53,24 @@ That is why such channels cannot be recorded, and why devices without Widevine c
 
 ## API
 
-All endpoints are described on your server at `https://<server>:8443/docs`. Requests from there use your login and change real data.
+The web interface itself works through this API. Everything you set there can therefore also be done from your own scripts.
+
+All endpoints are described on your server at `https://<server>:8443/docs`, in English, German and Spanish:
+
+- **Swagger UI:** for trying things out. Requests from there use your login and change real data.
+- **ReDoc:** for reading up, with search and ready-made examples for 14 languages and tools.
+- **OpenAPI file:** the OpenAPI 3.1 description to download, for example to generate a client.
+
+Scripts sign in once and send the token with every request:
+
+```bash
+export STREAMCOW_TOKEN=$(curl -fsS https://SERVER:8443/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username": "admin", "password": "…"}' | jq -r .access_token)
+curl -fsS https://SERVER:8443/api/channels -H "Authorization: Bearer $STREAMCOW_TOKEN"
+```
+
+The token is valid for 15 minutes, `POST /api/auth/refresh` renews it. With a self-signed certificate the caller has to trust it, in curl with `--cacert`.
 
 ## Importing data
 

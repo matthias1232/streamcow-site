@@ -2,7 +2,10 @@
  * Baut den Installationsbefehl. Läuft beim Bauen der Seite (Startwert) und im Browser (Formular).
  * Nichts wird übertragen. Optionen und Regeln wie in install.sh (Repo streamcow).
  */
-export const installUrl = "https://raw.githubusercontent.com/matthias1232/streamcow/main/install.sh";
+/** Festes Release: Nur dort zählt GitHub die Downloads (streamcow: tools/install-release.sh). */
+export const installUrl = "https://github.com/matthias1232/streamcow/releases/download/install/install.sh";
+/** Zum Ansehen, zählt nicht mit */
+export const sourceUrl = "https://github.com/matthias1232/streamcow/blob/main/install.sh";
 
 /** Ports: Feldname = Option von install.sh. */
 export const ports = { port: 443, "admin-port": 8443, "telerising-port": 5000, "easyepg-port": 4000 } as const;
@@ -53,7 +56,7 @@ export function serverArgs(c: Choices | null, lang: string): string[] {
   return args;
 }
 
-export function command(c: Choices | null, lang: string): string {
+export function command(c: Choices | null, lang: string, from: string): string {
   const args = serverArgs(c, lang);
-  return `curl -fsSL ${installUrl} | sudo sh${args.length ? ` -s -- ${args.join(" ")}` : ""}`;
+  return `curl -fsSL ${from} | sudo sh${args.length ? ` -s -- ${args.join(" ")}` : ""}`;
 }

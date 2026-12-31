@@ -53,7 +53,24 @@ Por eso estos canales no se pueden grabar, y los dispositivos sin Widevine no pu
 
 ## API
 
-La descripción de todas las funciones está en tu servidor, en `https://<servidor>:8443/docs`. Las peticiones que hagas desde ahí usan tu sesión y cambian datos reales.
+La propia interfaz web funciona con esta API. Por eso, todo lo que ajustas allí también se puede hacer desde tus scripts.
+
+La descripción de todas las funciones está en tu servidor, en `https://<servidor>:8443/docs`, en español, inglés y alemán:
+
+- **Swagger UI:** para probar. Las peticiones que hagas desde ahí usan tu sesión y cambian datos reales.
+- **ReDoc:** para consultar, con buscador y ejemplos listos para 14 lenguajes y herramientas.
+- **Archivo OpenAPI:** la descripción en OpenAPI 3.1 para descargar, por ejemplo para generar un cliente.
+
+Los scripts inician sesión una vez y envían el token en cada petición:
+
+```bash
+export STREAMCOW_TOKEN=$(curl -fsS https://SERVIDOR:8443/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username": "admin", "password": "…"}' | jq -r .access_token)
+curl -fsS https://SERVIDOR:8443/api/channels -H "Authorization: Bearer $STREAMCOW_TOKEN"
+```
+
+El token vale 15 minutos y se renueva con `POST /api/auth/refresh`. Con un certificado autofirmado, quien llama tiene que confiar en él; en curl, con `--cacert`.
 
 ## Importar datos
 

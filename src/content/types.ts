@@ -94,6 +94,8 @@ export interface LandingContent {
     guide: string;
     docs: string;
   };
+  /** Offene Schnittstelle mit Swagger UI und ReDoc */
+  api: { title: string; lead: string; shots: [Shot, Shot]; points: TextItem[]; docs: string };
   /** `speed` erklärt das schnelle Umschalten: dieselben vier Schritte nacheinander und nebeneinander. */
   demo: {
     title: string;
@@ -195,7 +197,7 @@ export interface LandingContent {
       locked: string;
       ways: { label: string; linux: TextItem; vm: TextItem; lxc: TextItem };
       /** Links zum Container-Template für Proxmox */
-      template: { x86: string; arm: string; failed: string };
+      template: { x86: string; arm: string };
       host: string;
       hostHint: string;
       tls: string;

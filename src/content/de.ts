@@ -1,4 +1,4 @@
-import { isoReady, released } from "./release";
+import { isoReady, released, umamiId } from "./release";
 import { ifLikely, platformNames, usedOn } from "./platforms";
 import type { LandingContent } from "./types";
 
@@ -44,6 +44,21 @@ const de: LandingContent = {
     devices: `Das Kodi-Plugin ist im Einsatz auf ${usedOn("de")}.`,
     imageAlt: "Eine braun-weiße Kuh steht nachts auf einer Blumenwiese und schaut zu einem Bogen aus leuchtenden Fernsehern am Himmel.",
     assistant: { text: "Neu: Dein KI-Assistent richtet alles ein.", link: "So geht’s" },
+  },
+  api: {
+    title: "Alles geht auch per API.",
+    lead: "Die Verwaltung im Browser und dein KI-Assistent nutzen dieselbe offene Schnittstelle. Was du dort einstellst, kannst du auch aus eigenen Skripten und Programmen steuern.",
+    shots: [
+      { img: "api-swagger", title: "Swagger UI: gleich ausprobieren", body: "Funktion aufklappen, Werte eintragen, ausführen.", alt: "Swagger UI von StreamCow: Die Funktion „Timer sofort aufnehmen“ ist aufgeklappt, mit Eingabefeld, blauem Knopf „Ausführen“ und Beispielantwort." },
+      { img: "api-redoc", title: "ReDoc: in Ruhe nachlesen", body: "Mit Suche und fertigen Beispielen zum Kopieren.", alt: "ReDoc von StreamCow: links die Bereiche, in der Mitte die Funktion „Timer sofort aufnehmen“, rechts Beispiele für cURL, Python, JavaScript und weitere Sprachen." },
+    ],
+    points: [
+      { title: "Schon eingebaut", body: "Swagger UI und ReDoc kommen von deinem eigenen Server und gehen auch ohne Internet. Es gibt sie auf Deutsch, Englisch und Spanisch." },
+      { title: "Beispiele für 14 Sprachen und Werkzeuge", body: "Von cURL und Bash über Python, JavaScript, PHP und Go bis PowerShell. Die Adresse deines Servers steht schon drin." },
+      { title: "Offener Standard", body: "Die ganze Schnittstelle ist nach OpenAPI 3.1 beschrieben. Lade die Datei herunter und erzeuge daraus einen Client für deine Sprache." },
+      { title: "Nur mit Anmeldung", body: "Die API gehört zur Verwaltung. Ohne Anmeldung gibt es keinen Zugriff, und jeder darf nur, was seine Rolle erlaubt." },
+    ],
+    docs: "Mehr zur API in der Dokumentation",
   },
   demo: {
     title: "Einmal durchzappen, bitte.",
@@ -1617,7 +1632,7 @@ const de: LandingContent = {
           body: "Fertiges Template, in drei Schritten startklar",
         },
       },
-      template: { x86: "Intel/AMD", arm: "ARM", failed: "Der Link lässt sich gerade nicht laden. Versuch es später noch einmal." },
+      template: { x86: "Intel/AMD", arm: "ARM" },
       host: "Adresse des Servers",
       hostHint: "Domain oder IP-Adresse. Leer lassen: die IP-Adresse wird erkannt.",
       tls: "Zertifikat",
@@ -1730,8 +1745,9 @@ const de: LandingContent = {
     disclaimer:
       "StreamCow ist ein unabhängiges Projekt ohne Verbindung zu Tvheadend, Kodi, Plex oder einem TV-Anbieter. Namen und Marken gehören ihren Inhabern. StreamCow stellt keine Sender oder Inhalte bereit. Die Kuhbilder sind KI-generiert, die Bildschirmfotos echt, mit erfundenen Sendern.",
     privacy:
-      "Diese Seite setzt keine Cookies und lädt nichts von Dritten nach. Gehostet wird sie bei GitHub Pages; GitHub verarbeitet dabei technische Zugriffsdaten wie deine IP-Adresse." +
-      (isoReady ? " Das ISO für die fertige VM und das Template für Proxmox kommen von unserem Speicher bei Cloudflare, erst wenn du sie herunterlädst. Was du ins Formular einträgst, verlässt deinen Browser nicht." : ""),
+      (umamiId ? "Statistik gibt es nur, wenn du zustimmst. Gehostet" : "Diese Seite setzt keine Cookies und lädt nichts von Dritten nach. Gehostet") +
+      " wird sie bei GitHub Pages; GitHub verarbeitet dabei technische Zugriffsdaten wie deine IP-Adresse." +
+      (isoReady ? " Das ISO für die fertige VM kommt von unserem Speicher bei Cloudflare, erst wenn du es herunterlädst. Was du ins Formular einträgst, verlässt deinen Browser nicht." : ""),
   },
   notFound: {
     title: "Diese Weide ist leer.",

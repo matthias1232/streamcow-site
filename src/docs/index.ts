@@ -6,8 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Marked, type Tokens } from "marked";
 import type { Lang } from "../content/types";
-import { released } from "../content/release";
-import { installUrl } from "../installer";
+import { released, installFrom } from "../content/release";
 
 export const docGroups = [
   { id: "begin", docs: ["index", "install", "start", "access"] },
@@ -274,7 +273,7 @@ export function renderDoc(lang: Lang, id: DocId, base: string, picture: Picture)
         // ```installer: nur die Optionen, der Rest ist überall gleich. Vor der Veröffentlichung nichts zum Kopieren.
         if (kind !== "installer") return copyBox(text, kind !== "text");
         const args = [text.trim(), lang === "de" && !text.includes("--reset") ? "--lang de" : ""].filter(Boolean).join(" ");
-        const command = `curl -fsSL ${installUrl} | sudo sh${args ? ` -s -- ${args}` : ""}`;
+        const command = `curl -fsSL ${installFrom(lang)} | sudo sh${args ? ` -s -- ${args}` : ""}`;
         return `<div data-installer>${copyBox(command, released)}</div>`;
       },
       blockquote({ tokens }: Tokens.Blockquote) {

@@ -10,8 +10,9 @@ import { resolve } from "node:path";
 import { content, langNames, langs } from "./content";
 import { guideKeys, guideNav, guides, type GuideKey } from "./content/guides";
 import { mcpTools } from "./content/mcp-tools";
-import { isoBase, isoReady, released, repoUrl } from "./content/release";
-import { command, installUrl, portNames, ports } from "./installer";
+import { contact, legal } from "./content/legal";
+import { counter, installFrom, isoBase, isoReady, released, repoUrl, templateBase, umamiId } from "./content/release";
+import { command, portNames, sourceUrl, ports } from "./installer";
 import { mediaLang } from "./content/media";
 import { providerText } from "./content/provider-text";
 import { platformNames } from "./content/platforms";
@@ -525,6 +526,19 @@ function web(c: LandingContent, base: string): string {
 </section>`;
 }
 
+/** Offene Schnittstelle: Swagger UI zum Ausprobieren, ReDoc zum Nachlesen, beide auf dem eigenen Server. */
+function api(c: LandingContent, base: string): string {
+  const a = c.api;
+  return `<section id="api" class="section" aria-labelledby="api-title">
+  <div class="wrap">
+    ${sectionHead("api", a.title, a.lead)}
+    <div class="shots shots-2">${a.shots.map((x) => shot(c, base, x)).join("")}</div>
+    <ul class="plex-points">${a.points.map((x) => `<li><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join("")}</ul>
+    <p class="fine"><a href="${docPath(c.lang, "internals", base)}">${esc(a.docs)}</a></p>
+  </div>
+</section>`;
+}
+
 /** Ablauf eines Wechsels als Kette mit Pfeilen. */
 function relay(steps: RelayStep[], label: string, extra = ""): string {
   return `<ol class="relay ${extra}" aria-label="${esc(label)}">${steps.map((r) => `<li class="relay-${r.state}"><span class="relay-name">${esc(r.name)}</span><span class="relay-state">${esc(r.text)}</span></li>`).join("")}</ol>`;
@@ -736,30 +750,32 @@ const locked = (c: LandingContent): string =>
 
 function commandBox(c: LandingContent): string {
   const b = c.install.builder;
-  const code = command(null, c.lang);
+  const from = installFrom(c.lang);
+  const code = command(null, c.lang, from);
   // Vor der Veröffentlichung nur zum Ansehen: Der Befehl und die Links liefen ins Leere.
-  if (!released) return `<div class="code" data-command><pre tabindex="0"><code>${esc(code)}</code></pre></div>${locked(c)}`;
-  return `${codeBox(code, c.install.copy, " data-command")}
-    <p class="fine"><a href="${installUrl}" rel="noopener">${esc(b.source)}</a> · <a href="${repoUrl}#readme" rel="noopener">${esc(b.docs)}</a></p>`;
+  if (!released) return `<div class="code" data-command="${from}"><pre tabindex="0"><code>${esc(code)}</code></pre></div>${locked(c)}`;
+  return `${codeBox(code, c.install.copy, ` data-command="${from}"`)}
+    <p class="fine"><a href="${sourceUrl}" rel="noopener">${esc(b.source)}</a> · <a href="${repoUrl}#readme" rel="noopener">${esc(b.docs)}</a></p>`;
 }
 
 function isoBox(c: LandingContent): string {
   const v = c.install.builder.vm;
   if (!released || !isoReady) return `${locked(c)}<p class="fine">${esc(v.about)}</p>`;
-  return `<button class="btn btn-primary" type="button" data-iso="${isoBase}" data-loading="${esc(v.loading)}" data-ready="${esc(v.ready)}" data-failed="${esc(v.failed)}">${esc(v.download)}</button>
+  return `<button class="btn btn-primary" type="button" data-iso="${isoBase}"${counter ? ` data-iso-counter="${counter}/${c.lang}"` : ""} data-loading="${esc(v.loading)}" data-ready="${esc(v.ready)}" data-failed="${esc(v.failed)}">${esc(v.download)}</button>
     <progress class="iso-progress" max="1" value="0" hidden></progress>
     <p class="fine" role="status" data-iso-status>${esc(v.about)}</p>`;
 }
 
-/** Links zum Proxmox-Template; die Fassung steht erst in isos.json, main.ts trägt sie ein. */
+/** Adressen des Proxmox-Templates. Sie bleiben gleich, dahinter liegt immer die neueste Fassung. */
 function templateBox(c: LandingContent): string {
-  if (!released || !isoReady) return locked(c);
   const t = c.install.builder.template;
-  const link = (arch: string, label: string) => `<div data-template="${arch}"><strong>${esc(label)}</strong>${codeBox("…", c.install.copy)}</div>`;
-  return `<div class="templates" data-templates="${isoBase}" data-failed="${esc(t.failed)}">
-      ${link("x86_64", t.x86)}${link("aarch64", t.arm)}
-      <p class="problem" role="alert" hidden></p>
-    </div>`;
+  const open = released && isoReady;
+  const link = (file: string, label: string) => {
+    const url = `${templateBase}/${file}.tar.zst`;
+    // Vor der Veröffentlichung nur zum Ansehen, wie der Befehl.
+    return `<div data-template="${file}"><strong>${esc(label)}</strong>${open ? codeBox(url, c.install.copy) : `<div class="code"><pre tabindex="0"><code>${esc(url)}</code></pre></div>`}</div>`;
+  };
+  return `<div class="templates">${link("streamcow-proxmox", t.x86)}${link("streamcow-proxmox-arm", t.arm)}</div>${open ? "" : locked(c)}`;
 }
 
 /** Auswahl zwischen Befehl, VM und Proxmox-Container; umgeschaltet wird allein per CSS (:has). */
@@ -921,10 +937,67 @@ export function footer(c: LandingContent, base: string, path?: PathOf): string {
         .join("")}</p>
       <p>${esc(f.disclaimer)}</p>
       <p>${esc(f.privacy)}</p>
+      <p class="footer-legal">${legalLinks(c, base)}</p>
       <p>${langLinks(c, base, " · ", path)}</p>
     </div>
   </div>
-</footer>`;
+</footer>${umamiId ? consent(c, base) : ""}`;
+}
+
+function legalLinks(c: LandingContent, base: string): string {
+  const l = legal[c.lang];
+  const page = legalPath(c.lang, base);
+  return [
+    `<a href="${page}#${l.who.id}">${esc(l.who.title)}</a>`,
+    `<a href="${page}">${esc(l.privacy)}</a>`,
+    ...(umamiId ? [`<button class="link" type="button" data-consent-open hidden>${esc(l.consent.settings)}</button>`] : []),
+  ].join(" · ");
+}
+
+/** Einwilligung in die Statistik; src/stats.ts zeigt sie und sendet erst danach. Ohne JavaScript bleibt beides aus. */
+function consent(c: LandingContent, base: string): string {
+  const t = legal[c.lang].consent;
+  return `
+<section class="consent" data-consent="${umamiId}" aria-labelledby="consent-title" tabindex="-1" hidden>
+  <h2 id="consent-title">${esc(t.title)}</h2>
+  <p>${esc(t.body)} <a href="${legalPath(c.lang, base)}">${esc(legal[c.lang].privacy)}</a></p>
+  <div>
+    <button class="btn btn-ghost" type="button" data-choice="no">${esc(t.no)}</button>
+    <button class="btn btn-ghost" type="button" data-choice="yes">${esc(t.yes)}</button>
+  </div>
+</section>`;
+}
+
+export const legalPath = (lang: Lang, base: string): string => `${pagePath(lang, base)}${legal[lang].slug}/`;
+
+/** Kontakt oder Impressum, und Datenschutz */
+export function legalPage(c: LandingContent, base: string): string {
+  const l = legal[c.lang];
+  const lines = [contact.name, ...contact.address].map(esc).join("<br>");
+  const found = [[profiles.linkedin, "LinkedIn"], [profiles.github, "GitHub"], [profiles.x, "X (Twitter)"]]
+    .filter(([url]) => url)
+    .map(([url, text]) => `<a href="${url}" rel="me noopener">${text}</a>`)
+    .join(" · ");
+  const who = `<p>${lines}</p><p>${esc(l.email)}: <a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></p><p>${found}</p>`;
+  return `${header(c, base, false, (x) => legalPath(x, base))}
+<main id="main" class="guide legal">
+  <article class="wrap">
+    <p class="crumbs"><a href="${pagePath(c.lang, base)}">${esc(guideNav[c.lang].home)}</a> › ${esc(l.h1)}</p>
+    <h1>${esc(l.h1)}</h1>
+    <section id="${l.who.id}"><h2>${esc(l.who.title)}</h2><p>${esc(l.who.body)}</p>${who}</section>
+    <section><h2>${esc(l.privacy)}</h2><p>${esc(l.controller)}</p></section>
+    ${l.sections
+      .map(
+        (s) => `<section><h2>${esc(s.title)}</h2>${s.body.map((x) => `<p>${esc(x)}</p>`).join("")}
+      ${s.settings ? `<p><button class="btn btn-ghost" type="button" data-consent-open hidden>${esc(l.consent.settings)}</button></p>` : ""}
+      ${
+          s.links ? `<ul class="guide-points">${s.links.map((x) => `<li><a href="${x.url}" rel="noopener">${esc(x.text)}</a></li>`).join("")}</ul>` : ""
+        }</section>`,
+      )
+      .join("\n    ")}
+  </article>
+</main>
+${footer(c, base, (x) => legalPath(x, base))}`;
 }
 
 export function page(c: LandingContent, base: string): string {
@@ -937,6 +1010,7 @@ ${providers(c, base)}
 ${plex(c, base)}
 ${compare(c)}
 ${assistant(c, base)}
+${api(c, base)}
 ${web(c, base)}
 ${pool(c, base)}
 ${recording(c, base)}
