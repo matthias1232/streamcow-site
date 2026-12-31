@@ -7,7 +7,8 @@
 #   streamcow-nightly nachholen   alle zehn Minuten: nur, was noch nie oder seit drei Tagen nicht geklappt hat.
 #                                 So wird ein offline installiertes System aktuell, sobald es Internet hat.
 #   streamcow-nightly compose     nur Docker Compose in der Fassung unten holen
-#   streamcow-nightly vmtools [vmtools.tar]   nur open-vm-tools installieren, mit Archiv (vom ISO) ohne Internet
+#   streamcow-nightly gast [gast.tar]   nur open-vm-tools und qemu-guest-agent installieren, mit Archiv (vom ISO)
+#                                       ohne Internet
 set -uo pipefail
 . /etc/streamcow/setup.env
 export TZ="$ZEITZONE"
@@ -22,6 +23,8 @@ COMPOSE_x86_64=cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359
 # shellcheck disable=SC2034
 COMPOSE_aarch64=e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce
 
+container() { systemd-detect-virt -cq; }
+
 compose() (
   umask 022
   plugin=/usr/local/lib/docker/cli-plugins/docker-compose
@@ -32,11 +35,11 @@ compose() (
     "https://github.com/docker/compose/releases/download/v$COMPOSE_VERSION/docker-compose-linux-$(uname -m)" &&
     echo "$summe  $plugin.neu" | sha256sum -c --status && chmod 0755 "$plugin.neu" && mv "$plugin.neu" "$plugin"
 )
-# open-vm-tools fuer VMware, anderswo startet der Dienst nicht. Bleibt ein gewoehnliches Paket von Fedora: CoreOS
-# erneuert es bei jedem Systemupdate mit.
-vmtools() (
-  rpm -q --quiet open-vm-tools && exit 0
-  archiv=/run/streamcow-vmtools
+# open-vm-tools fuer VMware, qemu-guest-agent fuer Proxmox und QEMU. Jeder startet nur dort, wo er hingehoert. Beide
+# bleiben gewoehnliche Pakete von Fedora: CoreOS erneuert sie bei jedem Systemupdate mit.
+gast() (
+  rpm -q --quiet open-vm-tools qemu-guest-agent && exit 0
+  archiv=/run/streamcow-gast
   if [ -s "${1:-}" ]; then
     # Solange nur die Paketquelle vom ISO: Ohne Internet haengt rpm-ostree sonst an denen von Fedora fest. Es liest
     # sie nicht aus /usr, sondern aus dem Ordner des laufenden Systems. Ein Mount ueberlebt keinen Abbruch.
@@ -49,8 +52,12 @@ vmtools() (
     restorecon -R "$archiv"
     mount --bind "$archiv/quellen" "$quellen" || exit 1
   fi
-  if timeout 900 rpm-ostree install -y --apply-live --idempotent --allow-inactive open-vm-tools >/dev/null; then
-    systemctl enable -q --now vmtoolsd.service vgauthd.service && echo "open-vm-tools: installiert"
+  if timeout 900 rpm-ostree install -y --apply-live --idempotent --allow-inactive open-vm-tools qemu-guest-agent >/dev/null; then
+    systemctl enable -q --now vmtoolsd.service vgauthd.service
+    # Ohne das Geraet (Agent in Proxmox ausgeschaltet) wuerde der Start darauf warten. Kommt es spaeter, startet udev ihn.
+    systemctl enable -q qemu-guest-agent.service
+    if [ -e /dev/virtio-ports/org.qemu.guest_agent.0 ]; then systemctl start qemu-guest-agent.service; fi
+    echo "open-vm-tools und qemu-guest-agent: installiert"
   else
     rpm-ostree cancel >/dev/null 2>&1
     exit 1
@@ -66,7 +73,7 @@ aufnahme() { app busy >/dev/null 2>&1; [ $? = 3 ]; }
 offen() { [ "$(date +%s)" -lt "$ende" ]; }
 geklappt() { mkdir -p "$GUT"; touch "$GUT/$1"; }
 faellig() { [ -z "$(find "$GUT/$1" -mmin -4320 2>/dev/null)" ]; }
-# Zincati laedt gerade oder startet gleich neu. Dieselbe Fassung mit neuem Paket (vmtools) zaehlt nicht.
+# Zincati laedt gerade oder startet gleich neu. Dieselbe Fassung mit neuem Paket (gast) zaehlt nicht.
 mittendrin() {
   rpm-ostree status --json 2>/dev/null |
     jq -e '.transaction != null or (.deployments[0].staged and .deployments[0].version != (.deployments[] | select(.booted).version))' >/dev/null
@@ -99,11 +106,11 @@ streamcow() {
     rm -f "$n.neu"
   done
   systemctl try-restart streamcow-status
-  vmtools || echo "open-vm-tools: fehlgeschlagen, naechstes Mal wieder"
+  container || gast || echo "open-vm-tools und qemu-guest-agent: fehlgeschlagen, naechstes Mal wieder"
   docker image prune -f >/dev/null
 }
 
-system() {
+coreos() {
   # Zincati prueft Fedoras Freigaben, laedt und startet neu. Es laeuft nur hier im Fenster.
   local minuten=0
   while offen || { [ "$1" = nachholen ] && [ "$(date +%s)" -lt $((ende + 1800)) ] && mittendrin; }; do
@@ -121,20 +128,106 @@ system() {
   if [ "$minuten" -ge 15 ]; then echo "CoreOS: aktuell"; geklappt coreos; fi
 }
 
+# Im Proxmox-Container gibt es weder Kernel noch Bootloader, rpm-ostree und Zincati laufen dort nicht. Fedora
+# veroeffentlicht jede CoreOS-Fassung auch als Container-Image: Daraus kommt ein neues /usr, das in einem Zug gegen das
+# alte getauscht wird. In /etc bleibt wie bei rpm-ostree alles, was vom Original (/usr/etc) abweicht. Das alte System
+# liegt bis zur bestandenen Probe daneben (container_probe).
+TAUSCH=/streamcow-coreos
+container_tausch() {
+  mv --exchange -T "$TAUSCH/usr" /usr || return 1
+  mv --exchange -T "$TAUSCH/etc" /etc || { mv --exchange -T "$TAUSCH/usr" /usr; return 1; }
+}
+container_laden() (
+  umask 022
+  bild=docker://quay.io/fedora/fedora-coreos:stable
+  [ "$(df -m --output=avail / | tail -n 1)" -ge 3500 ] || { echo "CoreOS: zu wenig Platz, 3,5 GB muessen frei sein"; exit 1; }
+  rm -rf "$TAUSCH"; mkdir -p "$TAUSCH/bild"
+  # skopeo prueft dabei die Pruefsummen aller Schichten.
+  timeout 3600 skopeo copy -q --retry-times 5 "$bild" "dir:$TAUSCH/bild" >/dev/null || exit 1
+  for schicht in $(jq -r '.layers[].digest' "$TAUSCH/bild/manifest.json"); do
+    schicht="$TAUSCH/bild/${schicht#*:}"
+    tar tf "$schicht" | grep -E '(^|/)\.wh\.' | while read -r weg; do
+      name=${weg##*/}; ordner="$TAUSCH/${weg%"$name"}"
+      if [ "$name" = .wh..wh..opq ]; then find "$ordner" -mindepth 1 -delete 2>/dev/null
+      else rm -rf "${ordner:?}${name#.wh.}"; fi
+    done
+    tar xpf "$schicht" -C "$TAUSCH" --numeric-owner --xattrs --xattrs-include=security.capability --exclude='.wh.*' \
+      --exclude='usr/lib/modules/*' --exclude='usr/lib/firmware/*' || exit 1
+    rm -f "$schicht"
+  done
+  rm -rf "$TAUSCH/bild"; mv "$TAUSCH/etc" "$TAUSCH/usr/etc" &&
+    chroot "$TAUSCH" /usr/lib/systemd/systemd --version >/dev/null && chroot "$TAUSCH" /usr/bin/dockerd --version >/dev/null
+)
+container_etc() (
+  gleich() {
+    if [ -L "$1" ] || [ -L "$2" ]; then [ "$(readlink "$1")" = "$(readlink "$2")" ]
+    elif [ -d "$1" ] || [ -d "$2" ]; then [ -d "$1" ] && [ -d "$2" ]
+    elif [ -e "$1" ] || [ -e "$2" ]; then cmp -s "$1" "$2"; fi
+  }
+  neu="$TAUSCH/usr/etc"; ziel="$TAUSCH/etc"
+  rm -rf "$ziel"; cp -a /etc "$ziel" || exit 1
+  # Was die neue Fassung nicht mehr hat
+  (cd /usr/etc && find . -mindepth 1 -depth) | while IFS= read -r x; do
+    [ -e "$neu/$x" ] || [ -L "$neu/$x" ] || ! gleich "/usr/etc/$x" "$ziel/$x" ||
+      if [ -d "$ziel/$x" ] && [ ! -L "$ziel/$x" ]; then rmdir "$ziel/$x" 2>/dev/null; else rm -f "$ziel/$x"; fi
+  done
+  (cd "$neu" && find . -mindepth 1) | while IFS= read -r x; do
+    gleich "/usr/etc/$x" "$ziel/$x" && ! gleich "$neu/$x" "$ziel/$x" || continue
+    if [ -d "$neu/$x" ] && [ ! -L "$neu/$x" ]; then mkdir -p "$ziel/$x"
+    else [ -d "$ziel/${x%/*}" ] && cp -a --remove-destination -T "$neu/$x" "$ziel/$x"; fi
+  done
+  [ -e "$ziel/passwd" ] && [ -d "$ziel/systemd/system" ]
+)
+fassung() { sed -n "s/^OSTREE_VERSION=//p" "$1/lib/os-release" | tr -d "\"'"; }
+container_coreos() {
+  local neu
+  [ ! -e "$GUT/probe" ] || return
+  neu=$(timeout 120 skopeo inspect docker://quay.io/fedora/fedora-coreos:stable | jq -r '.Labels["org.opencontainers.image.version"] // empty')
+  [ -n "$neu" ] || { echo "CoreOS: Fedora nicht erreichbar, naechstes Mal wieder"; return; }
+  if [ "$neu" = "$(fassung /usr)" ]; then echo "CoreOS: aktuell"; geklappt coreos; return; fi
+  if [ "$neu" = "$(cat "$GUT/durchgefallen" 2>/dev/null)" ]; then echo "CoreOS: $neu lief hier nicht, warte auf die naechste Fassung"; return; fi
+  container_laden || { echo "CoreOS: Download fehlgeschlagen, naechstes Mal wieder"; rm -rf "$TAUSCH"; return; }
+  while aufnahme; do
+    offen || { echo "CoreOS: verschoben, Aufnahme"; rm -rf "$TAUSCH"; return; }
+    sleep 60
+  done
+  container_etc || { echo "CoreOS: Update fehlgeschlagen"; rm -rf "$TAUSCH"; return; }
+  echo "CoreOS: $(fassung /usr) -> $(fassung "$TAUSCH/usr"), Neustart"
+  systemctl stop docker.socket docker.service
+  mkdir -p "$GUT"; fassung "$TAUSCH/usr" >"$GUT/probe"; sync
+  if container_tausch; then sync; systemctl reboot; sleep 300
+  else echo "CoreOS: Tausch fehlgeschlagen"; rm -rf "$TAUSCH" "$GUT/probe"; systemctl start docker.socket docker.service; fi
+}
+# Nach dem Neustart: Laeuft StreamCow, kommt das alte System weg. Laeuft es nach 20 Minuten nicht, kommt es zurueck.
+container_probe() {
+  [ -e "$GUT/probe" ] || return
+  if app --help >/dev/null 2>&1; then
+    echo "CoreOS: $(fassung /usr) laeuft"; rm -rf "$TAUSCH" "$GUT/probe"; geklappt coreos
+  elif [ "$(cut -d. -f1 /proc/uptime)" -ge 1200 ] && [ -d "$TAUSCH/usr" ]; then
+    echo "CoreOS: $(fassung /usr) laeuft hier nicht, zurueck zu $(fassung "$TAUSCH/usr")"
+    systemctl stop docker.socket docker.service
+    if container_tausch; then mv "$GUT/probe" "$GUT/durchgefallen"; sync; systemctl reboot; sleep 300; fi
+  fi
+}
+
 nacht() {
   ende=$(($(date +%s) + ${FENSTER_MINUTEN:-120} * 60))
-  passwort_weg; streamcow; system nacht
+  passwort_weg; streamcow
+  if container; then container_coreos; else coreos nacht; fi
 }
 nachholen() {
   ende=$(($(date +%s) + ${NACHHOLEN_MINUTEN:-30} * 60))
   if faellig streamcow; then streamcow; fi
-  if faellig coreos && curl -fsS -m 20 -o /dev/null "$FEDORA" 2>/dev/null; then system nachholen; fi
+  if container; then
+    container_probe
+    if faellig coreos; then container_coreos; fi
+  elif faellig coreos && curl -fsS -m 20 -o /dev/null "$FEDORA" 2>/dev/null; then coreos nachholen; fi
 }
 
 # Als Funktionen eingelesen: Das Skript darf sich selbst ersetzen.
 main() {
   if [ "${1:-}" = compose ]; then compose; exit; fi
-  if [ "${1:-}" = vmtools ]; then vmtools "${2:-}"; exit; fi
+  if [ "${1:-}" = gast ]; then gast "${2:-}"; exit; fi
   exec 9>/run/streamcow-nightly.lock
   if [ "${1:-}" = nachholen ]; then flock -n 9 || exit 0; nachholen
   else flock 9; nacht; fi

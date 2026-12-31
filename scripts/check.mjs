@@ -247,7 +247,7 @@ try {
       assert.equal(links, 0, "vor der Veröffentlichung keine Links aufs Repo");
       await visit.waitForSelector(".note-soon strong", { state: "visible" }); // Abschnitte werden erst beim Zeigen berechnet
       assert.equal(await visit.locator(".install-main button:not([disabled])").count(), 0, "nichts zu kopieren oder zu laden");
-      assert.equal(await visit.locator(".install-main .locked").count(), 2);
+      assert.equal(await visit.locator(".install-main .locked").count(), 3);
     }
     assert.equal(await shown(), base + (end && ` -s --${end}`));
     await visit.fill("[name=host]", "192.168.1.10");
@@ -343,12 +343,25 @@ try {
         await visit.waitForFunction(() => { const b = document.querySelector("[data-iso]"); return !b.disabled && document.querySelector("[data-iso-status]").textContent === b.dataset.failed; });
       }
     }
+    // Proxmox-Container: kein Formular, nur Links zur neuesten Fassung
+    if (vmWay) {
+      await visit.unrouteAll();
+      if (await isoButton.count())
+        await visit.route(/\/isos\.json$/, (r) => r.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { templates: { x86_64: { file: "1/streamcow-1.x86_64.tar.zst" } } } }));
+      await visit.check("[data-ways] [value=lxc]");
+      await visit.waitForSelector("[data-builder]", { state: "hidden" });
+      assert.equal(await visit.locator(".install-main .install-steps > li:visible").count(), 4);
+      if (await isoButton.count()) {
+        await visit.waitForFunction(() => /^https?:.*\/1\/streamcow-1\.x86_64\.tar\.zst$/.test(document.querySelector("[data-template=x86_64] code").textContent));
+        assert.ok(!(await visit.isVisible("[data-template=aarch64]")), "ohne Datei kein Link");
+      }
+    }
     for (const width of [320, 768, 1280]) {
       await visit.setViewportSize({ width, height: 800 });
       assert.ok((await visit.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `Formular ${width}px: Überlauf`);
     }
     if (process.env.BILDER)
-      for (const [width, way] of [[1280, "vm"], [390, "vm"], [1280, "linux"]]) {
+      for (const [width, way] of [[1280, "vm"], [390, "vm"], [1280, "linux"], [1280, "lxc"], [390, "lxc"]]) {
         await visit.setViewportSize({ width, height: 900 });
         await visit.check(`[data-ways] [value=${way}]`);
         await visit.locator("#install").screenshot({ path: `${process.env.BILDER}/${lang}-${way}-${width}.png` });

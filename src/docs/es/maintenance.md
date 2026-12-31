@@ -24,7 +24,7 @@ Ejecuta otra vez el comando de instalación. Reconoce la instalación existente 
 
 También se actualizan Telerising, easyEPG y el add-on de Kodi. Elige un momento en que nadie esté viendo la tele y no haya grabaciones, porque los contenedores se reinician.
 
-Si elegiste otra carpeta, indícala de nuevo con `--dir`. La [máquina virtual ya preparada](doc:install) se actualiza sola por la noche.
+Si elegiste otra carpeta, indícala de nuevo con `--dir`. La [máquina virtual ya preparada y el contenedor de Proxmox](doc:install) se actualizan solos por la noche.
 
 ## Copia de seguridad
 

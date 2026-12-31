@@ -24,7 +24,7 @@ Run the install command again. It recognises the existing installation and only 
 
 Telerising, easyEPG and the Kodi add-on are updated along with it. Pick a time when nobody is watching and nothing is being recorded, because the containers restart.
 
-If you chose a folder of your own, pass it with `--dir` again. The [ready-made VM](doc:install) updates itself at night.
+If you chose a folder of your own, pass it with `--dir` again. The [ready-made VM and the Proxmox container](doc:install) update themselves at night.
 
 ## Backup
 

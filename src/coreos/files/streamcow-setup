@@ -2,6 +2,7 @@
 # Erster Start des installierten Systems: StreamCow einrichten, Passwort auf dem Bildschirm anzeigen. Alles
 # andere dort zeigt streamcow-status. Was dafuer noetig ist, hat streamcow-install vom ISO mitgebracht. Fehlt es (Original-ISO von
 # Fedora), kommt es aus dem Internet. Bricht etwas ab, startet systemd das Skript erneut.
+# Laeuft auch im Proxmox-Container (lxc/), dort liegt alles schon im Template.
 set -euo pipefail
 umask 077
 . /etc/streamcow/setup.env
@@ -9,31 +10,47 @@ DIR=/opt/streamcow
 OFFLINE=/var/lib/streamcow-offline
 ausgabe=/run/streamcow-setup.log
 
-t() { if [ "$SPRACHE" = de ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
-anzeige() { printf '%s\n\n' "$2" >"/etc/issue.d/$1.issue"; agetty --reload || true; }
-schritt() { t "$1" "$2"; t "Einrichtung: $1" "Setup: $2" >/run/streamcow-schritt; }
+anzeige() { install -d -m 0755 /etc/issue.d; printf '%s\n\n' "$2" >"/etc/issue.d/$1.issue"; agetty --reload || true; }
+schritt() { echo "$1"; echo "Setup: $1" >/run/streamcow-schritt; }
 
 vom_iso() {
   [ -e "$OFFLINE/SHA256SUMS" ] || return 1
-  schritt "Lade StreamCow von der Platte" "loading StreamCow from the disk"
-  restorecon -R "$OFFLINE" || true
+  schritt "loading StreamCow from the disk"
+  if command -v restorecon >/dev/null; then restorecon -R "$OFFLINE" || true; fi
   (cd "$OFFLINE" && sha256sum -c --quiet SHA256SUMS) &&
     (umask 022 && install -D -m 0755 "$OFFLINE/docker-compose" /usr/local/lib/docker/cli-plugins/docker-compose) &&
     docker load -q -i "$OFFLINE/images.tar.zst" &&
     docker image inspect "$STREAMCOW_IMAGE:$STREAMCOW_VERSION" >/dev/null
 }
 
+# Einen Container legt man schnell mit den Vorgaben von Proxmox an, die sind zu klein. Beides laesst sich im
+# laufenden Betrieb aendern, dann geht es von selbst weiter.
+if [ "$(systemd-detect-virt)" = lxc ]; then
+  # Ohne Nesting startet unter anderem D-Bus nicht, und auch die Anmeldung bleibt dunkel: selbst dorthin schreiben.
+  while systemctl is-failed -q dbus-broker.service || ! docker info >/dev/null 2>&1; do
+    schritt "Nesting is off. In Proxmox tick Options > Features > Nesting, then restart the container"
+    printf '\033c\r\n  StreamCow cannot start: nesting is off.\r\n  In Proxmox tick Options > Features > Nesting, then restart the container.\r\n' >/dev/tty1 || true
+    sleep 10
+  done
+  while mb=$(awk '/^MemTotal/ { print int($2 / 1024) }' /proc/meminfo); [ "$mb" -lt 1900 ]; do
+    schritt "only $mb MB memory. In Proxmox set Resources > Memory to 4096"; sleep 10
+  done
+  while [ -e "$OFFLINE/SHA256SUMS" ] && mb=$(df -m --output=avail /var | tail -n 1) && [ "$mb" -lt 4000 ]; do
+    schritt "disk too small. In Proxmox: Resources > Root Disk > Resize, add 20 GB"; sleep 10
+  done
+fi
+
 if vom_iso; then
   STREAMCOW_PULL=0
 else
   STREAMCOW_PULL=1
-  schritt "Lade StreamCow aus dem Internet" "downloading StreamCow"
+  schritt "downloading StreamCow"
   /usr/local/bin/streamcow-nightly compose
   docker pull -q "$STREAMCOW_IMAGE:$STREAMCOW_VERSION"
 fi
 docker run --rm --network none --entrypoint cat "$STREAMCOW_IMAGE:$STREAMCOW_VERSION" /app/install/install.sh >/var/lib/streamcow-install.sh
 
-schritt "Starte die Dienste" "starting the services"
+schritt "starting the services"
 # Rest eines Abbruchs vor den Schluesseln (etwa Stromausfall): sonst haelt install.sh ihn fuer fremd.
 if [ ! -s "$DIR/.env" ] && [ ! -d "$DIR/data" ]; then rm -f "$DIR/.env" "$DIR/docker-compose.yml"; fi
 export STREAMCOW_IMAGE STREAMCOW_VERSION STREAMCOW_PULL TZ="$ZEITZONE"
@@ -42,14 +59,14 @@ export STREAMCOW_IMAGE STREAMCOW_VERSION STREAMCOW_PULL TZ="$ZEITZONE"
 adresse=()
 if [[ " $ARGUMENTE " != *" --host "* ]] && ! ip -4 route get 192.0.2.1 >/dev/null 2>&1; then
   ip=$(ip -4 -o address show scope global | awk '$2 !~ /^(docker|br-|veth)/ { sub("/.*", "", $4); print $4; exit }')
-  [ -n "$ip" ] || ip=$(sed -n 's/^address1=\([0-9.]*\).*/\1/p' /etc/NetworkManager/system-connections/streamcow.nmconnection)
+  [ -n "$ip" ] || ip=$(sed -n 's/^address1=\([0-9.]*\).*/\1/p' /etc/NetworkManager/system-connections/streamcow.nmconnection 2>/dev/null || true)
   adresse=(--host "${ip:-$(hostname)}")
 fi
 passwort() { grep -oE '[a-z2-9]{5}(-[a-z2-9]{5}){3}$' "$ausgabe" | tail -n 1 || true; }
 # shellcheck disable=SC2086  # ARGUMENTE sind geprueft und durch Leerzeichen getrennt
 if ! sh /var/lib/streamcow-install.sh $ARGUMENTE "${adresse[@]}" >"$ausgabe" 2>&1; then
   grep -E '^(FEHLER|ERROR|WARN)' "$ausgabe" || tail -n 20 "$ausgabe" | grep -vE "[a-z2-9]{5}(-[a-z2-9]{5}){3}" || true
-  schritt "fehlgeschlagen, neuer Versuch folgt" "failed, trying again"
+  schritt "failed, trying again"
   exit 1
 fi
 if [ -z "$(passwort)" ] && [ ! -s /etc/issue.d/51-streamcow-passwort.issue ]; then
@@ -58,12 +75,13 @@ if [ -z "$(passwort)" ] && [ ! -s /etc/issue.d/51-streamcow-passwort.issue ]; th
 fi
 pw=$(passwort)
 if [ -n "$pw" ]; then
-  anzeige 51-streamcow-passwort "$(printf ' %-14s admin\n %-14s %s\n %-14s %s' "$(t Benutzer User)" "$(t Passwort Password)" "$pw" "" \
-    "$(t "Bitte notieren. Nach der ersten Anmeldung verschwindet es hier in der naechsten Nacht." "Please write it down. It disappears here the night after you first sign in.")")"
+  anzeige 51-streamcow-passwort "$(printf ' %-14s admin\n %-14s %s\n %-14s %s' "User" "Password" "$pw" "" \
+    "Please write it down. It disappears here the night after you first sign in.")"
 fi
 rm -f "$ausgabe"
 rm -f /run/streamcow-schritt
 # Schlaegt das fehl, versucht es streamcow-nightly wieder, sobald es Internet gibt.
-/usr/local/bin/streamcow-nightly vmtools "$OFFLINE/vmtools.tar" || t "open-vm-tools: spaeter noch einmal" "open-vm-tools: trying again later"
+[ "$(systemd-detect-virt)" = lxc ] || /usr/local/bin/streamcow-nightly gast "$OFFLINE/gast.tar" ||
+  echo "open-vm-tools and qemu-guest-agent: trying again later"
 touch /var/lib/streamcow-setup.done
 rm -rf "$OFFLINE"

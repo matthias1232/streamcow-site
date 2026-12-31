@@ -156,7 +156,7 @@ if (builder && commandBox && commandText) {
       update();
       if (bar) bar.hidden = false;
       try {
-        const iso = await vm.buildIso(isoButton.dataset.iso ?? "", arch, options, serverArgs(choices(), root.lang), root.lang, (part) => {
+        const iso = await vm.buildIso(isoButton.dataset.iso ?? "", arch, options, serverArgs(choices(), root.lang), (part) => {
           if (bar) bar.value = part;
           say(isoButton.dataset.loading?.replace("{p}", String(Math.floor(part * 100))));
         });
@@ -176,6 +176,31 @@ if (builder && commandBox && commandText) {
   }
   update();
 }
+
+// Proxmox-Container: Die Links zur neuesten Fassung stehen in isos.json.
+const templates = document.querySelector<HTMLElement>("[data-templates]");
+document.querySelector("[data-ways]")?.addEventListener("change", async () => {
+  if (!templates || templates.dataset.done || !document.querySelector("[data-ways] [value=lxc]:checked")) return;
+  const problem = templates.querySelector<HTMLElement>(".problem");
+  try {
+    const base = templates.dataset.templates ?? "";
+    const response = await fetch(`${base}/isos.json`, { cache: "no-cache" });
+    const list = (await response.json()) as { templates: Record<string, { file: string } | undefined> };
+    templates.querySelectorAll<HTMLElement>("[data-template]").forEach((box) => {
+      const file = list.templates[box.dataset.template ?? ""]?.file;
+      const code = box.querySelector("code");
+      box.hidden = !file;
+      if (file && code) code.textContent = new URL(`${base}/${file}`, location.href).href;
+    });
+    templates.dataset.done = "1";
+    if (problem) problem.hidden = true;
+  } catch {
+    if (problem) {
+      problem.textContent = templates.dataset.failed ?? "";
+      problem.hidden = false;
+    }
+  }
+});
 
 // Befehle kopieren
 const copiedLabel = document.querySelector<HTMLElement>("[data-copied]")?.dataset.copied ?? "OK";

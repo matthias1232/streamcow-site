@@ -11,7 +11,7 @@ StreamCow läuft auf deinem eigenen Server und macht aus Streaming-Abos, Playlis
 
 ## Der schnellste Weg zum ersten Bild
 
-1. [Server installieren](doc:install): ein Befehl auf einem Linux-Rechner oder eine fertige VM.
+1. [Server installieren](doc:install): ein Befehl auf einem Linux-Rechner, eine fertige VM oder ein Proxmox-Container.
 2. [Anmelden und die erste Quelle anlegen](doc:start), zum Beispiel ein TV-Abo oder eine M3U-Liste.
 3. [Kodi verbinden](doc:kodi) oder gleich [im Browser schauen](doc:browser).
 

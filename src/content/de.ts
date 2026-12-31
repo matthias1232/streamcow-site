@@ -1580,7 +1580,7 @@ const de: LandingContent = {
     title: released
       ? "In drei Schritten auf Sendung."
       : "So einfach wird die Installation.",
-    lead: "Du hast zwei Möglichkeiten: ein Befehl auf einem Linux-Rechner mit Docker oder Podman, oder eine fertige VM, die sich selbst einrichtet. Beides gibt es für Intel/AMD und ARM, jeweils 64 Bit.",
+    lead: "Du hast drei Möglichkeiten: ein Befehl auf einem Linux-Rechner mit Docker oder Podman, eine fertige VM oder ein fertiger Container für Proxmox. VM und Container richten sich selbst ein. Alles gibt es für Intel/AMD und ARM, jeweils 64 Bit.",
     status: released
       ? "Telerising, easyEPG, Datenbank und HTTPS sind immer dabei."
       : "Du kannst dir hier schon alles ansehen und ausfüllen. Installieren und herunterladen geht erst ab der Veröffentlichung.",
@@ -1594,6 +1594,10 @@ const de: LandingContent = {
       { title: "VM starten", body: "ISO einlegen und einschalten. Die VM installiert sich auf ihre Platte und startet StreamCow. Alles Nötige ist auf dem ISO, Internet braucht sie dafür nicht. Das ISO kann eingelegt bleiben. Die Platte wird dabei gelöscht; sind schon Daten darauf, fragt sie vorher nach.", way: "vm" },
       { title: "Anmelden", body: "Der Bildschirm der VM zeigt die Adresse und das Passwort für den Benutzer admin. Es entsteht erst dort und steht nicht im ISO.", way: "vm" },
       { title: "Updates kommen von selbst", body: "Hat die VM Internet, holt sie gleich nach der Einrichtung die neuesten Fassungen von StreamCow und Fedora CoreOS. Danach prüft sie jede Nacht. Für ein Update startet sie neu, läuft gerade eine Aufnahme, wartet sie.", way: "vm" },
+      { title: "Template in Proxmox laden", body: "Öffne in Proxmox einen Speicher, etwa local, dann Container-Templates und „Von URL herunterladen“. Füge den Link ein, klicke auf „URL abfragen“ und auf „Herunterladen“. Das Template ist rund 1 GB groß und bringt alles mit.", slot: "template", way: "lxc" },
+      { title: "Container erstellen", body: "Klicke oben auf „Erstelle CT“ und wähle Namen, Kennwort und das Template. Gut sind 32 GB Platte, 2 Kerne und 4096 MB Speicher. Beim Netzwerk wähle DHCP oder eine feste Adresse. „Unprivilegierter Container“ und „Nesting“ bleiben angehakt.", way: "lxc" },
+      { title: "Starten und anmelden", body: "Starte den Container und öffne seine Konsole. Nach ein paar Minuten stehen dort die Adresse und das Passwort für den Benutzer admin. Fehlt etwas, etwa Speicher, sagt dir die Konsole, was du ändern musst.", way: "lxc" },
+      { title: "Updates kommen von selbst", body: "Im Container läuft Fedora CoreOS. Hat er Internet, holt er gleich nach der Einrichtung die neuesten Fassungen von StreamCow und CoreOS, danach prüft er jede Nacht. Für ein Update startet er neu, nie während einer Aufnahme. Läuft eine neue Fassung nicht, kehrt er zur vorigen zurück.", way: "lxc" },
     ],
     builder: {
       soon: "StreamCow ist noch nicht veröffentlicht.",
@@ -1608,7 +1612,12 @@ const de: LandingContent = {
           title: "Als fertige VM",
           body: "ISO für x86 und ARM, richtet sich selbst ein",
         },
+        lxc: {
+          title: "Als Proxmox-Container",
+          body: "Fertiges Template, in drei Schritten startklar",
+        },
       },
+      template: { x86: "Intel/AMD", arm: "ARM", failed: "Der Link lässt sich gerade nicht laden. Versuch es später noch einmal." },
       host: "Adresse des Servers",
       hostHint: "Domain oder IP-Adresse. Leer lassen: die IP-Adresse wird erkannt.",
       tls: "Zertifikat",
@@ -1722,7 +1731,7 @@ const de: LandingContent = {
       "StreamCow ist ein unabhängiges Projekt ohne Verbindung zu Tvheadend, Kodi, Plex oder einem TV-Anbieter. Namen und Marken gehören ihren Inhabern. StreamCow stellt keine Sender oder Inhalte bereit. Die Kuhbilder sind KI-generiert, die Bildschirmfotos echt, mit erfundenen Sendern.",
     privacy:
       "Diese Seite setzt keine Cookies und lädt nichts von Dritten nach. Gehostet wird sie bei GitHub Pages; GitHub verarbeitet dabei technische Zugriffsdaten wie deine IP-Adresse." +
-      (isoReady ? " Das ISO für die fertige VM kommt von unserem Speicher bei Cloudflare, erst wenn du es herunterlädst. Was du ins Formular einträgst, verlässt deinen Browser nicht." : ""),
+      (isoReady ? " Das ISO für die fertige VM und das Template für Proxmox kommen von unserem Speicher bei Cloudflare, erst wenn du sie herunterlädst. Was du ins Formular einträgst, verlässt deinen Browser nicht." : ""),
   },
   notFound: {
     title: "Diese Weide ist leer.",

@@ -1580,7 +1580,7 @@ const en: LandingContent = {
     title: released
       ? "On air in three steps."
       : "This is how simple setup will be.",
-    lead: "There are two ways: one command on a Linux machine with Docker or Podman, or a ready-made VM that sets itself up. Both are available for Intel/AMD and ARM, 64-bit.",
+    lead: "There are three ways: one command on a Linux machine with Docker or Podman, a ready-made VM, or a ready-made container for Proxmox. VM and container set themselves up. All are available for Intel/AMD and ARM, 64-bit.",
     status: released
       ? "Telerising, easyEPG, database and HTTPS are always included."
       : "You can already look around and fill in everything here. Installing and downloading will work once it is released.",
@@ -1594,6 +1594,10 @@ const en: LandingContent = {
       { title: "Start the VM", body: "Insert the ISO and turn it on. The VM installs itself to its disk and starts StreamCow. Everything it needs is on the ISO, no internet access required. The ISO can stay inserted. The disk is erased; if it already contains data, the VM asks first.", way: "vm" },
       { title: "Sign in", body: "The VM’s screen shows the address and the password for the user admin. It is created there and is not part of the ISO.", way: "vm" },
       { title: "Updates happen on their own", body: "Once the VM has internet access, it fetches the latest versions of StreamCow and Fedora CoreOS right after setup. After that it checks every night. It restarts for an update, and waits if a recording is running.", way: "vm" },
+      { title: "Load the template in Proxmox", body: "In Proxmox open a storage such as local, then CT Templates and “Download from URL”. Paste the link, click “Query URL” and then “Download”. The template is about 1 GB and includes everything.", slot: "template", way: "lxc" },
+      { title: "Create the container", body: "Click “Create CT” at the top and choose a name, a password and the template. A 32 GB disk, 2 cores and 4096 MB of memory are a good choice. For the network pick DHCP or a fixed address. Leave “Unprivileged container” and “Nesting” ticked.", way: "lxc" },
+      { title: "Start and sign in", body: "Start the container and open its console. After a few minutes it shows the address and the password for the user admin. If something is missing, such as memory, the console tells you what to change.", way: "lxc" },
+      { title: "Updates happen on their own", body: "The container runs Fedora CoreOS. Once it has internet access, it fetches the latest versions of StreamCow and CoreOS right after setup, then checks every night. It restarts for an update, never during a recording. If a new version does not run, it goes back to the previous one.", way: "lxc" },
     ],
     builder: {
       soon: "StreamCow has not been released yet.",
@@ -1608,7 +1612,12 @@ const en: LandingContent = {
           title: "As a ready-made VM",
           body: "ISO for x86 and ARM, sets itself up",
         },
+        lxc: {
+          title: "As a Proxmox container",
+          body: "Ready-made template, running in three steps",
+        },
       },
+      template: { x86: "Intel/AMD", arm: "ARM", failed: "The link cannot be loaded right now. Please try again later." },
       host: "Server address",
       hostHint: "Domain or IP address. Leave empty to detect the IP address.",
       tls: "Certificate",
@@ -1722,7 +1731,7 @@ const en: LandingContent = {
       "StreamCow is an independent project, not affiliated with Tvheadend, Kodi, Plex or any TV provider. Names and trademarks belong to their owners. StreamCow does not provide channels or content. The cow pictures are AI-generated; the screenshots are real, with made-up channels.",
     privacy:
       "This site sets no cookies and loads nothing from third parties. It is hosted on GitHub Pages; GitHub processes technical access data such as your IP address." +
-      (isoReady ? " The ISO for the ready-made VM comes from our storage at Cloudflare, only when you download it. What you enter in the form never leaves your browser." : ""),
+      (isoReady ? " The ISO for the ready-made VM and the template for Proxmox come from our storage at Cloudflare, only when you download them. What you enter in the form never leaves your browser." : ""),
   },
   notFound: {
     title: "This field is empty.",

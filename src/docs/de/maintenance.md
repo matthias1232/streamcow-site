@@ -24,7 +24,7 @@ Führe den Installationsbefehl noch einmal aus. Er erkennt die vorhandene Instal
 
 Telerising, easyEPG und das Kodi-Add-on kommen dabei mit. Wähle einen Zeitpunkt, zu dem niemand schaut und keine Aufnahme läuft, denn die Container starten neu.
 
-Hast du einen eigenen Ordner gewählt, gib ihn mit `--dir` wieder an. Die [fertige VM](doc:install) aktualisiert sich nachts selbst.
+Hast du einen eigenen Ordner gewählt, gib ihn mit `--dir` wieder an. Die [fertige VM und der Proxmox-Container](doc:install) aktualisieren sich nachts selbst.
 
 ## Backup
 

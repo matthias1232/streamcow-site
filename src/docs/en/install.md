@@ -1,12 +1,12 @@
 ---
 slug: installation
 nav: Installation
-title: Install StreamCow: Linux, Docker, Podman or a VM
+title: Install StreamCow: Linux, Docker, Podman, VM or Proxmox
 description: Install StreamCow on Linux with one command, start it as a ready-made VM or run it by hand with Docker Compose. With requirements and all options.
 ---
 # Install StreamCow
 
-There are three ways: one command on an existing Linux machine, a ready-made virtual machine, or Docker Compose by hand. The command is right for most people.
+There are four ways: one command on an existing Linux machine, a ready-made virtual machine, a ready-made container for Proxmox, or Docker Compose by hand. The command is right for most people.
 
 ## Requirements
 
@@ -16,7 +16,7 @@ There are three ways: one command on an existing Linux machine, a ready-made vir
 | Software | Docker with Docker Compose, or Podman with podman-compose. Either must already be installed. |
 | Resources | The ready-made VM needs at least 2 cores, 4 GB RAM and a 20 GB disk. That is a good guideline in general. Recordings need extra space. |
 | Free ports | 443, 8443, 5000 and 4000 (all can be changed), plus 5433, 8248, 8249, 5001, 4001 and 2019 internally |
-| Network | The server needs internet access, but the ready-made VM can be set up without it. A fixed IP address in your home network is strongly recommended. |
+| Network | The server needs internet access, but the ready-made VM and the Proxmox container can be set up without it. A fixed IP address in your home network is strongly recommended. |
 
 No Docker yet? Instructions for your distribution are at [Docker](https://docs.docker.com/engine/install/).
 
@@ -97,7 +97,25 @@ Good to know:
 - Updates for StreamCow and CoreOS run by themselves: the first one as soon as the VM has internet access, then every night. Never during a recording.
 - If the VM was off or offline at night for more than three days, it catches up as soon as it can.
 
-## Option 3: Docker Compose by hand
+## Option 3: ready-made Proxmox container
+
+If you have Proxmox VE, a container is the quickest way. It needs less memory than a VM and runs Fedora CoreOS too.
+
+> [!NOTE] The link to the template on the [home page](home#install) is unlocked as soon as it is available.
+
+1. On the [home page](home#install) choose the Proxmox container and copy the link. In Proxmox open a storage such as `local`, then “CT Templates” and “Download from URL”.
+2. Click “Create CT” and choose a name, a password and the template. A 32 GB disk, 2 cores and 4096 MB of memory are a good choice. Leave “Unprivileged container” and “Nesting” ticked.
+3. Start the container and open its console. After a few minutes it shows the address and the password for `admin`.
+
+Good to know:
+
+- Not enough memory, or the disk is too small? The console tells you what to change. Setup then continues by itself.
+- Network, name and password are set in Proxmox and apply from the next start.
+- On the console you sign in as `root`. Over SSH this only works with a key you add when creating the container.
+- StreamCow and CoreOS update themselves as in the VM. This needs 3.5 GB of free space for a short time.
+- If a new CoreOS version does not run, the container goes back to the previous one after 20 minutes.
+
+## Option 4: Docker Compose by hand
 
 Only useful if you want to manage the containers yourself. You need the project's `docker-compose.yml` and next to it a file named `.env`:
 

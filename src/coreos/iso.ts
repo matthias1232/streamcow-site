@@ -124,6 +124,88 @@ const file = (path: string, text: string, mode = 0o644) => ({
 });
 const unit = (name: string, contents: string, enabled = true) => ({ name, enabled, contents });
 
+/** Dienste des fertigen Systems, auch fuer den Proxmox-Container (lxc/build.sh). */
+export const services = (hour: string) => [
+  // Kuh, Adressen, Zertifikat und Ports ueber der Anmeldung
+  unit("streamcow-status.service", `[Unit]
+Description=StreamCow: addresses, certificate and ports on the screen
+After=docker.service
+
+[Service]
+Environment=HOME=/root
+ExecStart=/usr/local/bin/streamcow-status dienst
+Restart=always
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
+`),
+  unit("streamcow-setup.service", `[Unit]
+Description=Set up StreamCow
+Wants=network-online.target
+After=network-online.target docker.service
+ConditionPathExists=!/var/lib/streamcow-setup.done
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=HOME=/root
+ExecStart=/usr/local/bin/streamcow-setup
+TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
+`),
+  unit("streamcow-nightly.service", `[Unit]
+Description=Update StreamCow and the system
+Wants=network-online.target
+After=network-online.target docker.service
+ConditionPathExists=/var/lib/streamcow-setup.done
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/usr/local/bin/streamcow-nightly
+TimeoutStartSec=infinity
+`, false),
+  unit("streamcow-nightly.timer", `[Unit]
+Description=Nightly update window
+
+[Timer]
+OnCalendar=*-*-* ${hour.padStart(2, "0")}:00:00
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target
+`),
+  // Offline installiert oder nachts immer aus: aktualisieren, sobald es geht.
+  unit("streamcow-catchup.service", `[Unit]
+Description=Catch up on missed updates
+After=docker.service
+ConditionPathExists=/var/lib/streamcow-setup.done
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/usr/local/bin/streamcow-nightly nachholen
+TimeoutStartSec=infinity
+`, false),
+  unit("streamcow-catchup.timer", `[Unit]
+Description=Check regularly for missed updates
+
+[Timer]
+OnCalendar=*:0/10
+RandomizedDelaySec=1min
+
+[Install]
+WantedBy=timers.target
+`),
+];
+
 function networkFile(o: VmOptions): string {
   const dns = words(o.dns);
   return [
@@ -136,7 +218,7 @@ function networkFile(o: VmOptions): string {
 }
 
 /** Ignition-Konfigurationen: ISO-System (installiert) und fertiges System (richtet StreamCow ein). */
-function ignition(o: VmOptions, args: string[], lang: string, files: Files, extras: TestExtras): string {
+function ignition(o: VmOptions, args: string[], files: Files, extras: TestExtras): string {
   const wrong = checkVm(o);
   if (wrong) throw new Error(`${wrong.field}: ${wrong.problem}`);
   // Die Argumente landen in einer Shell-Datei: nur Zeichen, die dort nichts bedeuten.
@@ -147,7 +229,6 @@ function ignition(o: VmOptions, args: string[], lang: string, files: Files, extr
   for (const n of fileNames) if (!files[n]) throw new Error(`Datei fehlt: ${n}`);
 
   const settings = file("/etc/streamcow/setup.env", [
-    `SPRACHE=${lang === "de" ? "de" : "en"}`,
     `ARGUMENTE='${args.join(" ")}'`,
     `STREAMCOW_IMAGE='${image}'`,
     `STREAMCOW_VERSION='${version}'`,
@@ -187,84 +268,7 @@ function ignition(o: VmOptions, args: string[], lang: string, files: Files, extr
         // Sonst startet Docker erst beim ersten Zugriff und die Container fehlen nach einem Neustart.
         { name: "docker.service", enabled: true },
         { name: "zincati.service", enabled: false },
-        // Kuh, Adressen, Zertifikat und Ports ueber der Anmeldung
-        unit("streamcow-status.service", `[Unit]
-Description=StreamCow: Bildschirm mit Adressen, Zertifikat und Ports
-After=docker.service
-
-[Service]
-Environment=HOME=/root
-ExecStart=/usr/local/bin/streamcow-status dienst
-Restart=always
-RestartSec=10
-Nice=10
-
-[Install]
-WantedBy=multi-user.target
-`),
-        unit("streamcow-setup.service", `[Unit]
-Description=StreamCow einrichten
-Wants=network-online.target
-After=network-online.target docker.service
-ConditionPathExists=!/var/lib/streamcow-setup.done
-StartLimitIntervalSec=0
-
-[Service]
-Type=oneshot
-RemainAfterExit=yes
-Environment=HOME=/root
-ExecStart=/usr/local/bin/streamcow-setup
-TimeoutStartSec=infinity
-Restart=on-failure
-RestartSec=30
-
-[Install]
-WantedBy=multi-user.target
-`),
-        unit("streamcow-nightly.service", `[Unit]
-Description=StreamCow und CoreOS aktualisieren
-Wants=network-online.target
-After=network-online.target docker.service
-ConditionPathExists=/var/lib/streamcow-setup.done
-
-[Service]
-Type=oneshot
-Environment=HOME=/root
-ExecStart=/usr/local/bin/streamcow-nightly
-TimeoutStartSec=infinity
-`, false),
-        unit("streamcow-nightly.timer", `[Unit]
-Description=Naechtliches Zeitfenster fuer Updates
-
-[Timer]
-OnCalendar=*-*-* ${o.updateHour.padStart(2, "0")}:00:00
-RandomizedDelaySec=10min
-
-[Install]
-WantedBy=timers.target
-`),
-        // Offline installiert oder nachts immer aus: aktualisieren, sobald es geht.
-        unit("streamcow-catchup.service", `[Unit]
-Description=Verpasste Updates von StreamCow und CoreOS nachholen
-After=docker.service
-ConditionPathExists=/var/lib/streamcow-setup.done
-
-[Service]
-Type=oneshot
-Environment=HOME=/root
-ExecStart=/usr/local/bin/streamcow-nightly nachholen
-TimeoutStartSec=infinity
-`, false),
-        unit("streamcow-catchup.timer", `[Unit]
-Description=Regelmaessig nach verpassten Updates sehen
-
-[Timer]
-OnCalendar=*:0/10
-RandomizedDelaySec=1min
-
-[Install]
-WantedBy=timers.target
-`),
+        ...services(o.updateHour),
       ],
     },
   };
@@ -281,7 +285,7 @@ WantedBy=timers.target
         { name: "getty@tty1.service", mask: true },
         { name: "kmsconvt@tty1.service", mask: true },
         unit("streamcow-install.service", `[Unit]
-Description=CoreOS mit StreamCow installieren
+Description=Install CoreOS with StreamCow
 After=systemd-user-sessions.service plymouth-quit-wait.service
 
 [Service]
@@ -329,9 +333,9 @@ function cpio(name: string, data: Uint8Array): Uint8Array {
 
 /** Inhalt für den reservierten Bereich. */
 export async function payload(
-  o: VmOptions, args: string[], lang: string, files: Files, extras: TestExtras = {},
+  o: VmOptions, args: string[], files: Files, extras: TestExtras = {},
 ): Promise<Uint8Array> {
-  const archive = cpio("config.ign", encoder.encode(ignition(o, args, lang, files, extras)));
+  const archive = cpio("config.ign", encoder.encode(ignition(o, args, files, extras)));
   const zipped = new Blob([archive as BlobPart]).stream().pipeThrough(new CompressionStream("gzip"));
   return new Uint8Array(await new Response(zipped).arrayBuffer());
 }

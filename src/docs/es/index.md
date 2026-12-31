@@ -13,7 +13,7 @@ StreamCow funciona en tu propio servidor y reúne suscripciones de streaming, li
 
 ## El camino más corto hasta la primera imagen
 
-1. [Instala el servidor](doc:install): un comando en un equipo con Linux o una máquina virtual ya preparada.
+1. [Instala el servidor](doc:install): un comando en un equipo con Linux, una máquina virtual ya preparada o un contenedor de Proxmox.
 2. [Inicia sesión y añade la primera fuente](doc:start), por ejemplo una suscripción de TV o una lista M3U.
 3. [Conecta Kodi](doc:kodi) o [mira la tele en el navegador](doc:browser).
 

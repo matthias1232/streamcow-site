@@ -193,7 +193,9 @@ export interface LandingContent {
       /** Hinweis und gesperrter Knopf bis zur Veröffentlichung. */
       soon: string;
       locked: string;
-      ways: { label: string; linux: TextItem; vm: TextItem };
+      ways: { label: string; linux: TextItem; vm: TextItem; lxc: TextItem };
+      /** Links zum Container-Template für Proxmox */
+      template: { x86: string; arm: string; failed: string };
       host: string;
       hostHint: string;
       tls: string;
@@ -278,7 +280,7 @@ export interface Platforms {
 export interface Step extends TextItem {
   code?: string;
   /** Platz für das Formular oder den damit gebauten Befehl. */
-  slot?: "form" | "command" | "iso";
-  /** Schritt nur für einen der beiden Wege. */
-  way?: "linux" | "vm";
+  slot?: "form" | "command" | "iso" | "template";
+  /** Schritt nur für einen der Wege. */
+  way?: "linux" | "vm" | "lxc";
 }

@@ -751,26 +751,37 @@ function isoBox(c: LandingContent): string {
     <p class="fine" role="status" data-iso-status>${esc(v.about)}</p>`;
 }
 
-/** Auswahl zwischen Befehl und VM; umgeschaltet wird allein per CSS (:has). */
+/** Links zum Proxmox-Template; die Fassung steht erst in isos.json, main.ts trägt sie ein. */
+function templateBox(c: LandingContent): string {
+  if (!released || !isoReady) return locked(c);
+  const t = c.install.builder.template;
+  const link = (arch: string, label: string) => `<div data-template="${arch}"><strong>${esc(label)}</strong>${codeBox("…", c.install.copy)}</div>`;
+  return `<div class="templates" data-templates="${isoBase}" data-failed="${esc(t.failed)}">
+      ${link("x86_64", t.x86)}${link("aarch64", t.arm)}
+      <p class="problem" role="alert" hidden></p>
+    </div>`;
+}
+
+/** Auswahl zwischen Befehl, VM und Proxmox-Container; umgeschaltet wird allein per CSS (:has). */
 function wayChoice(c: LandingContent): string {
   if (!vmShown) return "";
   const w = c.install.builder.ways;
-  const way = (value: "linux" | "vm", on: boolean) => `<label>
+  const way = (value: "linux" | "vm" | "lxc", on: boolean) => `<label>
       <input type="radio" name="way" value="${value}" form="none" autocomplete="off"${on ? " checked" : ""}>
       <span><strong>${esc(w[value].title)}</strong><small>${esc(w[value].body)}</small></span>
     </label>`;
   return `<fieldset class="ways" data-ways>
     <legend>${esc(w.label)}</legend>
-    ${way("linux", true)}${way("vm", false)}
+    ${way("linux", true)}${way("vm", false)}${way("lxc", false)}
   </fieldset>`;
 }
 
 function stepList(steps: Step[], c: LandingContent): string {
   const { copy } = c.install;
-  const slots = { form: builderForm, command: commandBox, iso: isoBox };
+  const slots = { form: builderForm, command: commandBox, iso: isoBox, template: templateBox };
   return `<ol class="install-steps">
     ${steps
-      .filter((s) => vmShown || s.way !== "vm")
+      .filter((s) => vmShown || !s.way || s.way === "linux")
       .map(
         (s) => `<li${s.way ? ` data-way="${s.way}"` : ""}>
       <h4>${esc(s.title)}</h4>
