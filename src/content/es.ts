@@ -11,9 +11,9 @@ const es: LandingContent = {
   meta: {
     title: "StreamCow: IPTV, suscripciones de TV y Plex en Kodi",
     description:
-      "Backend de TV en tu servidor con Docker: Zattoo, waipu.tv, Joyn, M3U, Xtream y Plex en una lista, con guía, grabaciones, programas ya emitidos y aviso de anuncios.",
+      "Backend de TV para Kodi con su propio plugin PVR, rápido: Zattoo, waipu.tv, Joyn, M3U y Plex en una lista, con teletexto, subtítulos, rebobinado y grabaciones.",
     ogTitle: "El backend de TV para la vida después de la antena.",
-    ogSubtitle: "Suscripciones de TV, listas y Plex en una sola lista de canales. En tu servidor.",
+    ogSubtitle: "Hecho para Kodi, con su propio plugin PVR. Suscripciones de TV, listas y Plex en una sola lista.",
     locale: "es_ES",
   },
   nav: {
@@ -35,9 +35,9 @@ const es: LandingContent = {
   },
   hero: {
     title: "El backend de TV para la vida después de la antena.",
-    lead: "Lo que Tvheadend es para la parabólica, StreamCow lo es para tus suscripciones de streaming: un servidor en casa, una lista de canales, todos tus dispositivos.",
+    lead: "Un servidor en tu casa convierte suscripciones de streaming, listas y Plex en una sola lista de canales. Está hecho para Kodi, con un plugin PVR propio y rápido que trae barra de rebobinado, teletexto y subtítulos.",
     primary: "Verlo en acción",
-    secondary: "Comparar con Tvheadend",
+    secondary: "Qué puede hacer el plugin de Kodi",
     status: released
       ? "Gratis y de código abierto, con licencia MIT."
       : "El código fuente todavía no es público. Anunciaremos aquí la publicación.",
@@ -58,6 +58,19 @@ const es: LandingContent = {
       { title: "Sabes qué dan", body: "El nombre del canal, su número y el programa actual aparecen al cambiar." },
       { title: "¿Se cayó la fuente?", body: "StreamCow sigue con la próxima fuente que tenga el canal." },
     ],
+    speed: {
+      title: "Rápido, porque plugin y servidor trabajan juntos.",
+      lead: "Canales, guía y reproductor van en un único add-on, ajustado a nuestro servidor. Por eso, al cambiar de canal, casi nada tiene que esperar a otra cosa.",
+      lanes: ["Una cosa tras otra", "Así lo hace pvr.streamcow"],
+      rows: ["Abrir canal", "Licencia", "Imagen", "Sonido"],
+      caption: "Simplificado, no está a escala. Lo que tarda en aparecer la imagen también depende del proveedor, del dispositivo y de la conexión.",
+      points: [
+        { title: "Reproductor incluido", body: "El reproductor para DASH y HLS forma parte del plugin. Se basa en inputstream.adaptive de Kodi y está adaptado para cambiar de canal rápido." },
+        { title: "Los canales vecinos, listos", body: "Mientras miras, el servidor prepara el canal anterior y el siguiente, si el proveedor lo permite." },
+        { title: "El canal anterior no frena", body: "Se cierra en segundo plano mientras el nuevo ya está arrancando." },
+        { title: "La guía, sin esperas", body: "La guía se guarda en el dispositivo. Solo se vuelve a cargar lo que ha cambiado." },
+      ],
+    },
   },
   assistant: {
     title: "Solo di lo que quieres.",
@@ -251,8 +264,25 @@ const es: LandingContent = {
       "Un canal continuo clásico sigue emitiendo para nadie a las cuatro de la mañana. StreamCow solo mantiene la programación y un pequeño índice de lo que viene. Los segmentos DASH o HLS se crean cuando un dispositivo sintoniza, desde el punto correcto. Cuando se va el último, el stream termina poco después. Así puedes tener muchos canales sin cargar todo el tiempo tu conexión ni tu servidor Plex.",
   },
   kodi: {
-    title: "Un plugin de Kodi que va un paso por delante.",
-    lead: "pvr.streamcow reúne canales, guía, grabaciones y reproductor en un solo add-on. Todas las imágenes son capturas reales de Kodi 21; solo los canales son inventados.",
+    title: "Hecho para Kodi. Con su propio plugin PVR.",
+    lead: "StreamCow está optimizado expresamente para Kodi. El servidor y el plugin pvr.streamcow se desarrollan juntos; por eso Kodi puede hacer aquí cosas que conoces del televisor o del decodificador. Todas las imágenes son capturas reales de Kodi 21; solo los canales son inventados.",
+    overview: {
+      title: "Todo lo que incluye",
+      items: [
+        { to: "rewind", title: "Barra de rebobinado", body: "Una línea de tiempo bajo la imagen, incluso hasta antes de encender." },
+        { to: "ad-breaks", title: "Bloques de publicidad", body: "Marcados en morado, con la hora a la que sigue el programa." },
+        { to: "teletext", title: "Teletexto", body: "Con números de página, enlaces y reloj, mientras el canal sigue en marcha." },
+        { to: "subtitles", title: "Subtítulos", body: "Como una pista del reproductor, con un color por personaje si la fuente lo ofrece." },
+        { to: "catch-up", title: "Programas perdidos", body: "Retrocede en la guía y míralos, varios días atrás con algunos proveedores." },
+        { to: "recording", title: "Grabar después", body: "Aunque el programa ya haya terminado, con fuentes sin cifrar." },
+        { to: "guide", title: "Puntos en la guía", body: "Sabes de antemano qué se puede ver o grabar todavía y qué está bloqueado." },
+        { to: "connection", title: "Calidad y prueba de conexión", body: "Mide, aplica la recomendación y sigue viendo. De 240p a 8K." },
+        { to: "live", title: "Se recupera solo", body: "Si un canal se bloquea, el plugin lo reabre, con otra fuente si hace falta." },
+        { to: "source", title: "La fuente, a la vista", body: "Arriba a la derecha ves el proveedor y cuánto puedes rebobinar." },
+        { to: "hdcp", title: "A la medida de tu pantalla", body: "En Android, el plugin mide Widevine y HDCP, y el servidor elige la fuente adecuada." },
+        { to: "pairing", title: "Vinculación y actualizaciones", body: "Un código QR en vez de contraseña. Las actualizaciones vienen de tu servidor, nunca en pleno programa." },
+      ],
+    },
     languages: {
       title: "Habla español, inglés y alemán",
       body: "Todo el plugin, incluida la barra de rebobinado, sigue el idioma que tengas en Kodi.",
@@ -319,6 +349,39 @@ const es: LandingContent = {
           ],
           links: { providers: "Qué proveedores transmiten las marcas", guide: "Más sobre timeshift y publicidad en Kodi" },
         },
+      },
+      teletext: {
+        title: "Teletexto. La página 100 sigue viva.",
+        lead: "Un botón en la barra del reproductor abre el teletexto mientras el canal sigue detrás. Como en el televisor, solo que aquí las páginas llegan por internet.",
+        video: {
+          name: "teletext",
+          alt: "Grabación de pantalla de Kodi: sobre un canal en marcha se abre la página 100 de un teletexto inventado. Después se abren las páginas 200, con resultados de fútbol, y 101, con noticias, y al final vuelve la imagen de TV.",
+          caption: "Abrir, escribir 200, escribir 101 y volver a la imagen. Grabación real de Kodi; el teletexto es inventado.",
+        },
+        keysTitle: "Cómo moverse",
+        keys: [
+          ["1 0 1", "Tres cifras y ya estás en la página."],
+          ["▲ ▼", "Página siguiente y anterior."],
+          ["◀ ▶", "Subpáginas, si las hay."],
+          ["OK", "Sigue los enlaces de la página o escribe un número. Así funciona también sin teclas numéricas, por ejemplo en un Fire TV."],
+        ],
+        points: [
+          "El reloj sigue en marcha y las páginas que cambian se actualizan solas",
+          "Los botones de colores llevan a los enlaces de la página",
+          "Para canales con una fuente en línea adecuada; se activa una vez en el servidor",
+        ],
+        subs: {
+          title: "Subtítulos que siguen el ritmo.",
+          lead: "Los eliges en el reproductor como cualquier otra pista. En directo, en programas ya emitidos y en tus canales de Plex.",
+          points: [
+            "Con un color por personaje si la fuente lo ofrece",
+            "Vuelven enseguida después de rebobinar",
+            "La imagen y el sonido no esperan a que carguen los subtítulos",
+            "Si la fuente no tiene una pista adecuada, StreamCow la toma del teletexto en algunos canales",
+          ],
+        },
+        still: { img: "teletext", title: "Teletexto", body: "La portada, con enlaces a cada tema.", alt: "Página 100 de un teletexto inventado, con una cabeza de vaca hecha de bloques." },
+        shot: { img: "subs", title: "Subtítulos", body: "Activados en el reproductor, en plena película.", alt: "Escena de película con un subtítulo en Kodi." },
       },
       test: {
         title: "¿Se corta? Haz una prueba y sigue viendo.",
@@ -394,11 +457,12 @@ const es: LandingContent = {
       },
       live: {
         title: "El directo sigue su curso.",
-        lead: "El plugin nunca avanza ni rebobina por su cuenta; eso solo lo haces tú. Si un canal se bloquea de verdad, espera un momento y lo vuelve a abrir.",
+        lead: "El plugin nunca avanza ni rebobina por su cuenta; eso solo lo haces tú. Si un canal se bloquea, espera un momento y lo vuelve a abrir, con la siguiente fuente si hace falta. Un programa ya emitido sigue en el mismo punto.",
       },
     },
     chapters: [
       {
+        id: "pairing",
         title: "Vincular en vez de escribir",
         lead: "Kodi muestra un código y un código QR. Lo confirmas en el teléfono o el PC y listo.",
         points: [
@@ -422,11 +486,13 @@ const es: LandingContent = {
         ],
       },
       {
+        id: "guide",
         title: "Lista de canales y guía",
         lead: "Números, logos, favoritos y grupos llegan ya ordenados desde el servidor.",
         points: [
           "Punto verde: todavía puedes ver el programa",
           "Punto azul: además, todavía puedes grabarlo",
+          "Rojo con candado: ninguna fuente ofrece ya el programa, y se indica el motivo",
           "Los canales nuevos del servidor aparecen con Kodi abierto, sin reiniciar",
         ],
         shots: [
@@ -445,9 +511,10 @@ const es: LandingContent = {
         ],
       },
       {
+        id: "catch-up",
         title: "¿Te lo perdiste anteayer? Míralo ahora.",
         lead: "Retrocede en la guía, abre el programa y elige reproducirlo. Hasta dónde llega depende de la fuente; aquí son siete días.",
-        points: [],
+        points: ["Cuando termina el programa, sigue el siguiente", "También funciona con ▲ en la barra de rebobinado, sin abrir la guía"],
         shots: [
           {
             img: "past",
@@ -466,28 +533,6 @@ const es: LandingContent = {
             title: "En marcha",
             body: "Desde el inicio del programa.",
             alt: "El programa de hace dos días se reproduce en Kodi."
-          },
-        ],
-      },
-      {
-        title: "Teletexto y subtítulos",
-        lead: "La página 100 sigue viva. Escribe números, pasa páginas, sigue enlaces, y ten los subtítulos como una pista más del reproductor.",
-        points: [
-          "Teletexto para canales con una fuente en línea adecuada, se activa en el servidor",
-          "Los subtítulos y pistas de audio de la fuente se eligen en el reproductor",
-        ],
-        shots: [
-          {
-            img: "teletext",
-            title: "Teletexto",
-            body: "Directamente sobre el canal en marcha.",
-            alt: "Página 100 de un teletexto inventado, con una cabeza de vaca hecha de bloques."
-          },
-          {
-            img: "subs",
-            title: "Subtítulos",
-            body: "Con un color por personaje si la fuente lo ofrece.",
-            alt: "Escena de película con un subtítulo en Kodi."
           },
         ],
       },
@@ -746,7 +791,7 @@ const es: LandingContent = {
       {
         title: "Dispositivos y reproducción",
         rows: [
-          ["Kodi", ["yes", "pvr.hts"], ["yes", "Add-on propio, pvr.streamcow"]],
+          ["Kodi", ["yes", "pvr.hts"], ["yes", "Add-on propio, pvr.streamcow, con reproductor incluido"]],
           ["Idiomas del plugin de Kodi", ["yes", "Muchos, traducidos por la comunidad de Kodi"], ["yes", "Español, inglés y alemán, también en la barra de rebobinado"]],
           ["Dispositivos para el plugin de Kodi", ["yes", "Donde Kodi ofrezca el add-on"], ["part", usedOn("es")]],
           ["Conectar un dispositivo", ["part", "Dirección, usuario, contraseña"], ["yes", "Confirmas un código o código QR"]],
@@ -948,6 +993,7 @@ const es: LandingContent = {
         : { q: "¿Cuándo podré descargar StreamCow?", a: "Todavía no hay fecha. En cuanto el código fuente sea público, el enlace estará en esta página. El plugin de Kodi vendrá incluido en tu servidor." },
       { q: "¿Tengo que instalar Telerising o easyEPG por separado?", a: "No. Ambos vienen preinstalados y preconfigurados en la imagen. Si no necesitas uno, desactívalo en Settings > Services." },
       { q: "¿Necesito una suscripción?", a: "Para los canales de un proveedor, sí, si ese proveedor la exige. StreamCow no incluye canales. Usa tus propias cuentas, tus listas y tu servidor Plex." },
+      { q: "¿Por qué un plugin propio para Kodi y no una simple lista M3U?", a: "Porque una lista solo contiene direcciones. La barra de rebobinado, los bloques de publicidad, el teletexto, la prueba de conexión, las grabaciones en el servidor y el cambio automático a una fuente que tu pantalla pueda reproducir necesitan un plugin que hable con el servidor. Para otras apps, StreamCow sigue ofreciendo una lista M3U y acceso Xtream." },
       { q: "¿Sirve mi pvr.hts de Kodi?", a: "No. StreamCow no habla HTSP. Para Kodi existe un add-on propio, pvr.streamcow." },
       { q: "¿Puedo conectar mi tarjeta de satélite o DVB?", a: "No, StreamCow no admite sintonizadores. Para eso, Tvheadend es la opción correcta." },
       { q: "¿StreamCow descifra algo?", a: "No. Widevine funciona en el reproductor de tu dispositivo. El servidor solo pasa la petición de licencia al proveedor y te devuelve la respuesta." },

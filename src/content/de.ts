@@ -11,9 +11,9 @@ const de: LandingContent = {
   meta: {
     title: "StreamCow: TV-Abos, IPTV und Plex in Kodi, selbst gehostet",
     description:
-      "TV-Backend für zu Hause mit Docker: Zattoo, waipu.tv, Joyn, M3U, Xtream und Plex in einer Senderliste, mit Programm, Rückschau, Werbeblock-Anzeige und Aufnahmen.",
+      "TV-Backend für Kodi mit eigenem, schnellem PVR-Plugin: Zattoo, waipu.tv, Joyn, M3U und Plex in einer Senderliste, mit Rückschau, Videotext und Aufnahmen.",
     ogTitle: "Das TV-Backend für die Zeit nach der Antenne.",
-    ogSubtitle: "TV-Abos, Playlists und Plex in einer Senderliste. Auf deinem Server.",
+    ogSubtitle: "Für Kodi gebaut, mit eigenem PVR-Plugin. TV-Abos, Playlists und Plex in einer Senderliste.",
     locale: "de_DE",
   },
   nav: {
@@ -35,10 +35,9 @@ const de: LandingContent = {
   },
   hero: {
     title: "Das TV-Backend für die Zeit nach der Antenne.",
-    lead:
-      "Was Tvheadend für die Schüssel ist, ist StreamCow für deine Streaming-Abos: ein Server bei dir zu Hause, eine Senderliste, alle Geräte.",
+    lead: "Ein Server bei dir zu Hause macht aus Streaming-Abos, Playlists und Plex eine Senderliste. Gebaut ist er für Kodi, mit einem eigenen schnellen PVR-Plugin samt Rewind-Leiste, Videotext und Untertiteln.",
     primary: "In Aktion sehen",
-    secondary: "Vergleich mit Tvheadend",
+    secondary: "Was das Kodi-Plugin kann",
     status: released
       ? "Quelloffen und kostenlos, unter MIT-Lizenz."
       : "Der Quellcode ist noch nicht öffentlich. Die Freigabe wird hier angekündigt.",
@@ -67,7 +66,20 @@ const de: LandingContent = {
         title: "Quelle weg?",
         body: "StreamCow macht mit der nächsten Quelle weiter, die den Sender auch hat."
       }
-    ]
+    ],
+    speed: {
+      title: "Schnell, weil Plugin und Server zusammenspielen.",
+      lead: "Sender, Programm und Player stecken in einem einzigen Add-on und sind auf unseren Server abgestimmt. Beim Umschalten muss deshalb kaum etwas aufeinander warten.",
+      lanes: ["Eins nach dem anderen", "So macht es pvr.streamcow"],
+      rows: ["Sender öffnen", "Lizenz", "Bild", "Ton"],
+      caption: "Vereinfacht, nicht maßstäblich. Wie schnell das Bild da ist, hängt auch von Anbieter, Gerät und Leitung ab.",
+      points: [
+        { title: "Player eingebaut", body: "Der Player für DASH und HLS steckt im Plugin. Er basiert auf Kodis inputstream.adaptive und ist für schnelles Umschalten angepasst." },
+        { title: "Nachbarn liegen bereit", body: "Während du schaust, bereitet der Server die Sender davor und danach vor, soweit der Anbieter das zulässt." },
+        { title: "Der alte Sender bremst nicht", body: "Er wird im Hintergrund geschlossen, während der neue schon startet." },
+        { title: "Programm ohne Wartezeit", body: "Der Programmführer liegt auf dem Gerät. Nachgeladen wird nur, was sich geändert hat." },
+      ],
+    },
   },
   assistant: {
     title: "Sag einfach, was du willst.",
@@ -301,8 +313,25 @@ const de: LandingContent = {
     saving: "Ein klassischer Dauersender streamt auch nachts um vier ins Leere. StreamCow hält nur den Sendeplan und einen kleinen Index der nächsten Folgen bereit. Erst wenn ein Gerät einschaltet, entstehen DASH- oder HLS-Segmente ab der richtigen Stelle. Schaltet das letzte ab, stoppt der Stream kurz darauf. So kannst du viele Sender anlegen, ohne dass sie Leitung und Plex-Server dauerhaft belasten.",
   },
   kodi: {
-    title: "Ein Kodi-Plugin, das mitdenkt.",
-    lead: "pvr.streamcow bringt Sender, Programm, Aufnahmen und Player in einem Add-on mit. Alle Bilder sind echte Aufnahmen aus Kodi 21, nur die Sender sind erfunden.",
+    title: "Für Kodi gebaut. Mit eigenem PVR-Plugin.",
+    lead: "StreamCow ist gezielt für Kodi optimiert. Server und Plugin pvr.streamcow entstehen zusammen, deshalb kann Kodi hier Dinge, die du sonst vom Fernseher oder Receiver kennst. Alle Bilder sind echte Aufnahmen aus Kodi 21, nur die Sender sind erfunden.",
+    overview: {
+      title: "Das steckt alles drin",
+      items: [
+        { to: "rewind", title: "Rewind-Leiste", body: "Zeitleiste unter dem laufenden Bild, auch zurück vor das Einschalten." },
+        { to: "ad-breaks", title: "Werbeblöcke", body: "Lila markiert, samt Uhrzeit, wann die Sendung weitergeht." },
+        { to: "teletext", title: "Videotext", body: "Mit Seitenwahl, Links und laufender Uhr, während der Sender weiterläuft." },
+        { to: "subtitles", title: "Untertitel", body: "Als Spur im Player, farbig nach Sprecher, wenn die Quelle es liefert." },
+        { to: "catch-up", title: "Verpasste Sendungen", body: "Im Programm zurückblättern und ansehen, je nach Anbieter Tage zurück." },
+        { to: "recording", title: "Nachträglich aufnehmen", body: "Auch wenn die Sendung schon vorbei ist, bei unverschlüsselten Quellen." },
+        { to: "guide", title: "Punkte im Programm", body: "Du siehst vorher, was noch abspielbar, aufnehmbar oder gesperrt ist." },
+        { to: "connection", title: "Qualität und Verbindungstest", body: "Messen, Empfehlung übernehmen, weiterschauen. Von 240p bis 8K." },
+        { to: "live", title: "Läuft von selbst weiter", body: "Hängt ein Sender, öffnet ihn das Plugin neu, notfalls über eine andere Quelle." },
+        { to: "source", title: "Quelle im Blick", body: "Rechts oben stehen Anbieter und Rückspultiefe des Senders." },
+        { to: "hdcp", title: "Passend zum Bildschirm", body: "Unter Android misst das Plugin Widevine und HDCP, der Server wählt danach die Quelle." },
+        { to: "pairing", title: "Koppeln und Updates", body: "QR-Code statt Passwort. Updates kommen vom eigenen Server, nie mitten in der Sendung." },
+      ],
+    },
     languages: {
       title: "Spricht Deutsch, Englisch und Spanisch",
       body: "Das ganze Plugin samt Rewind-Leiste folgt der Sprache, die du in Kodi eingestellt hast.",
@@ -384,6 +413,39 @@ const de: LandingContent = {
           ],
           links: { providers: "Welcher Anbieter Marken liefert", guide: "Mehr zu Timeshift und Werbung in Kodi" }
         },
+      },
+      teletext: {
+        title: "Videotext. Seite 100 lebt.",
+        lead: "Ein Knopf in der Player-Leiste öffnet den Videotext, der Sender läuft dahinter weiter. Alles wie am Fernseher, nur dass die Seiten hier aus dem Internet kommen.",
+        video: {
+          name: "teletext",
+          alt: "Bildschirmaufnahme aus Kodi: Über einem laufenden Sender öffnet sich Videotextseite 100 des erfundenen StallText. Danach werden die Seiten 200 mit Fußballergebnissen und 101 mit Nachrichten aufgerufen, dann ist wieder das Fernsehbild zu sehen.",
+          caption: "Öffnen, Seite 200 tippen, Seite 101 tippen, zurück zum Bild. Echte Aufnahme aus Kodi, der Videotext ist erfunden."
+        },
+        keysTitle: "So blätterst du",
+        keys: [
+          ["1 0 1", "Drei Ziffern, und die Seite ist da."],
+          ["▲ ▼", "Nächste und vorige Seite."],
+          ["◀ ▶", "Unterseiten, falls es welche gibt."],
+          ["OK", "Links der Seite oder Seitennummer eingeben. So geht es auch ohne Zifferntasten, etwa am Fire TV."],
+        ],
+        points: [
+          "Die Uhr läuft mit, geänderte Seiten erscheinen von selbst",
+          "Farbtasten führen zu den Links der Seite",
+          "Für Sender mit passender Online-Quelle, einmal auf dem Server einschalten",
+        ],
+        subs: {
+          title: "Untertitel, die mitkommen.",
+          lead: "Du wählst sie im Player wie jede andere Spur. Live, in der Rückschau und bei deinen Plex-Sendern.",
+          points: [
+            "Farbig nach Sprecher, wenn die Quelle es liefert",
+            "Nach dem Zurückspulen sofort wieder da",
+            "Bild und Ton warten nicht, während Untertitel laden",
+            "Hat die Quelle keine passende Spur, nimmt StreamCow sie bei einigen Sendern aus dem Videotext",
+          ],
+        },
+        still: { img: "teletext", title: "Videotext", body: "Startseite mit Links zu den Themen.", alt: "Videotextseite 100 des erfundenen StallText mit Kuhkopf aus Blockgrafik." },
+        shot: { img: "subs", title: "Untertitel", body: "Im Player eingeschaltet, mitten im Film.", alt: "Filmszene mit Untertitel in Kodi." },
       },
       test: {
         title: "Ruckelt’s? Einmal testen, weiterschauen.",
@@ -483,11 +545,12 @@ const de: LandingContent = {
       },
       live: {
         title: "Live läuft durch.",
-        lead: "Das Plugin spult nie von selbst vor oder zurück, das machst nur du. Hängt ein Sender wirklich, bekommt er kurz Zeit und wird dann neu geöffnet.",
+        lead: "Das Plugin spult nie von selbst vor oder zurück, das machst nur du. Bleibt ein Sender hängen, bekommt er kurz Zeit und wird dann neu geöffnet, notfalls über die nächste Quelle. In der Rückschau geht es an derselben Stelle weiter.",
       },
     },
     chapters: [
       {
+        id: "pairing",
         title: "Koppeln statt tippen",
         lead: "Kodi zeigt einen Code und einen QR-Code. Du bestätigst am Handy oder PC, fertig.",
         points: [
@@ -511,11 +574,13 @@ const de: LandingContent = {
         ]
       },
       {
+        id: "guide",
         title: "Senderliste und Programm",
         lead: "Nummern, Logos, Favoriten und Gruppen kommen fertig sortiert vom Server.",
         points: [
           "Grüner Punkt: Sendung lässt sich noch ansehen",
           "Blauer Punkt: lässt sich auch nachträglich noch aufnehmen",
+          "Rot mit Schloss: Keine Quelle bietet die Sendung noch an, der Grund steht dabei",
           "Neue Sender vom Server erscheinen im laufenden Kodi, ohne Neustart"
         ],
         shots: [
@@ -534,9 +599,10 @@ const de: LandingContent = {
         ]
       },
       {
+        id: "catch-up",
         title: "Vorgestern verpasst? Einfach ansehen.",
         lead: "Blättere im Programm zurück, öffne die Sendung und wähle „Sendung ansehen“. Wie weit es zurückgeht, hängt von der Quelle ab, hier sind es sieben Tage.",
-        points: [],
+        points: ["Ist die Sendung zu Ende, geht es mit der nächsten weiter", "Klappt auch mit ▲ in der Rewind-Leiste, ohne das Programm zu öffnen"],
         shots: [
           {
             img: "past",
@@ -558,28 +624,6 @@ const de: LandingContent = {
           }
         ]
       },
-      {
-        title: "Videotext und Untertitel",
-        lead: "Seite 100 lebt. Zahlen tippen, blättern, Links folgen, dazu Untertitel als normale Spur im Player.",
-        points: [
-          "Videotext für Sender mit passender Online-Quelle, auf dem Server einschaltbar",
-          "Untertitel und Tonspuren der Quelle wählst du im Player"
-        ],
-        shots: [
-          {
-            img: "teletext",
-            title: "Videotext",
-            body: "Direkt über dem laufenden Sender.",
-            alt: "Videotextseite 100 des erfundenen StallText mit Kuhkopf aus Blockgrafik."
-          },
-          {
-            img: "subs",
-            title: "Untertitel",
-            body: "Farbig nach Sprecher, wenn die Quelle es liefert.",
-            alt: "Filmszene mit Untertitel in Kodi."
-          }
-        ]
-      }
     ],
     note: "Punkte, Rückspultiefe und Zusatzknöpfe erscheinen in Kodis Standard-Skin Estuary. Welches HDCP der Bildschirm kann, lässt sich nur unter Android direkt messen; sonst lernt StreamCow es, wenn ein Sender stehen bleibt."
   },
@@ -1266,7 +1310,7 @@ const de: LandingContent = {
             ],
             [
               "yes",
-              "Eigenes Add-on pvr.streamcow"
+              "Eigenes Add-on pvr.streamcow, Player eingebaut"
             ]
           ],
           [
@@ -1661,6 +1705,7 @@ const de: LandingContent = {
         : { q: "Wann kann ich StreamCow herunterladen?", a: "Einen Termin gibt es noch nicht. Sobald der Quellcode öffentlich ist, steht der Link auf dieser Seite. Das Kodi-Plugin bringt dein Server dann gleich mit." },
       { q: "Muss ich Telerising oder easyEPG extra installieren?", a: "Nein. Beide sind im Image vorinstalliert und voreingerichtet. Brauchst du eines nicht, schaltest du es unter Einstellungen > Dienste ab." },
       { q: "Brauche ich ein Abo?", a: "Für die Sender eines Anbieters ja, sofern er eines verlangt. StreamCow bringt keine Sender mit. Es nutzt deine eigenen Konten, deine Playlists und deinen Plex-Server." },
+      { q: "Warum ein eigenes Kodi-Plugin und nicht einfach eine M3U-Liste?", a: "Weil eine Liste nur Adressen kennt. Rewind-Leiste, Werbeblöcke, Videotext, Verbindungstest, Aufnahmen über den Server und der automatische Wechsel zu einer Quelle, die dein Bildschirm abspielen darf, brauchen ein Plugin, das mit dem Server spricht. Eine M3U-Liste und einen Xtream-Zugang gibt StreamCow für andere Apps trotzdem aus." },
       { q: "Funktioniert mein pvr.hts in Kodi damit?", a: "Nein. StreamCow spricht kein HTSP. Für Kodi gibt es das eigene Add-on pvr.streamcow." },
       { q: "Kann ich meine SAT- oder DVB-Karte anschließen?", a: "Nein, Tuner unterstützt StreamCow nicht. Dafür ist Tvheadend die richtige Wahl." },
       { q: "Entschlüsselt StreamCow etwas?", a: "Nein. Widevine läuft im Player auf deinem Gerät. Der Server reicht nur die Lizenzanfrage an den Anbieter und die Antwort zurück." },

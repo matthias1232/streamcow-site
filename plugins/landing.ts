@@ -25,7 +25,7 @@ interface Page {
 }
 
 /** Aufnahmedatum je Video, bei neuen Aufnahmen mitziehen */
-const clipDates: Record<string, string> = { zap: "2026-12-25T12:00:00+01:00", rewind: "2026-12-29T00:00:00+01:00" };
+const clipDates: Record<string, string> = { zap: "2026-12-25T12:00:00+01:00", rewind: "2026-12-29T00:00:00+01:00", teletext: "2026-12-31T12:00:00+01:00" };
 
 /** Alle Bildschirmfotos eines Inhalts, jedes einmal */
 function shotsIn(node: unknown, found = new Map<string, Shot>()): Map<string, Shot> {
@@ -54,8 +54,8 @@ function imageObject(lang: Lang, s: Shot, base: string, origin: string): object 
 /** Seite, Programm, Fragen und Videos der Startseite für Suchmaschinen (schema.org). */
 function homeGraph(c: LandingContent, base: string, origin: string): object[] {
   const url = origin + pagePath(c.lang, base);
-  const clips = [c.demo.video, c.kodi.highlights.rewind.video];
-  const titles = [c.demo.title, c.kodi.highlights.rewind.title];
+  const clips = [c.demo.video, c.kodi.highlights.rewind.video, c.kodi.highlights.teletext.video];
+  const titles = [c.demo.title, c.kodi.highlights.rewind.title, c.kodi.highlights.teletext.title];
   return [
     { "@type": "WebSite", "@id": `${origin}${base}#website`, name: "StreamCow", url: `${origin}${base}`, inLanguage: langs },
     {
@@ -67,13 +67,13 @@ function homeGraph(c: LandingContent, base: string, origin: string): object[] {
       description: c.meta.description,
       url,
       image: `${origin}${base}og-${c.lang}.jpg`,
-      screenshot: ["channels", "guide", "r-open", "r-ads", "r-adend"].map((name) => {
+      screenshot: ["channels", "guide", "r-open", "r-ads", "r-adend", "teletext", "subs"].map((name) => {
         const s = [...shotsIn(c).values()].find((x) => x.img === name);
         if (!s) throw new Error(`${c.lang}: Bild ${name} fehlt`);
         return imageObject(c.lang, s, base, origin);
       }),
       inLanguage: c.lang,
-      featureList: c.features.groups.flatMap((g) => g.items.map((x) => x.title)),
+      featureList: [...c.kodi.overview.items.map((x) => x.title), ...c.features.groups.flatMap((g) => g.items.map((x) => x.title))],
       ...(released
         ? { softwareVersion: version, isAccessibleForFree: true, downloadUrl: repoUrl, installUrl: `${url}#install`, sameAs: repoUrl, offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" } }
         : {}),

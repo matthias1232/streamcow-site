@@ -65,7 +65,7 @@ try {
     assert.doesNotMatch(await text("body"), /arm64|armeabi|aarch64|x86_64|i686/i);
 
     // Aufnahmen aus Kodi laufen erst, wenn sie zu sehen sind, und lassen sich anhalten
-    assert.equal(await page.$$eval("[data-clip]", (l) => l.length), 2);
+    assert.equal(await page.$$eval("[data-clip]", (l) => l.length), 3);
     for (const video of await page.$$("[data-clip]")) {
       assert.ok(await video.evaluate((v) => v.paused), "außerhalb des Bildes angehalten");
       await video.scrollIntoViewIfNeeded();
@@ -87,7 +87,10 @@ try {
     // Kein Werben mit einer Anzahl: das Angebot ändert sich.
     assert.ok((await page.$$eval(".countries li", (l) => l.length)) > 0);
     assert.doesNotMatch(await text("#providers"), /zwölf|twelve|\bdoce\b/i);
-    for (const id of ["rewind", "connection", "source"]) assert.ok(await page.isVisible(`#${id}`), id);
+    for (const id of ["speed", "rewind", "teletext", "subtitles", "connection", "source"]) assert.ok(await page.isVisible(`#${id}`), id);
+    // Kodi steht vorn: gleich nach der Aufnahme, und die Übersicht führt zu jedem Thema
+    assert.deepEqual(await page.$$eval("main > section", (l) => l.slice(1, 3).map((x) => x.id)), ["demo", "kodi"]);
+    assert.equal(await page.$$eval(".inside a", (l) => new Set(l.map((x) => x.hash)).size), 12);
     // Werbeblöcke: beide Bilder in der Sprache der Seite, Links zu Anbietern und Themenseite
     assert.deepEqual(await page.$$eval("#ad-breaks .shot img", (l) => l.map((x) => x.getAttribute("src").split("/").pop())), [`s-${lang}-r-ads.webp`, `s-${lang}-r-adend.webp`]);
     assert.equal(await page.$$eval("#ad-breaks .ad-links a", (l) => l.length), 2);

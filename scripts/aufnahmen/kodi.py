@@ -2,7 +2,7 @@
 
 w:FENSTER  s:SEKUNDEN  b:BUILTIN  r:METHODE|{json}  p:NAME (Foto nach shots/)  xN:AKTION (N-mal)
 sender:NUMMER|beste  knopf:NAME (Knopf "Qualität" suchen, dabei fotografieren)  programm (warten, bis alles geladen ist)
-leiste:NAME:up+up (Rewind-Leiste öffnen, Tasten, Foto; "werbung" = zurück in den letzten Werbeblock, "ende" = vor bis an sein Ende)  ablauf:zap|rewind (Tastenfolge für die Videos)  sonst: Input-Aktion wie down, select, osd
+leiste:NAME:up+up (Rewind-Leiste öffnen, Tasten, Foto; "werbung" = zurück in den letzten Werbeblock, "ende" = vor bis an sein Ende)  ablauf:zap|rewind|teletext (Tastenfolge für die Videos)  sonst: Input-Aktion wie down, select, osd
 """
 import json,os,re,shutil,socket,subprocess,sys,time
 from pathlib import Path
@@ -114,6 +114,12 @@ def ablauf(n):
         time.sleep(7)
         for _ in range(4): A("channelup"); time.sleep(5.2)
         time.sleep(2)
+    elif n=="teletext":
+        time.sleep(2.5); B("RunScript(pvr.streamcow)"); time.sleep(5.5)
+        for seite in ("200","101"):
+            for z in seite: A("number"+z); time.sleep(.55)
+            time.sleep(3.6)
+        A("back"); time.sleep(5)
     else:
         time.sleep(2.5); a=time.time(); offen() or sys.exit("Rewind-Leiste geht nicht auf"); time.sleep(max(.3,1.4-time.time()+a))
         bis("left",WERBUNG,1) or sys.exit("Werbeblock nicht getroffen"); time.sleep(1.1); bis("right",ENDE) or sys.exit("Ende der Werbung nicht getroffen"); time.sleep(1.2)

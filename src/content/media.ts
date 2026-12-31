@@ -14,7 +14,7 @@ import type { Lang } from "./types";
  */
 const borrowed: Partial<Record<Lang, { from: Lang; own: string[] }>> = {
   es: { from: "en", own: [
-    "zap", "rewind",
+    "zap", "rewind", "teletext",
     "pair", "channels", "guide", "past", "show", "pastplay", "247", "teletext", "subs", "settings", "recordings", "timers",
     "r-open", "r-ads", "r-adend", "r-start", "r-prev", "r-btn", "r-result", "r-taken", "r-corner", "limit",
   ] },

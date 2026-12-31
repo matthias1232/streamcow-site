@@ -65,6 +65,9 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 - Geräte nur in `src/content/platforms.ts` pflegen, als Gerätenamen statt Architektur-Kürzel.
   „Im Einsatz“ heißt wirklich benutzt; „Sollte laufen“ ist ungetestet. Marken nur als
   Gerätenamen, keine Partnerschaft andeuten.
+- Kodi steht vorn: Hero, Aufnahme mit Erklärung zum Tempo, dann das Plugin mit der Übersicht aller Funktionen
+  (`kodi.overview`). Neue Funktion im Plugin: dort eintragen, `to` zeigt auf den Abschnitt, der sie erklärt.
+- Zum Tempo keine Zahlen ohne Messung; das Balkenbild (`race` in `src/sections.ts`) ist nur ein Schema.
 - Der Vergleich nennt auch, was StreamCow nicht kann. Aussagen zu Tvheadend vor
   Änderungen prüfen.
 - Zur Veröffentlichung nur `released` in `src/content/release.ts` auf `true` stellen. Ansehen geht vorher mit

@@ -90,11 +90,11 @@ export function header(c: LandingContent, base: string, withNav = true, path?: P
   const n = c.nav;
   const home = pagePath(c.lang, base);
   const links: [string, string][] = [
-    ["compare", n.compare],
-    ["assistant", n.assistant],
+    ["kodi", n.kodi],
     ["providers", n.providers],
     ["plex", n.plex],
-    ["kodi", n.kodi],
+    ["compare", n.compare],
+    ["assistant", n.assistant],
     ["web", n.web],
     ["pool", n.pool],
     ["recording", n.recording],
@@ -132,7 +132,7 @@ function hero(c: LandingContent, base: string): string {
     <p class="lead">${esc(h.lead)}</p>
     <div class="cta">
       <a class="btn btn-primary" href="#demo">${esc(h.primary)}${ui.arrow}</a>
-      <a class="btn btn-ghost" href="#compare">${esc(h.secondary)}</a>
+      <a class="btn btn-ghost" href="#kodi">${esc(h.secondary)}</a>
       <a class="btn btn-ghost" href="${docPath(c.lang, "index", base)}">${esc(c.docs.button)}</a>
     </div>
     <p class="hero-status hero-new">${esc(h.assistant.text)} <a href="#assistant">${esc(h.assistant.link)}</a></p>
@@ -159,8 +159,33 @@ function demo(c: LandingContent, base: string): string {
     ${sectionHead("demo", d.title, d.lead)}
     ${clip(c, base, d.video)}
     ${pointList(d.points, "points-3")}
+    ${speed(d.speed)}
   </div>
 </section>`;
+}
+
+/** Anfang und Länge je Schritt in Prozent: erst nacheinander, dann nebeneinander. Nur ein Schema, keine Messwerte. */
+const race = [
+  [[0, 22], [22, 24], [46, 30], [76, 24]],
+  [[0, 22], [22, 24], [22, 30], [22, 24]],
+] as const;
+
+/** Warum das Umschalten schnell ist. */
+function speed(s: LandingContent["demo"]["speed"]): string {
+  return `<div id="speed" class="speed">
+      <div class="high-head"><h3>${esc(s.title)}</h3><p>${esc(s.lead)}</p></div>
+      <figure class="race">
+        <div class="race-lanes">${race
+          .map(
+            (steps, lane) => `<div class="${lane ? "race-ours" : ""}"><h4>${esc(s.lanes[lane]!)}</h4><ol>${steps
+              .map(([at, len], n) => `<li><span>${esc(s.rows[n]!)}</span><i aria-hidden="true"><b style="left:${at}%;width:${len}%"></b></i></li>`)
+              .join("")}</ol></div>`,
+          )
+          .join("")}</div>
+        <figcaption>${esc(s.caption)}</figcaption>
+      </figure>
+      ${pointList(s.points)}
+    </div>`;
 }
 
 /** KI-Assistent über MCP: was man sagen kann, Einrichtung je Assistent, was er alles darf. */
@@ -391,17 +416,18 @@ function compare(c: LandingContent): string {
 </section>`;
 }
 
-/** Die Aushängeschilder des Add-ons: Rewind-Leiste, Verbindungstest, Anzeige rechts oben, Limit-Hinweis. */
+/** Die Aushängeschilder des Add-ons: Rewind-Leiste, Videotext und Untertitel, Verbindungstest, Anzeige rechts oben, Limit-Hinweis. */
 function highlights(c: LandingContent, base: string): string {
-  const { rewind: r, test: t, corner: o, limit: l, live } = c.kodi.highlights;
+  const { rewind: r, teletext: x, test: t, corner: o, limit: l, live } = c.kodi.highlights;
   const list = (items: string[]) => `<ul class="dots">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const keys = (title: string, items: [string, string][]) => `<div><h4>${esc(title)}</h4>
+        <dl class="keys">${items.map(([k, does]) => `<div><dt>${k.split(" ").map((y) => `<kbd>${esc(y)}</kbd>`).join("")}</dt><dd>${esc(does)}</dd></div>`).join("")}</dl></div>`;
   const head = (title: string, lead: string) => `<div class="high-head"><h3>${esc(title)}</h3><p>${esc(lead)}</p></div>`;
   return `<div id="rewind" class="high">
       ${head(r.title, r.lead)}
       <div class="high-main">
         ${clip(c, base, r.video)}
-        <div><h4>${esc(r.keysTitle)}</h4>
-        <dl class="keys">${r.keys.map(([k, x]) => `<div><dt>${k.split(" ").map((y) => `<kbd>${esc(y)}</kbd>`).join("")}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl></div>
+        ${keys(r.keysTitle, r.keys)}
       </div>
       <div class="strips">${r.shots.map((x) => shot(c, base, x, "(max-width: 760px) 92vw, 860px")).join("")}</div>
       ${list(r.points)}
@@ -411,6 +437,18 @@ function highlights(c: LandingContent, base: string): string {
         <div class="strips">${r.ads.shots.map((x) => shot(c, base, x, "(max-width: 760px) 92vw, 860px")).join("")}</div>
         ${list(r.ads.points)}
         <p class="ad-links"><a href="#providers">${esc(r.ads.links.providers)}</a> <a href="${guidePath(c.lang, "timeshift", base)}">${esc(r.ads.links.guide)}</a></p>
+      </div>
+    </div>
+    <div id="teletext" class="high">
+      ${head(x.title, x.lead)}
+      <div class="high-main">
+        ${clip(c, base, x.video)}
+        ${keys(x.keysTitle, x.keys)}
+      </div>
+      ${list(x.points)}
+      <div id="subtitles" class="subs">
+        <div><h4>${esc(x.subs.title)}</h4><p>${esc(x.subs.lead)}</p>${list(x.subs.points)}</div>
+        ${shot(c, base, x.shot, "(max-width: 960px) 92vw, 660px")}
       </div>
     </div>
     <div id="connection" class="high">
@@ -429,7 +467,7 @@ function highlights(c: LandingContent, base: string): string {
       ${head(l.title, l.lead)}
       <div class="notice">${shot(c, base, l.shot, "(max-width: 1200px) 92vw, 1100px")}</div>
       ${list(l.points)}
-      <div class="aside"><h4>${esc(live.title)}</h4><p>${esc(live.lead)}</p></div>
+      <div id="live" class="aside"><h4>${esc(live.title)}</h4><p>${esc(live.lead)}</p></div>
     </div>`;
 }
 
@@ -439,17 +477,21 @@ function kodi(c: LandingContent, base: string): string {
   return `<section id="kodi" class="section section-night" aria-labelledby="kodi-title">
   <div class="wrap">
     ${sectionHead("kodi", k.title, k.lead)}
-    <p class="speaks"><strong>${esc(k.languages.title)}</strong> ${esc(k.languages.body)}</p>
-    <div class="shots shots-3 tongues">${k.languages.shots.map((x) => shot(c, base, x, "(max-width: 860px) 92vw, 370px")).join("")}</div>
+    <div class="inside">
+      <h3>${esc(k.overview.title)}</h3>
+      <ul>${k.overview.items.map((x) => `<li><h4><a href="#${x.to}">${esc(x.title)}</a></h4><p>${esc(x.body)}</p></li>`).join("")}</ul>
+    </div>
     ${highlights(c, base)}
     ${k.chapters
       .map(
-        (ch) => `<div class="chapter">
+        (ch) => `<div id="${ch.id}" class="chapter">
       <div class="chapter-text"><h3>${esc(ch.title)}</h3><p>${esc(ch.lead)}</p>${ch.points.length ? `<ul>${ch.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
       <div class="shots shots-${ch.shots.length}">${ch.shots.map((x) => shot(c, base, x, ch.shots.length === 1 ? "(max-width: 860px) 92vw, 1100px" : undefined)).join("")}</div>
     </div>`,
       )
       .join("")}
+    <p class="speaks"><strong>${esc(k.languages.title)}</strong> ${esc(k.languages.body)}</p>
+    <div class="shots shots-3 tongues">${k.languages.shots.map((x) => shot(c, base, x, "(max-width: 860px) 92vw, 370px")).join("")}</div>
     <p class="fine">${esc(k.note)}</p>
   </div>
 </section>`;
@@ -820,12 +862,12 @@ export function page(c: LandingContent, base: string): string {
   return `${header(c, base)}
 <main id="main">
 ${hero(c, base)}
-${compare(c)}
 ${demo(c, base)}
-${assistant(c, base)}
+${kodi(c, base)}
 ${providers(c, base)}
 ${plex(c, base)}
-${kodi(c, base)}
+${compare(c)}
+${assistant(c, base)}
 ${web(c, base)}
 ${pool(c, base)}
 ${recording(c, base)}

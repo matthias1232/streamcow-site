@@ -24,11 +24,12 @@ const texts = {
   de: "Das TV-Backend für die Zeit nach der Antenne.",
   es: "El backend de TV para la vida después de la antena.",
 };
+const lines = { en: "Built for Kodi, with its own PVR plugin", de: "Für Kodi gebaut, mit eigenem PVR-Plugin", es: "Hecho para Kodi, con su propio plugin PVR" };
 
 const mark = readFileSync(resolve(root, "src/brand/cow-mark.svg"), "utf8");
 const url = (file) => pathToFileURL(resolve(root, file)).href;
 
-function ogHtml(title) {
+function ogHtml(title, line) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   @font-face{font-family:B;src:url("${url("src/fonts/bricolage.woff2")}");font-weight:200 800}
   body{margin:0;width:1200px;height:630px;overflow:hidden;color:#f6efe2;font-family:B;
@@ -42,7 +43,7 @@ function ogHtml(title) {
   </style></head><body><div class="l">
     <div class="brand">${mark.replace(/ width="128" height="128"/, "")}<div>Stream<span>Cow</span></div></div>
     <h1>${title.replace(/-/g, "\u2011")}</h1>
-    <p>streamcow.org</p>
+    <p>${line}</p>
   </div></body></html>`;
 }
 
@@ -56,7 +57,7 @@ const tmp = mkdtempSync(join(tmpdir(), "streamcow-og-"));
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 try {
   const jobs = [
-    ...Object.entries(texts).map(([lang, t]) => ({ out: `public/og-${lang}.jpg`, html: ogHtml(t), w: 1200, h: 630 })),
+    ...Object.entries(texts).map(([lang, t]) => ({ out: `public/og-${lang}.jpg`, html: ogHtml(t, lines[lang]), w: 1200, h: 630 })),
     { out: "public/apple-touch-icon.png", html: iconHtml(180, "#f6efe2"), w: 180, h: 180 },
     { out: "public/favicon-32.png", html: iconHtml(32, "transparent"), w: 32, h: 32, transparent: true },
   ];

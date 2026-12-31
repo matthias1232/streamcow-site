@@ -11,9 +11,9 @@ const en: LandingContent = {
   meta: {
     title: "StreamCow: self-hosted IPTV, TV subscriptions and Plex in Kodi",
     description:
-      "Self-hosted TV backend with Docker: Zattoo, waipu.tv, Joyn, M3U, Xtream and Plex in one channel list, with guide, catch-up, ad break markers and recordings.",
+      "TV backend for Kodi with its own fast PVR plugin: Zattoo, waipu.tv, Joyn, M3U and Plex in one channel list, with catch-up, teletext, subtitles and recordings.",
     ogTitle: "The TV backend for life after the antenna.",
-    ogSubtitle: "TV subscriptions, playlists and Plex in one channel list. On your server.",
+    ogSubtitle: "Built for Kodi, with its own PVR plugin. TV subscriptions, playlists and Plex in one channel list.",
     locale: "en_US",
   },
   nav: {
@@ -35,10 +35,9 @@ const en: LandingContent = {
   },
   hero: {
     title: "The TV backend for life after the antenna.",
-    lead:
-      "What Tvheadend is to the dish, StreamCow is to your streaming subscriptions: one server at home, one channel list, every device.",
+    lead: "One server at home turns streaming subscriptions, playlists and Plex into a single channel list. It’s built for Kodi, with a fast PVR plugin of its own that brings a rewind bar, teletext and subtitles.",
     primary: "See it in action",
-    secondary: "Compare with Tvheadend",
+    secondary: "What the Kodi plugin can do",
     status: released
       ? "Free and open source, MIT license."
       : "The source code is not public yet. The release will be announced here.",
@@ -67,7 +66,20 @@ const en: LandingContent = {
         title: "Source down?",
         body: "StreamCow carries on with the next source that has the channel."
       }
-    ]
+    ],
+    speed: {
+      title: "Fast, because plugin and server work as one.",
+      lead: "Channels, guide and player live in one single add-on, tuned to our server. So when you switch channels, hardly anything has to wait for anything else.",
+      lanes: ["One thing after another", "How pvr.streamcow does it"],
+      rows: ["Open channel", "License", "Picture", "Sound"],
+      caption: "Simplified, not to scale. How soon you see a picture also depends on the provider, your device and your connection.",
+      points: [
+        { title: "Player built in", body: "The player for DASH and HLS is part of the plugin. It’s based on Kodi’s inputstream.adaptive and adapted for fast switching." },
+        { title: "Neighbours at the ready", body: "While you watch, the server prepares the channels before and after, where the provider allows it." },
+        { title: "The old channel won’t hold you up", body: "It’s closed in the background while the new one is already starting." },
+        { title: "No waiting for the guide", body: "The guide is stored on the device. Only what has changed gets loaded again." },
+      ],
+    },
   },
   assistant: {
     title: "Just say what you want.",
@@ -301,8 +313,25 @@ const en: LandingContent = {
     saving: "A classic always-on channel keeps streaming into the void at four in the morning. StreamCow only keeps the schedule and a small index of the next items. DASH or HLS segments are made when a device tunes in, from the right position. When the last one leaves, the stream stops shortly after. So you can run many channels without a constant load on your connection and Plex server.",
   },
   kodi: {
-    title: "A Kodi plugin that thinks ahead.",
-    lead: "pvr.streamcow puts channels, guide, recordings and player into one add-on. All pictures are real screenshots from Kodi 21; only the channels are made up.",
+    title: "Built for Kodi. With its own PVR plugin.",
+    lead: "StreamCow is optimised for Kodi on purpose. The server and the pvr.streamcow plugin are developed together, so Kodi can do things here that you’d otherwise know from a TV or a set-top box. All pictures are real screenshots from Kodi 21; only the channels are made up.",
+    overview: {
+      title: "Everything that’s inside",
+      items: [
+        { to: "rewind", title: "Rewind bar", body: "A timeline below the running picture, even back to before you tuned in." },
+        { to: "ad-breaks", title: "Ad breaks", body: "Marked in purple, with the time the show continues." },
+        { to: "teletext", title: "Teletext", body: "With page numbers, links and a live clock, while the channel keeps running." },
+        { to: "subtitles", title: "Subtitles", body: "As a track in the player, coloured by speaker if the source provides it." },
+        { to: "catch-up", title: "Missed shows", body: "Scroll back in the guide and watch, days back with some providers." },
+        { to: "recording", title: "Record afterwards", body: "Even when the show is already over, from unencrypted sources." },
+        { to: "guide", title: "Dots in the guide", body: "See in advance what you can still play or record, and what is locked." },
+        { to: "connection", title: "Quality and connection test", body: "Measure, apply the recommendation, keep watching. From 240p to 8K." },
+        { to: "live", title: "Keeps itself running", body: "If a channel freezes, the plugin reopens it, from another source if need be." },
+        { to: "source", title: "Source in view", body: "The provider and the rewind depth are shown at the top right." },
+        { to: "hdcp", title: "Matched to your screen", body: "On Android the plugin measures Widevine and HDCP, and the server picks a source to match." },
+        { to: "pairing", title: "Pairing and updates", body: "A QR code instead of a password. Updates come from your own server, never in the middle of a show." },
+      ],
+    },
     languages: {
       title: "Speaks English, German and Spanish",
       body: "The whole plugin, rewind bar included, follows the language you’ve set in Kodi.",
@@ -384,6 +413,39 @@ const en: LandingContent = {
           ],
           links: { providers: "Which providers pass on the marks", guide: "More on timeshift and ad breaks in Kodi" }
         },
+      },
+      teletext: {
+        title: "Teletext. Page 100 lives on.",
+        lead: "One button in the player bar opens teletext while the channel keeps running behind it. Just like on a TV set, except that here the pages come from the internet.",
+        video: {
+          name: "teletext",
+          alt: "Screen recording from Kodi: teletext page 100 of a made-up service opens on top of a running channel. Then pages 200 with football results and 101 with news are called up, and finally the TV picture is back.",
+          caption: "Open, type page 200, type page 101, back to the picture. Real recording from Kodi; the teletext service is made up."
+        },
+        keysTitle: "How to get around",
+        keys: [
+          ["1 0 1", "Three digits and you’re on the page."],
+          ["▲ ▼", "Next and previous page."],
+          ["◀ ▶", "Subpages, if there are any."],
+          ["OK", "Follow the page’s links or enter a page number. That way it works without number keys, too, on a Fire TV for example."],
+        ],
+        points: [
+          "The clock keeps ticking, and changed pages appear by themselves",
+          "Colour buttons take you to the page’s links",
+          "For channels with a matching online source, switched on once on the server",
+        ],
+        subs: {
+          title: "Subtitles that keep up.",
+          lead: "You pick them in the player like any other track. Live, in catch-up and on your Plex channels.",
+          points: [
+            "Coloured by speaker if the source provides it",
+            "Right back after you rewind",
+            "Picture and sound don’t wait while subtitles load",
+            "If the source has no suitable track, StreamCow takes it from teletext on some channels",
+          ],
+        },
+        still: { img: "teletext", title: "Teletext", body: "The start page with links to every topic.", alt: "Teletext page 100 of a made-up service with a cow head in block graphics." },
+        shot: { img: "subs", title: "Subtitles", body: "Switched on in the player, mid-film.", alt: "Film scene with a subtitle in Kodi." },
       },
       test: {
         title: "Stuttering? Test once, keep watching.",
@@ -483,11 +545,12 @@ const en: LandingContent = {
       },
       live: {
         title: "Live keeps running.",
-        lead: "The plugin never jumps forwards or backwards by itself; only you do that. If a channel really does freeze, it gets a moment to recover and is then reopened.",
+        lead: "The plugin never jumps forwards or backwards by itself; only you do that. If a channel gets stuck, it has a moment to recover and is then reopened, from the next source if need be. Catch-up continues at the same spot.",
       },
     },
     chapters: [
       {
+        id: "pairing",
         title: "Pair instead of typing",
         lead: "Kodi shows a code and a QR code. Confirm on your phone or PC, done.",
         points: [
@@ -511,11 +574,13 @@ const en: LandingContent = {
         ]
       },
       {
+        id: "guide",
         title: "Channel list and guide",
         lead: "Numbers, logos, favourites and groups arrive sorted from the server.",
         points: [
           "Green dot: you can still watch the show",
           "Blue dot: you can still record it, too",
+          "Red with a padlock: no source offers the show any more, and you’re told why",
           "New channels from the server show up while Kodi is running, no restart needed"
         ],
         shots: [
@@ -534,9 +599,10 @@ const en: LandingContent = {
         ]
       },
       {
+        id: "catch-up",
         title: "Missed it two days ago? Just watch it.",
         lead: "Scroll back in the guide, open the show and choose “Play programme”. How far back depends on the source; here it is seven days.",
-        points: [],
+        points: ["When the show ends, the next one follows", "Also works with ▲ in the rewind bar, without opening the guide"],
         shots: [
           {
             img: "past",
@@ -558,28 +624,6 @@ const en: LandingContent = {
           }
         ]
       },
-      {
-        title: "Teletext and subtitles",
-        lead: "Page 100 lives on. Type numbers, flip pages, follow links, plus subtitles as a regular track in the player.",
-        points: [
-          "Teletext for channels with a matching online source, enabled on the server",
-          "Choose the source’s subtitles and audio tracks in the player"
-        ],
-        shots: [
-          {
-            img: "teletext",
-            title: "Teletext",
-            body: "Right on top of the running channel.",
-            alt: "Teletext page 100 of a made-up service with a cow head in block graphics."
-          },
-          {
-            img: "subs",
-            title: "Subtitles",
-            body: "Coloured by speaker if the source provides it.",
-            alt: "Film scene with a subtitle in Kodi."
-          }
-        ]
-      }
     ],
     note: "Dots, rewind depth and extra buttons appear in Kodi’s default skin, Estuary. Which HDCP the screen supports can only be measured directly on Android; elsewhere StreamCow learns it when a channel gets stuck."
   },
@@ -1266,7 +1310,7 @@ const en: LandingContent = {
             ],
             [
               "yes",
-              "Its own add-on, pvr.streamcow"
+              "Its own add-on, pvr.streamcow, with a built-in player"
             ]
           ],
           [
@@ -1661,6 +1705,7 @@ const en: LandingContent = {
         : { q: "When can I download StreamCow?", a: "There is no date yet. As soon as the source code is public, the link will be on this page. Your server then brings the Kodi plugin with it." },
       { q: "Do I have to install Telerising or easyEPG separately?", a: "No. Both are preinstalled and preconfigured in the image. If you don’t need one, turn it off under Settings > Services." },
       { q: "Do I need a subscription?", a: "For a provider’s channels, yes, if that provider requires one. StreamCow does not include any channels. It uses your own accounts, your playlists and your Plex server." },
+      { q: "Why a Kodi plugin of its own instead of a simple M3U playlist?", a: "Because a playlist only knows addresses. The rewind bar, ad breaks, teletext, connection test, recording on the server and the automatic switch to a source your screen is allowed to play all need a plugin that talks to the server. StreamCow still provides an M3U playlist and Xtream access for other apps." },
       { q: "Does my pvr.hts in Kodi work with it?", a: "No. StreamCow does not speak HTSP. Kodi gets its own add-on, pvr.streamcow." },
       { q: "Can I connect my satellite or DVB card?", a: "No, StreamCow does not support tuners. Tvheadend is the right choice for that." },
       { q: "Does StreamCow decrypt anything?", a: "No. Widevine runs in the player on your device. The server only passes the license request to the provider and the answer back." },

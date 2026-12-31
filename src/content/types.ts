@@ -94,7 +94,14 @@ export interface LandingContent {
     guide: string;
     docs: string;
   };
-  demo: { title: string; lead: string; video: Clip; points: TextItem[] };
+  /** `speed` erklärt das schnelle Umschalten: dieselben vier Schritte nacheinander und nebeneinander. */
+  demo: {
+    title: string;
+    lead: string;
+    video: Clip;
+    points: TextItem[];
+    speed: { title: string; lead: string; lanes: [string, string]; rows: [string, string, string, string]; caption: string; points: TextItem[] };
+  };
   providers: {
     title: string;
     lead: string;
@@ -129,16 +136,20 @@ export interface LandingContent {
   kodi: {
     title: string;
     lead: string;
+    /** Alle Funktionen auf einen Blick; `to` ist die id des Abschnitts, der sie erklärt. */
+    overview: { title: string; items: (TextItem & { to: string })[] };
     /** Sprachen des Plugins (nicht der Web-Oberfläche, die kann nur Deutsch und Englisch). */
     languages: TextItem & { shots: Shot[] };
     highlights: {
       rewind: { title: string; lead: string; video: Clip; keysTitle: string; keys: [string, string][]; points: string[]; shots: Shot[]; ads: AdBreaks };
+      /** `still` zeigt nur die Themenseite, auf der Startseite steht dort die Aufnahme. */
+      teletext: { title: string; lead: string; video: Clip; keysTitle: string; keys: [string, string][]; points: string[]; subs: { title: string; lead: string; points: string[] }; still: Shot; shot: Shot };
       test: { title: string; lead: string; steps: TextItem[]; settings: [string, string][]; shots: Shot[] };
       corner: { title: string; lead: string; labels: [string, string]; points: string[]; shot: Shot };
       limit: { title: string; lead: string; points: string[]; shot: Shot };
       live: { title: string; lead: string };
     };
-    chapters: { title: string; lead: string; points: string[]; shots: Shot[] }[];
+    chapters: { id: string; title: string; lead: string; points: string[]; shots: Shot[] }[];
     note: string;
   };
   /** Seite für Zuschauer (Port 443) mit Webplayer, nicht die Verwaltung. */
