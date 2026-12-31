@@ -147,6 +147,13 @@ try {
     const docsHome = await page.getAttribute(".docs-link", "href");
     assert.equal(docsHome, new URL(url).pathname + { en: "docs/", de: "de/doku/", es: "es/docs/" }[lang]);
     for (const at of [".hero", "#install", ".footer-docs"]) assert.ok((await page.locator(`${at} a[href="${docsHome}"]`).count()) > 0, `${at}: Link zur Doku`);
+    // Kodi vorn, aber nicht als einziges Gerät
+    for (const at of [".hero .lead", "#kodi .lead"]) assert.match(await text(at), /browser|navegador/i, `${at}: nicht nur Kodi`);
+    // Entwickler und Unterstützung: Fußzeile, Hero und Installation; leere Profile erscheinen nicht
+    const me = await page.getAttribute(".footer-me a", "href");
+    assert.equal(me, new URL(url).pathname + { en: "about/", de: "de/ueber-mich/", es: "es/sobre-mi/" }[lang]);
+    for (const at of [".hero", "#install", ".footer-me"]) assert.ok((await page.locator(`${at} a[href^="https://buymeacoffee.com/"]`).count()) > 0, `${at}: Buy Me a Coffee`);
+    assert.equal(await page.$$eval('a[href=""]', (l) => l.length), 0);
     await page.close();
     console.log(`ok: ${url}${path}`);
 
@@ -175,7 +182,7 @@ try {
     };
 
     // Themenseiten und Doku
-    for (const guide of [...guides, ...docs]) {
+    for (const guide of [...guides, ...docs, me]) {
       const g = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       g.on("console", (m) => m.type() === "error" && problems.push(m.text()));
       g.on("pageerror", (e) => problems.push(String(e)));
@@ -221,7 +228,7 @@ try {
     const visit = await browser.newPage({ viewport: { width: 390, height: 800 }, acceptDownloads: true, timezoneId: "Europe/Vienna" });
     visit.on("pageerror", (e) => problems.push(String(e)));
     await visit.goto(url + path);
-    const links = await visit.$$eval("a[href*='github.com/matthias1232/streamcow'], a[href*='raw.githubusercontent.com']", (l) => l.length);
+    const links = await visit.$$eval("a[href*='github.com/matthias1232/streamcow']:not([href$='/streamcow-site']), a[href*='raw.githubusercontent.com']", (l) => l.length);
     const open = (await visit.locator("[data-command] [data-copy]").count()) > 0;
     const vmWay = (await visit.locator("[data-ways]").count()) > 0;
     const isoButton = visit.locator("[data-iso]");
@@ -311,8 +318,9 @@ try {
       // ISO im Browser bauen, aus einem winzigen Original
       if (await isoButton.count()) {
         const original = tinyIso();
+        const isoFiles = /\/(isos\.json|a\/x\.iso)$/;
         const cors = { "access-control-allow-origin": "*" };
-        await visit.route("https://iso.streamcow.org/**", (r) =>
+        await visit.route(isoFiles, (r) =>
           r.request().url().endsWith("/isos.json")
             ? r.fulfill({ headers: cors, json: { version: "1", isos: { aarch64: { file: "a/x.iso", size: original.length } } } })
             : r.request().url().endsWith("/a/x.iso") ? r.fulfill({ headers: cors, body: original }) : r.abort());
@@ -329,8 +337,8 @@ try {
         assert.match(Buffer.from(target, "base64").toString(), /"path":"\/etc\/hostname"/);
         assert.ok(Buffer.from(setup, "base64").toString().includes(`ARGUMENTE='--host tv.example.org --tls letsencrypt --admin-port 9443${end}'`));
         // Speicher nicht erreichbar: Meldung, Knopf bleibt nutzbar
-        await visit.unroute("https://iso.streamcow.org/**");
-        await visit.route("https://iso.streamcow.org/**", (r) => r.abort());
+        await visit.unroute(isoFiles);
+        await visit.route(isoFiles, (r) => r.abort());
         await isoButton.click();
         await visit.waitForFunction(() => { const b = document.querySelector("[data-iso]"); return !b.disabled && document.querySelector("[data-iso-status]").textContent === b.dataset.failed; });
       }

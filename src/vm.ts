@@ -24,7 +24,7 @@ export async function buildIso(base: string, arch: Arch, vm: VmOptions, args: st
   const response = await ok(fetch(`${base}/${file}`));
   const reader = response.body?.getReader();
   if (!reader) throw new Error("body");
-  // In Stücken zu Blobs: Der Browser legt sie auf die Platte, statt 1 GB im Speicher zu halten.
+  // In Stücken zu Blobs: Der Browser legt sie auf die Platte, statt fast 2 GB im Speicher zu halten.
   const parts: Blob[] = [];
   let chunks: BlobPart[] = [];
   let pending = 0;

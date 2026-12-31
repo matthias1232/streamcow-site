@@ -12,7 +12,8 @@ export const released: boolean = process.env.RELEASED ? process.env.RELEASED ===
  * der VM-Weg von der Seite. Vorschau: RELEASED=1 ISO=1 npm run build
  */
 export const isoReady: boolean = process.env.ISO ? process.env.ISO === "1" : false;
-export const isoBase = "https://iso.streamcow.org";
+/** Interne Vorschau: ISO_BASE=/iso, dann liegen isos.json und die ISOs neben der Seite. */
+export const isoBase = process.env.ISO_BASE ?? "https://iso.streamcow.org";
 
 export const version = "1.0.3";
 export const repoUrl = "https://github.com/matthias1232/streamcow";

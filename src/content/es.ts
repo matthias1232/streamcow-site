@@ -9,11 +9,11 @@ const es: LandingContent = {
   pause: "Pausar video",
   close: "Cerrar",
   meta: {
-    title: "StreamCow: IPTV, suscripciones de TV y Plex en Kodi",
+    title: "StreamCow: IPTV, TV de pago y Plex, optimizado para Kodi",
     description:
-      "Backend de TV para Kodi con su propio plugin PVR, rápido: Zattoo, waipu.tv, Joyn, M3U y Plex en una lista, con teletexto, subtítulos, rebobinado y grabaciones.",
+      "Zattoo, waipu.tv, Joyn, M3U y Plex en una sola lista: para navegador y apps de IPTV, optimizado para Kodi con un plugin PVR propio y rápido. En tu servidor.",
     ogTitle: "El backend de TV para la vida después de la antena.",
-    ogSubtitle: "Hecho para Kodi, con su propio plugin PVR. Suscripciones de TV, listas y Plex en una sola lista.",
+    ogSubtitle: "Suscripciones de TV, listas y Plex en una sola lista. En el navegador, en apps de IPTV y optimizado para Kodi.",
     locale: "es_ES",
   },
   nav: {
@@ -35,7 +35,7 @@ const es: LandingContent = {
   },
   hero: {
     title: "El backend de TV para la vida después de la antena.",
-    lead: "Un servidor en tu casa convierte suscripciones de streaming, listas y Plex en una sola lista de canales. Está hecho para Kodi, con un plugin PVR propio y rápido que trae barra de rebobinado, teletexto y subtítulos.",
+    lead: "Un servidor en tu casa convierte suscripciones de streaming, listas y Plex en una sola lista de canales. Mírala en el navegador, en apps de IPTV o en Kodi. StreamCow está especialmente optimizado para Kodi, con un plugin PVR propio y rápido que trae barra de rebobinado, teletexto y subtítulos.",
     primary: "Verlo en acción",
     secondary: "Qué puede hacer el plugin de Kodi",
     status: released
@@ -264,8 +264,8 @@ const es: LandingContent = {
       "Un canal continuo clásico sigue emitiendo para nadie a las cuatro de la mañana. StreamCow solo mantiene la programación y un pequeño índice de lo que viene. Los segmentos DASH o HLS se crean cuando un dispositivo sintoniza, desde el punto correcto. Cuando se va el último, el stream termina poco después. Así puedes tener muchos canales sin cargar todo el tiempo tu conexión ni tu servidor Plex.",
   },
   kodi: {
-    title: "Hecho para Kodi. Con su propio plugin PVR.",
-    lead: "StreamCow está optimizado expresamente para Kodi. El servidor y el plugin pvr.streamcow se desarrollan juntos; por eso Kodi puede hacer aquí cosas que conoces del televisor o del decodificador. Todas las imágenes son capturas reales de Kodi 21; solo los canales son inventados.",
+    title: "Optimizado para Kodi. Con su propio plugin PVR.",
+    lead: "StreamCow también funciona en el navegador y en apps de IPTV, pero con Kodi le sacas el máximo partido. El servidor y el plugin pvr.streamcow se desarrollan juntos; por eso Kodi puede hacer aquí cosas que conoces del televisor o del decodificador. Todas las imágenes son capturas reales de Kodi 21; solo los canales son inventados.",
     overview: {
       title: "Todo lo que incluye",
       items: [
@@ -878,10 +878,10 @@ const es: LandingContent = {
       { title: "Pégalo en el servidor", body: "Descarga StreamCow y lo inicia junto con Telerising y easyEPG. Tarda unos minutos. Docker con Docker Compose, o Podman con podman-compose, ya tiene que estar instalado. Si ya eres root, quita sudo.", slot: "command", way: "linux" },
       { title: "Inicia sesión", body: "Al final, la terminal muestra la dirección y la contraseña del usuario admin. Solo se muestra una vez. El aviso del certificado autofirmado es normal la primera vez.", way: "linux" },
       { title: "Actualizar más adelante", body: "Ejecuta otra vez el mismo comando. Los datos, las cuentas y los ajustes se conservan, y llegan las nuevas versiones de Telerising y easyEPG.", way: "linux" },
-      { title: "Descarga la ISO", body: "Tu navegador escribe tus datos en una ISO original de Fedora CoreOS. Ocupa alrededor de 1 GB.", slot: "iso", way: "vm" },
-      { title: "Inicia la máquina virtual", body: "Inserta la ISO y enciéndela. La máquina se instala en su disco y después descarga StreamCow, así que necesita internet. La ISO puede quedarse puesta. El disco se borra; si ya contiene datos, pregunta antes.", way: "vm" },
+      { title: "Descarga la ISO", body: "Tu navegador escribe tus datos en una ISO original de Fedora CoreOS. Ya incluye StreamCow, por eso ocupa unos 1,6 GB.", slot: "iso", way: "vm" },
+      { title: "Inicia la máquina virtual", body: "Inserta la ISO y enciéndela. La máquina se instala en su disco e inicia StreamCow. Todo lo necesario está en la ISO, no hace falta internet. La ISO puede quedarse puesta. El disco se borra; si ya contiene datos, pregunta antes.", way: "vm" },
       { title: "Inicia sesión", body: "La pantalla de la máquina virtual muestra la dirección y la contraseña del usuario admin. Se crea allí y no está en la ISO.", way: "vm" },
-      { title: "Se actualiza sola", body: "StreamCow y Fedora CoreOS se actualizan por la noche y para ello se reinician. Si hay una grabación en curso, esperan.", way: "vm" },
+      { title: "Se actualiza sola", body: "Si la máquina tiene internet, justo después de instalarse descarga las últimas versiones de StreamCow y Fedora CoreOS. Después lo comprueba cada noche. Para actualizarse se reinicia; si hay una grabación en curso, espera.", way: "vm" },
     ],
     builder: {
       soon: "StreamCow todavía no se ha publicado.",
@@ -939,7 +939,7 @@ const es: LandingContent = {
         ntpHint: "Déjalo vacío para usar los de Fedora.",
         timezone: "Zona horaria",
         hour: "Actualizaciones nocturnas",
-        hourHint: "La máquina puede reiniciarse durante estas dos horas.",
+        hourHint: "La máquina puede reiniciarse durante estas dos horas y también justo después de instalarse.",
         keys: "Claves SSH para el usuario core",
         keysHint: "Solo claves públicas, una por línea como en authorized_keys.",
         keysFile: "Elegir archivo .pub",
@@ -957,7 +957,7 @@ const es: LandingContent = {
           privateKey: "Es una clave privada. No la compartas nunca; introduce aquí la pública del archivo .pub.",
         },
         download: "Crear y guardar la ISO",
-        loading: "Descargando Fedora CoreOS … {p} %",
+        loading: "Descargando Fedora CoreOS con StreamCow … {p} %",
         ready: "Listo, tu ISO se está guardando.",
         failed: "No ha funcionado. Comprueba tu conexión e inténtalo de nuevo.",
         about: "La ISO contiene tus datos de red y tus claves públicas, pero ninguna contraseña.",

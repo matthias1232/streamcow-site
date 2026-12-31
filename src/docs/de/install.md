@@ -16,7 +16,7 @@ Du hast drei Möglichkeiten: ein Befehl auf einem vorhandenen Linux, eine fertig
 | Software | Docker mit Docker Compose, oder Podman mit podman-compose. Beides muss schon installiert sein. |
 | Speicher | Für die fertige VM gelten 2 Kerne, 4 GB RAM und 20 GB Platte als Untergrenze. Das ist auch sonst ein guter Richtwert. Aufnahmen brauchen zusätzlich Platz. |
 | Freie Ports | 443, 8443, 5000 und 4000 (alle änderbar), intern dazu 5433, 8248, 8249, 5001, 4001 und 2019 |
-| Netz | Der Server braucht Internet. Eine feste IP-Adresse im Heimnetz ist sehr zu empfehlen. |
+| Netz | Der Server braucht Internet, die fertige VM zur Einrichtung nicht. Eine feste IP-Adresse im Heimnetz ist sehr zu empfehlen. |
 
 Docker fehlt noch? Die Anleitung für deine Distribution steht bei [Docker](https://docs.docker.com/engine/install/).
 
@@ -86,7 +86,7 @@ Ohne vorhandenes Linux richtet sich StreamCow seine eigene virtuelle Maschine ei
 
 1. Wähle im [Formular](home#install) „Als fertige VM“ und trage Rechnername, Netzwerk und möglichst einen öffentlichen SSH-Schlüssel ein. Dein Browser schreibt die Angaben in das ISO, sie werden nicht übertragen.
 2. Lege eine VM mit 2 Kernen, 4 GB RAM und genau einer Platte ab 20 GB an. ARM braucht UEFI.
-3. Lege das ISO ein und starte die VM. Sie installiert sich selbst und lädt danach StreamCow.
+3. Lege das ISO ein und starte die VM. Sie installiert sich selbst und startet StreamCow. Internet braucht sie dafür nicht, StreamCow ist schon auf dem ISO.
 4. Adresse und Passwort für `admin` stehen am Ende auf dem Bildschirm der VM.
 
 Gut zu wissen:
@@ -94,7 +94,8 @@ Gut zu wissen:
 - Liegen schon Daten auf der Platte, fragt die Installation am Bildschirm nach, bevor sie etwas löscht. Bei mehreren Platten hält sie an und ändert nichts.
 - Das ISO kann eingelegt bleiben, eine fertige Installation wird nicht überschrieben.
 - Per SSH kommst du nur mit deinem Schlüssel hinein: `ssh core@<adresse>`.
-- Updates laufen nachts von selbst, nie während einer Aufnahme.
+- Updates für StreamCow und CoreOS laufen von selbst: das erste, sobald die VM Internet hat, danach jede Nacht. Nie während einer Aufnahme.
+- War die VM nachts länger als drei Tage aus oder offline, holt sie das Update nach, sobald es geht.
 
 ## Weg 3: Docker Compose von Hand
 

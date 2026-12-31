@@ -2,6 +2,7 @@
  * Rendert die Landingpage zur Build-Zeit zu reinem HTML.
  * Wird nur vom Vite-Plugin (plugins/landing.ts) in Node ausgeführt.
  */
+import { about, developer, profiles, siteRepoUrl } from "./content/about";
 import { assistants } from "./content/assistants";
 import { partnerLinks, telerisingProviders, type TelerisingProvider } from "./content/partners";
 import { readFileSync } from "node:fs";
@@ -49,6 +50,7 @@ const ui = {
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg>',
   check: '<svg class="check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   down: '<svg class="down" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4.5 3 3 3-3"/></svg>',
+  cup: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 5V3M13 5V3"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
 };
 
@@ -78,6 +80,11 @@ export function guidePath(lang: Lang, key: GuideKey, base: string): string {
   return `${pagePath(lang, base)}${guides[key][lang].slug}/`;
 }
 
+/** Adresse der Seite über den Entwickler */
+export function aboutPath(lang: Lang, base: string): string {
+  return `${pagePath(lang, base)}${about[lang].slug}/`;
+}
+
 type PathOf = (lang: Lang) => string;
 
 function langLinks(c: LandingContent, base: string, sep = "", path: PathOf = (l) => pagePath(l, base)): string {
@@ -103,7 +110,7 @@ export function header(c: LandingContent, base: string, withNav = true, path?: P
   ];
   const nav = withNav
     ? `<nav id="site-nav" class="nav" aria-label="${esc(n.menu)}">
-        <ul>${links.map(([id, label]) => `<li><a href="#${id}">${esc(label)}</a></li>`).join("")}<li class="nav-docs"><a href="${docPath(c.lang, "index", base)}">${esc(docsUi[c.lang].name)}</a></li></ul>
+        <ul>${links.map(([id, label]) => `<li><a href="#${id}">${esc(label)}</a></li>`).join("")}<li class="nav-docs"><a href="${docPath(c.lang, "index", base)}">${esc(docsUi[c.lang].name)}</a></li><li class="nav-about"><a href="${aboutPath(c.lang, base)}">${esc(about[c.lang].label)}</a></li></ul>
       </nav>`
     : "";
   const menuButton = withNav
@@ -138,6 +145,7 @@ function hero(c: LandingContent, base: string): string {
     <p class="hero-status hero-new">${esc(h.assistant.text)} <a href="#assistant">${esc(h.assistant.link)}</a></p>
     <p class="hero-status">${esc(h.devices)}</p>
     <p class="hero-status">${esc(h.status)}${released ? ` <a href="${repoUrl}" rel="noopener">GitHub</a>` : ""}</p>
+    <p class="hero-status">${esc(about[c.lang].by)} <a href="${aboutPath(c.lang, base)}">${esc(developer)}</a> · <a href="${profiles.github}" rel="noopener">GitHub</a> · <a href="${profiles.coffee}" rel="noopener">${esc(about[c.lang].coffee.short)}</a></p>
   </div>
   <picture class="hero-pic">
     <source media="(max-width: 860px)" srcset="${base}img/hero-mobile.webp" width="900" height="825">
@@ -802,6 +810,7 @@ function install(c: LandingContent, base: string): string {
           <h3>${esc(i.portsTitle)}</h3>
           <dl class="ports">${i.ports.map((p) => `<div><dt>${esc(p.port)}</dt><dd>${esc(p.body)}</dd></div>`).join("")}</dl>
         </div>
+        <div class="card coffee">${coffee(c.lang)}</div>
       </div>
     </div>
   </div>
@@ -838,6 +847,46 @@ function docLinks(lang: Lang, base: string, ids: readonly DocId[]): string {
   return ids.map((id) => `<li><a href="${docPath(lang, id, base)}">${esc(doc(lang, id).nav)}</a></li>`).join("");
 }
 
+/** Bitte um Unterstützung: nur ein Link, nichts wird von dort geladen. */
+function coffee(lang: Lang, level: "h2" | "h3" = "h3"): string {
+  const x = about[lang].coffee;
+  return `<${level}>${esc(x.title)}</${level}>
+          <p>${esc(x.body)}</p>
+          <p><a class="btn btn-coffee" href="${profiles.coffee}" rel="noopener">${ui.cup}${esc(x.button)}</a></p>`;
+}
+
+/** Seite über den Entwickler */
+export function aboutPage(c: LandingContent, base: string): string {
+  const a = about[c.lang];
+  const home = pagePath(c.lang, base);
+  const found: [string, string][] = [
+    [profiles.github, a.find.github],
+    [profiles.linkedin, a.find.linkedin],
+    [profiles.x, a.find.x],
+    ...(released ? [[repoUrl, "StreamCow"] as [string, string]] : []),
+    [siteRepoUrl, a.find.site],
+  ];
+  return `${header(c, base, false, (l) => aboutPath(l, base))}
+<main id="main" class="guide about">
+  <article class="wrap">
+    <p class="crumbs"><a href="${home}">${esc(guideNav[c.lang].home)}</a> › ${esc(a.label)}</p>
+    <h1>${esc(a.h1)}</h1>
+    <p class="lead">${esc(a.lead)}</p>
+    <section><h2>${esc(a.work.title)}</h2>
+      ${a.work.items.map((x) => `<h3>${esc(x.title)}</h3><p>${esc(x.body)}${x.link ? ` <a href="${x.link.url}" rel="noopener">${esc(x.link.text)}</a>` : ""}</p>`).join("")}</section>
+    <section><h2>${esc(a.find.title)}</h2>
+      <p>${esc(a.find.body)}</p>
+      <ul class="about-links">${found
+        .filter(([url]) => url)
+        .map(([url, text]) => `<li><a href="${url}" rel="me noopener"><strong>${esc(text)}</strong><span>${esc(url.replace(/^https:\/\/(www\.)?|\/$/g, ""))}</span></a></li>`)
+        .join("")}</ul></section>
+    <section class="card coffee">${coffee(c.lang, "h2")}</section>
+    <section><h2>${esc(a.thanks.title)}</h2><p>${esc(a.thanks.body)}</p></section>
+  </article>
+</main>
+${footer(c, base, (l) => aboutPath(l, base))}`;
+}
+
 export function footer(c: LandingContent, base: string, path?: PathOf): string {
   const f = c.footer;
   const n = c.nav;
@@ -850,6 +899,15 @@ export function footer(c: LandingContent, base: string, path?: PathOf): string {
       <nav class="footer-guides footer-docs" aria-label="${esc(docsUi[c.lang].name)}"><strong>${esc(docsUi[c.lang].name)}</strong><ul>${docLinks(c.lang, base, ["index", "install", "kodi", "trouble"])}</ul></nav>
     </div>
     <div class="footer-text">
+      <p class="footer-me"><a href="${aboutPath(c.lang, base)}">${esc(about[c.lang].label)}: ${esc(developer)}</a>${[
+        [profiles.github, "GitHub"],
+        [profiles.linkedin, "LinkedIn"],
+        [profiles.x, "X"],
+        [profiles.coffee, about[c.lang].coffee.short],
+      ]
+        .filter(([url]) => url)
+        .map(([url, text]) => ` · <a href="${url}" rel="noopener">${esc(text!)}</a>`)
+        .join("")}</p>
       <p>${esc(f.disclaimer)}</p>
       <p>${esc(f.privacy)}</p>
       <p>${langLinks(c, base, " · ", path)}</p>

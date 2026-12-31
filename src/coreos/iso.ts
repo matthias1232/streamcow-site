@@ -5,6 +5,9 @@
  * reservierten, leeren Bereich: images/ignition.img, 256 KB. Nur dort wird geschrieben, der Rest
  * bleibt Byte für Byte das Original. Angaben des Nutzers verlassen den Browser nicht.
  *
+ * Damit die VM ohne Internet startet, liegt StreamCow schon im ISO (coreos/offline.sh). Mit dem Original
+ * von Fedora geht es auch, dann lädt der erste Start alles nach.
+ *
  * Ablauf in der VM: coreos/README.md
  */
 
@@ -219,6 +222,28 @@ Description=Naechtliches Zeitfenster fuer Updates
 [Timer]
 OnCalendar=*-*-* ${o.updateHour.padStart(2, "0")}:00:00
 RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target
+`),
+        // Offline installiert oder nachts immer aus: aktualisieren, sobald es geht.
+        unit("streamcow-catchup.service", `[Unit]
+Description=Verpasste Updates von StreamCow und CoreOS nachholen
+After=docker.service
+ConditionPathExists=/var/lib/streamcow-setup.done
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/usr/local/bin/streamcow-nightly nachholen
+TimeoutStartSec=infinity
+`, false),
+        unit("streamcow-catchup.timer", `[Unit]
+Description=Regelmaessig nach verpassten Updates sehen
+
+[Timer]
+OnCalendar=*:0/10
+RandomizedDelaySec=1min
 
 [Install]
 WantedBy=timers.target

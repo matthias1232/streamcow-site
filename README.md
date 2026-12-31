@@ -13,6 +13,7 @@ JavaScript bleibt alles lesbar; die Aufnahmen startet man dann selbst.
 | `src/content/guides.ts` | Themenseiten (`/de/kodi-live-tv/` …), je Thema und Sprache eine Adresse |
 | `src/content/guide-assistant.ts`, `mcp-tools.ts` | Themenseite zum MCP-Server mit Beispiel-Prompts und die Liste seiner Werkzeuge (`check:docs` vergleicht sie mit dem Server) |
 | `src/docs/` | Doku (`/docs/`, `/de/doku/`, `/es/docs/`): ein Markdown je Kapitel und Sprache, `index.ts` macht daraus HTML |
+| `src/content/about.ts` | Seite über den Entwickler und seine Profile; ein leeres Profil erscheint nirgends |
 | `src/content/release.ts` | Schalter `released`: stellt die ganze Seite auf „veröffentlicht“ um |
 | `src/content/platforms.ts` | Geräte und Systeme mit Stufe, einzeln abschaltbar; speist alle Stellen der Seite |
 | `src/content/media.ts` | welche Fassung (noch) Aufnahmen einer anderen Sprache zeigt |
@@ -65,6 +66,7 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
 - Geräte nur in `src/content/platforms.ts` pflegen, als Gerätenamen statt Architektur-Kürzel.
   „Im Einsatz“ heißt wirklich benutzt; „Sollte laufen“ ist ungetestet. Marken nur als
   Gerätenamen, keine Partnerschaft andeuten.
+- StreamCow ist nicht nur für Kodi da, aber ausdrücklich dafür optimiert: immer beides sagen, nie „für Kodi gebaut“.
 - Kodi steht vorn: Hero, Aufnahme mit Erklärung zum Tempo, dann das Plugin mit der Übersicht aller Funktionen
   (`kodi.overview`). Neue Funktion im Plugin: dort eintragen, `to` zeigt auf den Abschnitt, der sie erklärt.
 - Zum Tempo keine Zahlen ohne Messung; das Balkenbild (`race` in `src/sections.ts`) ist nur ein Schema.
@@ -74,7 +76,8 @@ https://streamcow.org/ (`.github/workflows/pages.yml`).
   `RELEASED=1 npm run build`. Vorher müssen das Repo `streamcow` und das Image
   `ghcr.io/matthias1232/streamcow` öffentlich sein, sonst laufen Links und Befehl ins Leere.
 - Bis dahin sind beide Installationswege sichtbar und ausfüllbar, aber Kopieren und Download gesperrt.
-- Der Download der fertigen VM hat den eigenen Schalter `isoReady` (Vorschau: `RELEASED=1 ISO=1`). Vorher muss
+- Der Download der fertigen VM hat den eigenen Schalter `isoReady` (Vorschau: `RELEASED=1 ISO=1`, mit `ISO_BASE=/iso`
+  kommen die ISOs aus dem Ordner `iso/` neben der Seite; nur intern anbieten). Vorher muss
   der Speicher stehen, Anleitung in `coreos/README.md` im Repo `streamcow`. Ohne ihn blendet die
   veröffentlichte Seite den VM-Weg aus.
 - `src/coreos/` ist eine Kopie aus dem Repo `streamcow` und wird nur dort geändert: `npm run coreos`.

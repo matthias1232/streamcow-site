@@ -24,7 +24,7 @@ const texts = {
   de: "Das TV-Backend für die Zeit nach der Antenne.",
   es: "El backend de TV para la vida después de la antena.",
 };
-const lines = { en: "Built for Kodi, with its own PVR plugin", de: "Für Kodi gebaut, mit eigenem PVR-Plugin", es: "Hecho para Kodi, con su propio plugin PVR" };
+const lines = { en: "Browser, IPTV apps, and optimised for Kodi", de: "Browser, IPTV-Apps und optimiert für Kodi", es: "Navegador, apps de IPTV y optimizado para Kodi" };
 
 const mark = readFileSync(resolve(root, "src/brand/cow-mark.svg"), "utf8");
 const url = (file) => pathToFileURL(resolve(root, file)).href;

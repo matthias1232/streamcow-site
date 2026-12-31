@@ -16,7 +16,7 @@ Hay tres formas: un comando en un Linux que ya tengas, una máquina virtual ya p
 | Software | Docker con Docker Compose, o Podman con podman-compose. Tiene que estar ya instalado. |
 | Recursos | La máquina virtual ya preparada pide como mínimo 2 núcleos, 4 GB de RAM y 20 GB de disco. Es una buena referencia en general. Las grabaciones necesitan espacio aparte. |
 | Puertos libres | 443, 8443, 5000 y 4000 (todos se pueden cambiar) y, de uso interno, 5433, 8248, 8249, 5001, 4001 y 2019 |
-| Red | El servidor necesita internet. Es muy recomendable que tenga una IP fija en tu red. |
+| Red | El servidor necesita internet; la máquina virtual ya preparada se puede instalar sin él. Es muy recomendable que tenga una IP fija en tu red. |
 
 ¿Aún no tienes Docker? Las instrucciones para tu distribución están en la web de [Docker](https://docs.docker.com/engine/install/).
 
@@ -86,7 +86,7 @@ Si no tienes un Linux, StreamCow configura su propia máquina virtual, por ejemp
 
 1. Elige la máquina virtual en el [formulario](home#install) e indica el nombre del equipo, la red y, a ser posible, una clave SSH pública. Tu navegador escribe los datos en la ISO, no se envían a ningún sitio.
 2. Crea una máquina virtual con 2 núcleos, 4 GB de RAM y un único disco de al menos 20 GB. ARM necesita UEFI.
-3. Inserta la ISO y enciende la máquina. Se instala sola y después descarga StreamCow.
+3. Inserta la ISO y enciende la máquina. Se instala sola e inicia StreamCow. Para eso no hace falta internet: StreamCow ya está en la ISO.
 4. Al terminar, la pantalla de la máquina muestra la dirección y la contraseña de `admin`.
 
 Conviene saber:
@@ -94,7 +94,8 @@ Conviene saber:
 - Si el disco ya contiene datos, el instalador pregunta en pantalla antes de borrar nada. Si hay varios discos, se detiene sin cambiar nada.
 - La ISO puede quedarse insertada: una instalación terminada no se sobrescribe.
 - Por SSH solo se entra con tu clave: `ssh core@<dirección>`.
-- Las actualizaciones se hacen solas por la noche, nunca durante una grabación.
+- StreamCow y CoreOS se actualizan solos: la primera vez en cuanto la máquina tiene internet y después cada noche. Nunca durante una grabación.
+- Si la máquina ha estado apagada o sin conexión por la noche más de tres días, se pone al día en cuanto puede.
 
 ## Opción 3: Docker Compose a mano
 

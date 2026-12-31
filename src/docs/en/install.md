@@ -16,7 +16,7 @@ There are three ways: one command on an existing Linux machine, a ready-made vir
 | Software | Docker with Docker Compose, or Podman with podman-compose. Either must already be installed. |
 | Resources | The ready-made VM needs at least 2 cores, 4 GB RAM and a 20 GB disk. That is a good guideline in general. Recordings need extra space. |
 | Free ports | 443, 8443, 5000 and 4000 (all can be changed), plus 5433, 8248, 8249, 5001, 4001 and 2019 internally |
-| Network | The server needs internet access. A fixed IP address in your home network is strongly recommended. |
+| Network | The server needs internet access, but the ready-made VM can be set up without it. A fixed IP address in your home network is strongly recommended. |
 
 No Docker yet? Instructions for your distribution are at [Docker](https://docs.docker.com/engine/install/).
 
@@ -86,7 +86,7 @@ If you have no Linux machine, StreamCow sets up its own virtual machine, for exa
 
 1. In the [form](home#install) choose the ready-made VM and enter host name, network and preferably a public SSH key. Your browser writes these into the ISO, nothing is transmitted.
 2. Create a VM with 2 cores, 4 GB RAM and exactly one disk of at least 20 GB. ARM needs UEFI.
-3. Insert the ISO and start the VM. It installs itself and then downloads StreamCow.
+3. Insert the ISO and start the VM. It installs itself and starts StreamCow. No internet access is needed for that, StreamCow is already on the ISO.
 4. When it is done, the VM's screen shows the address and the password for `admin`.
 
 Good to know:
@@ -94,7 +94,8 @@ Good to know:
 - If the disk already holds data, the installer asks on the screen before erasing anything. With several disks it stops and changes nothing.
 - The ISO can stay inserted, a finished installation is not overwritten.
 - SSH only works with your key: `ssh core@<address>`.
-- Updates run by themselves at night, never during a recording.
+- Updates for StreamCow and CoreOS run by themselves: the first one as soon as the VM has internet access, then every night. Never during a recording.
+- If the VM was off or offline at night for more than three days, it catches up as soon as it can.
 
 ## Option 3: Docker Compose by hand
 

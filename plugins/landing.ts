@@ -4,10 +4,11 @@ import { execFileSync } from "node:child_process";
 import { content, langs } from "../src/content";
 import { guideKeys, guides, type GuideKey } from "../src/content/guides";
 import { mediaLang } from "../src/content/media";
+import { about, developer, profiles } from "../src/content/about";
 import { released, repoUrl, version } from "../src/content/release";
 import { operatingSystem } from "../src/content/platforms";
 import { doc, docIds, docPath, docsUi, type DocId } from "../src/docs";
-import { docPage, esc, guidePage, guidePath, notFoundPage, page, pagePath } from "../src/sections";
+import { aboutPage, aboutPath, docPage, esc, guidePage, guidePath, notFoundPage, page, pagePath } from "../src/sections";
 
 interface Options {
   /** z. B. https://matthias1232.github.io – ohne Schrägstrich am Ende */
@@ -149,6 +150,29 @@ function docPageMeta(lang: Lang, id: DocId, base: string, origin: string): Page 
   };
 }
 
+function aboutPageMeta(lang: Lang, base: string, origin: string): Page {
+  const a = about[lang];
+  const url = origin + aboutPath(lang, base);
+  return {
+    lang,
+    title: a.title,
+    description: a.description,
+    imageAlt: content[lang].meta.ogTitle,
+    paths: byLang((l) => aboutPath(l, base)),
+    graph: [
+      { "@type": "ProfilePage", "@id": url, url, name: a.label, description: a.description, inLanguage: lang, isPartOf: { "@id": `${origin}${base}#website` }, mainEntity: { "@id": `${origin}${base}#developer` } },
+      { "@type": "Person", "@id": `${origin}${base}#developer`, name: developer, url, sameAs: [profiles.github, profiles.linkedin, profiles.x].filter(Boolean) },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "StreamCow", item: origin + pagePath(lang, base) },
+          { "@type": "ListItem", position: 2, name: a.label, item: url },
+        ],
+      },
+    ],
+  };
+}
+
 function byLang<T>(make: (l: Lang) => T): Record<Lang, T> {
   return Object.fromEntries(langs.map((l) => [l, make(l)])) as Record<Lang, T>;
 }
@@ -210,6 +234,7 @@ function sitemap(base: string, origin: string): string {
     { paths: byLang((l) => pagePath(l, base)), shots: (l) => [...shotsIn(content[l]).values()] },
     ...guideKeys.map((k) => ({ paths: byLang((l) => guidePath(l, k, base)), shots: (l: Lang) => guideShots(l, k) })),
     ...docIds.map((d) => ({ paths: byLang((l) => docPath(l, d, base)), shots: () => [] })),
+    { paths: byLang((l) => aboutPath(l, base)), shots: () => [] },
   ];
   const entry = ({ paths, shots }: Entry, l: Lang) => `  <url>
     <loc>${origin}${paths[l]}</loc>
@@ -270,7 +295,7 @@ export function landingPlugin(opts: Options): Plugin {
         }
         await writeFile(file, html);
       }
-      // Themenseiten aus der fertig gebauten Vorlage
+      // Themenseiten, Doku und Über mich aus der fertig gebauten Vorlage
       const template = await readFile(join(dir, "guide.html"), "utf8");
       const write = async (lang: Lang, path: string, meta: Page, body: string) => {
         const target = join(dir, path);
@@ -284,6 +309,7 @@ export function landingPlugin(opts: Options): Plugin {
       for (const lang of langs) {
         for (const key of guideKeys)
           await write(lang, guidePath(lang, key, "/"), guidePageMeta(lang, key, base, opts.origin), guidePage(content[lang], key, base));
+        await write(lang, aboutPath(lang, "/"), aboutPageMeta(lang, base, opts.origin), aboutPage(content[lang], base));
         for (const id of docIds) await write(lang, docPath(lang, id, "/"), docPageMeta(lang, id, base, opts.origin), docPage(content[lang], id, base));
       }
       await rm(join(dir, "guide.html"));

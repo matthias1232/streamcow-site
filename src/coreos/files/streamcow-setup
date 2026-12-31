@@ -1,44 +1,53 @@
 #!/bin/bash
-# Erster Start des installierten Systems: Docker Compose holen, StreamCow installieren, Adresse und
-# Passwort auf dem Bildschirm anzeigen. Bricht etwas ab, startet systemd das Skript erneut.
+# Erster Start des installierten Systems: StreamCow einrichten, Adresse und Passwort auf dem Bildschirm
+# anzeigen. Was dafuer noetig ist, hat streamcow-install vom ISO mitgebracht. Fehlt es (Original-ISO von
+# Fedora), kommt es aus dem Internet. Bricht etwas ab, startet systemd das Skript erneut.
 set -euo pipefail
 umask 077
 . /etc/streamcow/setup.env
-COMPOSE_VERSION=5.8.1
-case "$(uname -m)" in
-  x86_64) summe=cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359 ;;
-  aarch64) summe=e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce ;;
-esac
-plugin=/usr/local/lib/docker/cli-plugins/docker-compose
 DIR=/opt/streamcow
+OFFLINE=/var/lib/streamcow-offline
 ausgabe=/run/streamcow-setup.log
 
 t() { if [ "$SPRACHE" = de ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
 anzeige() { printf '%s\n\n' "$2" >"/etc/issue.d/$1.issue"; agetty --reload || true; }
 schritt() { t "$1" "$2"; anzeige 50-streamcow "$(t "StreamCow wird eingerichtet: $1" "Setting up StreamCow: $2")"; }
 
-schritt "Warte auf das Internet" "waiting for the internet"
-if ! echo "$summe  $plugin" | sha256sum -c --status 2>/dev/null; then
-  mkdir -p "$(dirname "$plugin")"
-  curl -fsSL --retry 10 --retry-all-errors --retry-max-time 300 -o "$plugin.neu" \
-    "https://github.com/docker/compose/releases/download/v$COMPOSE_VERSION/docker-compose-linux-$(uname -m)"
-  echo "$summe  $plugin.neu" | sha256sum -c --status
-  chmod 0755 "$plugin.neu"
-  mv "$plugin.neu" "$plugin"
-  chmod 0755 /usr/local/lib/docker /usr/local/lib/docker/cli-plugins
-fi
+vom_iso() {
+  [ -e "$OFFLINE/SHA256SUMS" ] || return 1
+  schritt "Lade StreamCow von der Platte" "loading StreamCow from the disk"
+  restorecon -R "$OFFLINE" || true
+  (cd "$OFFLINE" && sha256sum -c --quiet SHA256SUMS) &&
+    (umask 022 && install -D -m 0755 "$OFFLINE/docker-compose" /usr/local/lib/docker/cli-plugins/docker-compose) &&
+    docker load -q -i "$OFFLINE/images.tar.zst" &&
+    docker image inspect "$STREAMCOW_IMAGE:$STREAMCOW_VERSION" >/dev/null
+}
 
-schritt "Lade StreamCow" "downloading StreamCow"
-docker pull -q "$STREAMCOW_IMAGE:$STREAMCOW_VERSION"
+if vom_iso; then
+  STREAMCOW_PULL=0
+else
+  STREAMCOW_PULL=1
+  schritt "Lade StreamCow aus dem Internet" "downloading StreamCow"
+  /usr/local/bin/streamcow-nightly compose
+  docker pull -q "$STREAMCOW_IMAGE:$STREAMCOW_VERSION"
+fi
 docker run --rm --network none --entrypoint cat "$STREAMCOW_IMAGE:$STREAMCOW_VERSION" /app/install/install.sh >/var/lib/streamcow-install.sh
 
 schritt "Starte die Dienste" "starting the services"
 # Rest eines Abbruchs vor den Schluesseln (etwa Stromausfall): sonst haelt install.sh ihn fuer fremd.
 if [ ! -s "$DIR/.env" ] && [ ! -d "$DIR/data" ]; then rm -f "$DIR/.env" "$DIR/docker-compose.yml"; fi
-export STREAMCOW_IMAGE STREAMCOW_VERSION TZ="$ZEITZONE"
+export STREAMCOW_IMAGE STREAMCOW_VERSION STREAMCOW_PULL TZ="$ZEITZONE"
+# Ohne Weg ins Internet findet install.sh die eigene Adresse nicht: Adresse der Netzwerkkarte, sonst die
+# eingetragene feste, sonst der Rechnername.
+adresse=()
+if [[ " $ARGUMENTE " != *" --host "* ]] && ! ip -4 route get 192.0.2.1 >/dev/null 2>&1; then
+  ip=$(ip -4 -o address show scope global | awk '$2 !~ /^(docker|br-|veth)/ { sub("/.*", "", $4); print $4; exit }')
+  [ -n "$ip" ] || ip=$(sed -n 's/^address1=\([0-9.]*\).*/\1/p' /etc/NetworkManager/system-connections/streamcow.nmconnection)
+  adresse=(--host "${ip:-$(hostname)}")
+fi
 passwort() { grep -oE '[a-z2-9]{5}(-[a-z2-9]{5}){3}$' "$ausgabe" | tail -n 1 || true; }
 # shellcheck disable=SC2086  # ARGUMENTE sind geprueft und durch Leerzeichen getrennt
-if ! sh /var/lib/streamcow-install.sh $ARGUMENTE >"$ausgabe" 2>&1; then
+if ! sh /var/lib/streamcow-install.sh $ARGUMENTE "${adresse[@]}" >"$ausgabe" 2>&1; then
   grep -E '^(FEHLER|ERROR|WARN)' "$ausgabe" || tail -n 20 "$ausgabe" | grep -vE "[a-z2-9]{5}(-[a-z2-9]{5}){3}" || true
   anzeige 50-streamcow "$(t "StreamCow: Einrichtung fehlgeschlagen, neuer Versuch folgt. Ursache: journalctl -u streamcow-setup" \
     "StreamCow: setup failed, trying again. Reason: journalctl -u streamcow-setup")"
@@ -55,6 +64,10 @@ if [ -n "$pw" ]; then
 fi
 rm -f "$ausgabe"
 name=$(sed -n 's/^STREAMCOW_PUBLIC_HOST=//p' "$DIR/.env"); port=$(sed -n 's/^STREAMCOW_ADMIN_PORT=//p' "$DIR/.env")
-# \4 ersetzt die Anmeldemaske durch die aktuelle IP-Adresse.
-anzeige 50-streamcow "$(t "StreamCow laeuft: https://$name:$port   (IP-Adresse: \\4)" "StreamCow is running: https://$name:$port   (IP address: \\4)")"
+# \4{karte} ersetzt die Anmeldemaske durch die aktuelle IP-Adresse der echten Netzwerkkarte. Ohne Angabe
+# naehme sie auch die von Docker.
+karte=$(ip -4 route show default | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -n 1)
+[ -n "$karte" ] || for k in /sys/class/net/*/device; do karte=$(basename "$(dirname "$k")"); break; done
+anzeige 50-streamcow "$(t "StreamCow laeuft: https://$name:$port   (IP-Adresse: \\4{$karte})" "StreamCow is running: https://$name:$port   (IP address: \\4{$karte})")"
 touch /var/lib/streamcow-setup.done
+rm -rf "$OFFLINE"
