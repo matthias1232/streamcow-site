@@ -1,5 +1,6 @@
 import "./style.css";
 import { check, command, portNames, serverArgs, type Choices } from "./installer";
+import { track } from "./stats";
 import type { Arch, VmOptions } from "./vm";
 
 const root = document.documentElement;
@@ -108,7 +109,7 @@ if (builder && commandBox && commandText) {
     commandBox.classList.toggle("off", !!wrong);
     if (copyButton) copyButton.disabled = !!wrong;
     if (isoButton) isoButton.disabled = !!wrong || building || !vm;
-    commandText.textContent = wrong ? "…" : command(c, root.lang);
+    commandText.textContent = wrong ? "…" : command(c, root.lang, commandBox.dataset.command ?? "");
   };
   builder.addEventListener("input", update);
   builder.addEventListener("submit", (e) => e.preventDefault());
@@ -123,6 +124,7 @@ if (builder && commandBox && commandText) {
 
   document.querySelector("[data-ways]")?.addEventListener("change", async () => {
     update();
+    track(isVm() ? "Weg: fertige VM" : "Weg: eigenes Linux");
     if (!isVm() || vm) return;
     vm = await import("./vm");
     update();
@@ -155,8 +157,11 @@ if (builder && commandBox && commandText) {
       building = true;
       update();
       if (bar) bar.hidden = false;
+      const gone = (): void => track(`ISO abgebrochen: ${arch}`);
+      window.addEventListener("pagehide", gone);
+      track(`ISO begonnen: ${arch}`);
       try {
-        const iso = await vm.buildIso(isoButton.dataset.iso ?? "", arch, options, serverArgs(choices(), root.lang), root.lang, (part) => {
+        const iso = await vm.buildIso(isoButton.dataset.iso ?? "", isoButton.dataset.isoCounter, arch, options, serverArgs(choices(), root.lang), root.lang, (part) => {
           if (bar) bar.value = part;
           say(isoButton.dataset.loading?.replace("{p}", String(Math.floor(part * 100))));
         });
@@ -166,9 +171,12 @@ if (builder && commandBox && commandText) {
         link.click();
         window.setTimeout(() => URL.revokeObjectURL(link.href), 600_000);
         say(isoButton.dataset.ready);
+        track(`ISO fertig: ${arch}`);
       } catch {
         say(isoButton.dataset.failed);
+        track(`ISO fehlgeschlagen: ${arch}`);
       }
+      window.removeEventListener("pagehide", gone);
       if (bar) bar.hidden = true;
       building = false;
       update();
@@ -185,6 +193,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
     const code = b.parentElement?.querySelector("code")?.textContent ?? "";
     try {
       await navigator.clipboard.writeText(code);
+      if (b.closest("[data-command], [data-installer]")) track("Installationsbefehl kopiert");
       b.textContent = copiedLabel;
       b.classList.add("done");
       window.setTimeout(() => {

@@ -17,9 +17,12 @@ interface List {
 }
 
 /** Lädt das Original und schreibt die Angaben in dessen reservierten Bereich; melde(0..1). */
-export async function buildIso(base: string, arch: Arch, vm: VmOptions, args: string[], lang: string, report: (part: number) => void): Promise<Blob> {
+export async function buildIso(base: string, counter: string | undefined, arch: Arch, vm: VmOptions, args: string[], lang: string, report: (part: number) => void): Promise<Blob> {
   const data = await payload(vm, args, lang, files);
-  const list = (await (await ok(fetch(`${base}/isos.json`, { cache: "no-cache" }))).json()) as List;
+  const direct = () => ok(fetch(`${base}/isos.json`, { cache: "no-cache" }));
+  // Über den Zähler zählt der Download; fehlt er, geht es ohne ihn.
+  const answer = counter ? await ok(fetch(`${counter}/${arch}/isos.json`, { signal: AbortSignal.timeout(8000) })).catch(direct) : await direct();
+  const list = (await answer.json()) as List;
   const { file, size } = list.isos[arch];
   const response = await ok(fetch(`${base}/${file}`));
   const reader = response.body?.getReader();
