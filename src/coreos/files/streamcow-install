@@ -69,7 +69,8 @@ mitgeben() {
 neustart() { sync; systemctl reboot --force; sleep 60; systemctl reboot --force --force; }
 
 clear 2>/dev/null || true
-echo "StreamCow / Fedora CoreOS"
+/usr/local/bin/streamcow-status kuh "$(t "Muh! StreamCow zieht ein." "Moo! StreamCow is moving in.")" "Fedora CoreOS $(sed -n 's/^OSTREE_VERSION=//p' /etc/os-release | tr -d "\"'")" \
+  "$(t "Die Installation laeuft von selbst." "The installation runs by itself.")"
 
 # Der Stick oder das Laufwerk, von dem das ISO laeuft, ist kein Ziel.
 quelle=$(findmnt -nro SOURCE /run/media/iso 2>/dev/null || true)

@@ -7,11 +7,11 @@
 #   streamcow-nightly nachholen   alle zehn Minuten: nur, was noch nie oder seit drei Tagen nicht geklappt hat.
 #                                 So wird ein offline installiertes System aktuell, sobald es Internet hat.
 #   streamcow-nightly compose     nur Docker Compose in der Fassung unten holen
+#   streamcow-nightly vmtools [vmtools.tar]   nur open-vm-tools installieren, mit Archiv (vom ISO) ohne Internet
 set -uo pipefail
 . /etc/streamcow/setup.env
 export TZ="$ZEITZONE"
 DIR=/opt/streamcow
-ICH=/usr/local/bin/streamcow-nightly
 GUT=/var/lib/streamcow-updates
 FEDORA="https://updates.coreos.fedoraproject.org/v1/graph?basearch=$(uname -m)&stream=stable&rollout_wariness=0"
 
@@ -32,6 +32,30 @@ compose() (
     "https://github.com/docker/compose/releases/download/v$COMPOSE_VERSION/docker-compose-linux-$(uname -m)" &&
     echo "$summe  $plugin.neu" | sha256sum -c --status && chmod 0755 "$plugin.neu" && mv "$plugin.neu" "$plugin"
 )
+# open-vm-tools fuer VMware, anderswo startet der Dienst nicht. Bleibt ein gewoehnliches Paket von Fedora: CoreOS
+# erneuert es bei jedem Systemupdate mit.
+vmtools() (
+  rpm -q --quiet open-vm-tools && exit 0
+  archiv=/run/streamcow-vmtools
+  if [ -s "${1:-}" ]; then
+    # Solange nur die Paketquelle vom ISO: Ohne Internet haengt rpm-ostree sonst an denen von Fedora fest. Es liest
+    # sie nicht aus /usr, sondern aus dem Ordner des laufenden Systems. Ein Mount ueberlebt keinen Abbruch.
+    quellen=$(rpm-ostree status --json | jq -r '.deployments[] | select(.booted) | "/ostree/deploy/\(.osname)/deploy/\(.checksum).\(.serial)"')/usr/share/dnf5/repos.d
+    trap 'umount "$quellen"; rm -rf "$archiv"' EXIT
+    mkdir -p "$archiv/quellen" && tar xf "$1" -C "$archiv" --no-same-owner
+    # shellcheck disable=SC2016  # ersetzt rpm-ostree
+    printf '[streamcow-iso]\nname=StreamCow ISO\nbaseurl=file://%s\ngpgcheck=1\ngpgkey=%s\n' "$archiv" \
+      'file:///usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-$releasever-$basearch' >"$archiv/quellen/streamcow-iso.repo"
+    restorecon -R "$archiv"
+    mount --bind "$archiv/quellen" "$quellen" || exit 1
+  fi
+  if timeout 900 rpm-ostree install -y --apply-live --idempotent --allow-inactive open-vm-tools >/dev/null; then
+    systemctl enable -q --now vmtoolsd.service vgauthd.service && echo "open-vm-tools: installiert"
+  else
+    rpm-ostree cancel >/dev/null 2>&1
+    exit 1
+  fi
+)
 app() {
   local c
   c=$(docker ps -q --filter label=com.docker.compose.service=app | head -n 1)
@@ -42,8 +66,11 @@ aufnahme() { app busy >/dev/null 2>&1; [ $? = 3 ]; }
 offen() { [ "$(date +%s)" -lt "$ende" ]; }
 geklappt() { mkdir -p "$GUT"; touch "$GUT/$1"; }
 faellig() { [ -z "$(find "$GUT/$1" -mmin -4320 2>/dev/null)" ]; }
-# Zincati laedt gerade oder startet gleich neu.
-mittendrin() { rpm-ostree status --json 2>/dev/null | jq -e '.transaction != null or .deployments[0].staged' >/dev/null; }
+# Zincati laedt gerade oder startet gleich neu. Dieselbe Fassung mit neuem Paket (vmtools) zaehlt nicht.
+mittendrin() {
+  rpm-ostree status --json 2>/dev/null |
+    jq -e '.transaction != null or (.deployments[0].staged and .deployments[0].version != (.deployments[] | select(.booted).version))' >/dev/null
+}
 
 passwort_weg() {
   if [ -e /etc/issue.d/51-streamcow-passwort.issue ] && app signed-in --username admin >/dev/null 2>&1; then
@@ -65,8 +92,14 @@ streamcow() {
     sh -n /var/lib/streamcow-install.sh.neu && mv /var/lib/streamcow-install.sh.neu /var/lib/streamcow-install.sh
   if sh /var/lib/streamcow-install.sh >/dev/null 2>&1; then echo "StreamCow: aktuell"; geklappt streamcow
   else echo "StreamCow: Update fehlgeschlagen"; fi
-  docker run --rm --network none --entrypoint cat "$bild" /app/install/streamcow-nightly >"$ICH.neu" &&
-    bash -n "$ICH.neu" && chmod 0755 "$ICH.neu" && mv "$ICH.neu" "$ICH"
+  local n
+  for n in /usr/local/bin/streamcow-nightly /usr/local/bin/streamcow-status; do
+    docker run --rm --network none --entrypoint cat "$bild" "/app/install/${n##*/}" >"$n.neu" 2>/dev/null &&
+      [ -s "$n.neu" ] && bash -n "$n.neu" && chmod 0755 "$n.neu" && mv "$n.neu" "$n"
+    rm -f "$n.neu"
+  done
+  systemctl try-restart streamcow-status
+  vmtools || echo "open-vm-tools: fehlgeschlagen, naechstes Mal wieder"
   docker image prune -f >/dev/null
 }
 
@@ -101,6 +134,7 @@ nachholen() {
 # Als Funktionen eingelesen: Das Skript darf sich selbst ersetzen.
 main() {
   if [ "${1:-}" = compose ]; then compose; exit; fi
+  if [ "${1:-}" = vmtools ]; then vmtools "${2:-}"; exit; fi
   exec 9>/run/streamcow-nightly.lock
   if [ "${1:-}" = nachholen ]; then flock -n 9 || exit 0; nachholen
   else flock 9; nacht; fi

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Erster Start des installierten Systems: StreamCow einrichten, Adresse und Passwort auf dem Bildschirm
-# anzeigen. Was dafuer noetig ist, hat streamcow-install vom ISO mitgebracht. Fehlt es (Original-ISO von
+# Erster Start des installierten Systems: StreamCow einrichten, Passwort auf dem Bildschirm anzeigen. Alles
+# andere dort zeigt streamcow-status. Was dafuer noetig ist, hat streamcow-install vom ISO mitgebracht. Fehlt es (Original-ISO von
 # Fedora), kommt es aus dem Internet. Bricht etwas ab, startet systemd das Skript erneut.
 set -euo pipefail
 umask 077
@@ -11,7 +11,7 @@ ausgabe=/run/streamcow-setup.log
 
 t() { if [ "$SPRACHE" = de ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
 anzeige() { printf '%s\n\n' "$2" >"/etc/issue.d/$1.issue"; agetty --reload || true; }
-schritt() { t "$1" "$2"; anzeige 50-streamcow "$(t "StreamCow wird eingerichtet: $1" "Setting up StreamCow: $2")"; }
+schritt() { t "$1" "$2"; t "Einrichtung: $1" "Setup: $2" >/run/streamcow-schritt; }
 
 vom_iso() {
   [ -e "$OFFLINE/SHA256SUMS" ] || return 1
@@ -49,8 +49,7 @@ passwort() { grep -oE '[a-z2-9]{5}(-[a-z2-9]{5}){3}$' "$ausgabe" | tail -n 1 || 
 # shellcheck disable=SC2086  # ARGUMENTE sind geprueft und durch Leerzeichen getrennt
 if ! sh /var/lib/streamcow-install.sh $ARGUMENTE "${adresse[@]}" >"$ausgabe" 2>&1; then
   grep -E '^(FEHLER|ERROR|WARN)' "$ausgabe" || tail -n 20 "$ausgabe" | grep -vE "[a-z2-9]{5}(-[a-z2-9]{5}){3}" || true
-  anzeige 50-streamcow "$(t "StreamCow: Einrichtung fehlgeschlagen, neuer Versuch folgt. Ursache: journalctl -u streamcow-setup" \
-    "StreamCow: setup failed, trying again. Reason: journalctl -u streamcow-setup")"
+  schritt "fehlgeschlagen, neuer Versuch folgt" "failed, trying again"
   exit 1
 fi
 if [ -z "$(passwort)" ] && [ ! -s /etc/issue.d/51-streamcow-passwort.issue ]; then
@@ -59,15 +58,12 @@ if [ -z "$(passwort)" ] && [ ! -s /etc/issue.d/51-streamcow-passwort.issue ]; th
 fi
 pw=$(passwort)
 if [ -n "$pw" ]; then
-  anzeige 51-streamcow-passwort "$(printf '%s admin\n%s %s\n%s' "$(t "Benutzer: " "User:     ")" "$(t "Passwort: " "Password: ")" "$pw" \
+  anzeige 51-streamcow-passwort "$(printf ' %-14s admin\n %-14s %s\n %-14s %s' "$(t Benutzer User)" "$(t Passwort Password)" "$pw" "" \
     "$(t "Bitte notieren. Nach der ersten Anmeldung verschwindet es hier in der naechsten Nacht." "Please write it down. It disappears here the night after you first sign in.")")"
 fi
 rm -f "$ausgabe"
-name=$(sed -n 's/^STREAMCOW_PUBLIC_HOST=//p' "$DIR/.env"); port=$(sed -n 's/^STREAMCOW_ADMIN_PORT=//p' "$DIR/.env")
-# \4{karte} ersetzt die Anmeldemaske durch die aktuelle IP-Adresse der echten Netzwerkkarte. Ohne Angabe
-# naehme sie auch die von Docker.
-karte=$(ip -4 route show default | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -n 1)
-[ -n "$karte" ] || for k in /sys/class/net/*/device; do karte=$(basename "$(dirname "$k")"); break; done
-anzeige 50-streamcow "$(t "StreamCow laeuft: https://$name:$port   (IP-Adresse: \\4{$karte})" "StreamCow is running: https://$name:$port   (IP address: \\4{$karte})")"
+rm -f /run/streamcow-schritt
+# Schlaegt das fehl, versucht es streamcow-nightly wieder, sobald es Internet gibt.
+/usr/local/bin/streamcow-nightly vmtools "$OFFLINE/vmtools.tar" || t "open-vm-tools: spaeter noch einmal" "open-vm-tools: trying again later"
 touch /var/lib/streamcow-setup.done
 rm -rf "$OFFLINE"

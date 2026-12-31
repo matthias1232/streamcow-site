@@ -37,7 +37,7 @@ export const vmDefaults: VmOptions = {
 
 /** Dateien aus coreos/files, Name -> Inhalt. */
 export type Files = Record<string, string>;
-export const fileNames = ["streamcow-install", "streamcow-setup", "streamcow-nightly"];
+export const fileNames = ["streamcow-install", "streamcow-setup", "streamcow-nightly", "streamcow-status"];
 
 /** Nur für Tests: anderes Image, zusätzliche Dateien im fertigen System. */
 export interface TestExtras {
@@ -164,7 +164,9 @@ function ignition(o: VmOptions, args: string[], lang: string, files: Files, extr
     passwd: { users },
     storage: {
       files: [
-        settings, network, script("streamcow-setup"), script("streamcow-nightly"),
+        settings, network, script("streamcow-setup"), script("streamcow-nightly"), script("streamcow-status"),
+        // Fassung und Kernel stehen schon bei der Kuh.
+        file("/etc/issue", "\n"),
         file("/etc/hostname", `${o.hostname}\n`),
         // Sonst wird der Bildschirm mit Adresse und Passwort nach 10 Minuten ohne Tastendruck schwarz.
         file("/etc/kmscon/kmscon.conf", "dpms-timeout=0\n"),
@@ -185,6 +187,21 @@ function ignition(o: VmOptions, args: string[], lang: string, files: Files, extr
         // Sonst startet Docker erst beim ersten Zugriff und die Container fehlen nach einem Neustart.
         { name: "docker.service", enabled: true },
         { name: "zincati.service", enabled: false },
+        // Kuh, Adressen, Zertifikat und Ports ueber der Anmeldung
+        unit("streamcow-status.service", `[Unit]
+Description=StreamCow: Bildschirm mit Adressen, Zertifikat und Ports
+After=docker.service
+
+[Service]
+Environment=HOME=/root
+ExecStart=/usr/local/bin/streamcow-status dienst
+Restart=always
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
+`),
         unit("streamcow-setup.service", `[Unit]
 Description=StreamCow einrichten
 Wants=network-online.target
@@ -256,7 +273,7 @@ WantedBy=timers.target
     ignition: { version: "3.4.0" },
     passwd: { users },
     storage: {
-      files: [settings, network, script("streamcow-install"), file("/etc/streamcow/target.ign", JSON.stringify(target), 0o600)],
+      files: [settings, network, script("streamcow-install"), script("streamcow-status"), file("/etc/streamcow/target.ign", JSON.stringify(target), 0o600)],
     },
     systemd: {
       units: [
