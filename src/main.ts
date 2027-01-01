@@ -1,5 +1,5 @@
 import "./style.css";
-import { check, command, portNames, serverArgs, type Choices } from "./installer";
+import { check, checkDisk, command, portNames, proxmoxCommand, serverArgs, type Choices } from "./installer";
 import { track } from "./stats";
 import type { VmOptions } from "./vm";
 
@@ -67,13 +67,14 @@ if (builder && commandBox && commandText) {
   const extra = builder.querySelector<HTMLElement>("[data-letsencrypt]");
   const fixed = builder.querySelector<HTMLElement>("[data-fixed]");
   const noKey = builder.querySelector<HTMLElement>("[data-no-key]");
-  const copyButton = commandBox.querySelector<HTMLButtonElement>("[data-copy]");
   const isoButton = document.querySelector<HTMLButtonElement>("[data-iso]");
   let vm: typeof import("./vm") | undefined;
   let iso: File | undefined;
 
   const value = (name: string): string => String(new FormData(builder).get(name) ?? "").trim();
-  const isVm = (): boolean => !!document.querySelector("[data-ways] [value=vm]:checked");
+  const way = (): string => document.querySelector<HTMLInputElement>("[data-ways] :checked")?.value ?? "linux";
+  const isVm = (): boolean => way() === "vm";
+  const proxmoxBox = document.querySelector<HTMLElement>("[data-proxmox]");
   const choices = (): Choices => ({
     host: value("host"),
     tls: value("tls"),
@@ -87,7 +88,7 @@ if (builder && commandBox && commandText) {
       address: manual ? value("address") || "?" : "", // leer hieße DHCP
       gateway: manual ? value("gateway") : "",
       dns: value("dns"),
-      ntp: value("ntp"),
+      ntp: isVm() ? value("ntp") : "", // im Container stellt Proxmox die Uhr
       timezone: value("timezone"),
       updateHour: value("updateHour"),
       keys: value("keys"),
@@ -99,17 +100,23 @@ if (builder && commandBox && commandText) {
     if (extra) extra.hidden = c.tls !== "letsencrypt";
     if (fixed) fixed.hidden = value("network") !== "fixed";
     if (noKey) noKey.hidden = !!value("keys");
-    const wrong = (isVm() && vm?.checkVm(vmOptions())) || check(c);
+    const wrong = (way() !== "linux" && vm?.checkVm(vmOptions())) || (way() === "lxc" && checkDisk(value("disk"))) || check(c);
     builder.querySelectorAll<HTMLInputElement>("input, textarea").forEach((i) => i.setAttribute("aria-invalid", String(i.name === wrong?.field)));
     if (hint) {
       hint.hidden = !wrong;
       hint.textContent = wrong ? (problems[wrong.problem] ?? "") : "";
     }
     // Mit falschen Angaben gibt es nichts zu kopieren oder zu laden.
-    commandBox.classList.toggle("off", !!wrong);
-    if (copyButton) copyButton.disabled = !!wrong;
+    for (const box of [commandBox, proxmoxBox]) {
+      box?.classList.toggle("off", !!wrong);
+      const copy = box?.querySelector<HTMLButtonElement>("[data-copy]");
+      if (copy) copy.disabled = !!wrong;
+    }
     if (isoButton) isoButton.disabled = !!wrong || !vm || !iso;
     commandText.textContent = wrong ? "…" : command(c, root.lang, commandBox.dataset.command ?? "");
+    const proxmoxText = proxmoxBox?.querySelector("code");
+    if (proxmoxBox && proxmoxText)
+      proxmoxText.textContent = wrong ? "…" : proxmoxCommand(c, { ...vmOptions(), disk: value("disk") }, root.lang, proxmoxBox.dataset.proxmox ?? "");
   };
   builder.addEventListener("input", update);
   builder.addEventListener("submit", (e) => e.preventDefault());
@@ -124,8 +131,8 @@ if (builder && commandBox && commandText) {
 
   document.querySelector("[data-ways]")?.addEventListener("change", async () => {
     update();
-    track(isVm() ? "Weg: fertige VM" : "Weg: eigenes Linux");
-    if (!isVm() || vm) return;
+    track({ vm: "Weg: fertige VM", lxc: "Weg: Proxmox-Container" }[way()] ?? "Weg: eigenes Linux");
+    if (way() === "linux" || vm) return;
     vm = await import("./vm");
     update();
   });
@@ -196,6 +203,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
     try {
       await navigator.clipboard.writeText(code);
       if (b.closest("[data-command], [data-installer]")) track("Installationsbefehl kopiert");
+      if (b.closest("[data-proxmox]")) track("Proxmox-Befehl kopiert");
       b.textContent = copiedLabel;
       b.classList.add("done");
       window.setTimeout(() => {

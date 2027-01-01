@@ -101,7 +101,44 @@ Conviene saber:
 
 Si tienes Proxmox VE, un contenedor es lo más rápido. Necesita menos memoria que una máquina virtual y también usa Fedora CoreOS.
 
-Dirección de la plantilla para Intel/AMD:
+Se crea con un comando en la shell de tu servidor Proxmox:
+
+```bash
+curl -fsSL https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.sh | bash
+```
+
+El comando descarga la plantilla (cerca de 1 GB), crea el contenedor y lo inicia. A los pocos minutos, la shell muestra la dirección y la contraseña de `admin`. Sin opciones, recibe su dirección por DHCP.
+
+> [!NOTE] El comando funcionará cuando se publique StreamCow.
+
+### Con tus propios datos
+
+Puedes indicar desde el principio el nombre, la red, el certificado y los puertos:
+
+```bash
+curl -fsSL https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.sh | bash -s -- \
+  --hostname tv --ip 192.168.1.50/24 --gateway 192.168.1.1 --dns 192.168.1.1 \
+  --host tv.example.org --tls letsencrypt --port 443 --admin-port 8443
+```
+
+El [formulario](home#install) te prepara el comando: elige allí «Como contenedor de Proxmox».
+
+| Opción | Valor por defecto | Significado |
+|---|---|---|
+| `--hostname` | `streamcow` | nombre del contenedor |
+| `--ip`, `--gateway` | DHCP | dirección fija con prefijo, por ejemplo `192.168.1.50/24`, y su puerta de enlace |
+| `--dns` | del router; con dirección fija, de Proxmox | hasta tres servidores, separados por comas |
+| `--bridge`, `--vlan` | `vmbr0`, sin VLAN | red en Proxmox |
+| `--ssh-key` | | clave pública para `root`, se puede repetir |
+| `--timezone` | como Proxmox | por ejemplo `Europe/Madrid` |
+| `--update-hour` | `3` | inicio de las dos horas para las actualizaciones nocturnas |
+| `--disk`, `--cores`, `--memory` | `32`, `2`, `4096` | disco en GB, núcleos, memoria en MB |
+| `--storage`, `--id` | `local-lvm` o similar, el siguiente libre | almacenamiento del disco, número del contenedor |
+| `--host`, `--tls`, `--email` y los puertos | | como en la [opción 1](#opcion-1-un-comando) |
+
+### En la interfaz de Proxmox
+
+También funciona, con los valores por defecto del certificado y los puertos. Dirección de la plantilla para Intel/AMD:
 
 ```text
 https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.tar.zst
@@ -125,8 +162,8 @@ Conviene saber:
 
 - Nesting no es virtualización anidada. Solo permite contenedores dentro del contenedor, y StreamCow se compone de varios contenedores Docker. Sin esa opción no arranca. La virtualización anidada no hace falta.
 - ¿Poca memoria o un disco demasiado pequeño? La consola te dice qué cambiar. Después sigue sola.
-- La red, el nombre y la contraseña se ajustan en Proxmox y valen desde el siguiente inicio.
-- En la consola entras como `root`. Por SSH solo se puede con una clave que añadas al crear el contenedor.
+- La red, el nombre y la contraseña también se cambian después en Proxmox y valen desde el siguiente inicio.
+- Para entrar, usa `pct enter <número>` en el servidor Proxmox, o SSH como `root`, que requiere una clave. La consola pide una contraseña: ponla en la interfaz al crear el contenedor o dentro de él con `passwd`.
 - StreamCow y CoreOS se actualizan solos, como en la máquina virtual. Para eso hacen falta 3,5 GB libres durante un momento.
 - Si una versión nueva de CoreOS no funciona, el contenedor vuelve a la anterior a los 20 minutos.
 

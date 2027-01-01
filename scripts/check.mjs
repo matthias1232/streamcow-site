@@ -333,7 +333,7 @@ try {
       assert.equal(links, 0, "vor der Veröffentlichung keine Links aufs Repo");
       await visit.waitForSelector(".note-soon strong", { state: "visible" }); // Abschnitte werden erst beim Zeigen berechnet
       assert.equal(await visit.locator(".install-main button:not([disabled])").count(), 0, "nichts zu kopieren oder zu laden");
-      assert.equal(await visit.locator(".install-main .locked").count(), 4);
+      assert.equal(await visit.locator(".install-main .locked").count(), 5);
     }
     assert.equal(await shown(), base + (end && ` -s --${end}`));
     await visit.fill("[name=host]", "192.168.1.10");
@@ -434,11 +434,37 @@ try {
         assert.ok(!(await isoButton.isDisabled()), "noch einmal mit anderen Angaben");
       }
     }
-    // Proxmox-Container: kein Formular, nur Links zur neuesten Fassung
+    // Proxmox-Container: dieselben Felder, daraus ein Befehl für die Shell des Hosts
     if (vmWay) {
+      await visit.fill("[name=ntp]", "300.1.1.1"); // gibt es hier nicht, darf also nicht stören
       await visit.check("[data-ways] [value=lxc]");
-      await visit.waitForSelector("[data-builder]", { state: "hidden" });
-      assert.equal(await visit.locator(".install-main .install-steps > li:visible").count(), 4);
+      await visit.waitForSelector("[data-proxmox]", { state: "visible" });
+      assert.equal(await visit.locator(".install-main .install-steps > li:visible").count(), 5);
+      for (const [name, there] of [["ntp", false], ["disk", true], ["hostname", true], ["admin-port", true]]) assert.equal(await visit.isVisible(`[name=${name}]`), there, name);
+      const script = await visit.getAttribute("[data-proxmox]", "data-proxmox");
+      assert.equal(script, "https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.sh");
+      const box = () => visit.textContent("[data-proxmox] code");
+      await visit.fill("[name=keys]", "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl Mia's $(id)");
+      await visit.fill("[name=disk]", "100");
+      await visit.selectOption("[name=updateHour]", "5");
+      const all = `curl -fsSL ${script} | bash -s -- --hostname tv --ip 192.168.1.50/24 --gateway 192.168.1.1 --dns '9.9.9.9' --disk 100 --timezone Europe/Vienna --update-hour 5`.replaceAll("'", "");
+      assert.equal(await box(), `${all} --ssh-key 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl Mia'\\''s $(id)' --host tv.example.org --tls letsencrypt --admin-port 9443${end}`);
+      // Die Shell macht daraus wieder genau die Angaben, auch mit Anführungszeichen im Kommentar
+      const seen = execFileSync("bash", ["-c", `bash() { shift 2; printf '%s\\n' "$@"; }; curl() { :; }; ${await box()}`], { encoding: "utf8" }).split("\n");
+      assert.ok(seen.includes("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl Mia's $(id)"), seen.join("|"));
+      for (const [name, bad, good] of [["disk", "5", "32"], ["hostname", "x;reboot", "streamcow"], ["gateway", "10.0.0.1", "192.168.1.1"]]) {
+        await visit.fill(`[name=${name}]`, bad);
+        assert.ok(await visit.isVisible("#builder-problem"), name);
+        assert.equal(await box(), "…", name);
+        await visit.fill(`[name=${name}]`, good);
+        await allowed(name);
+      }
+      await visit.selectOption("[name=network]", "dhcp");
+      await visit.fill("[name=dns]", "");
+      await visit.fill("[name=keys]", "");
+      await visit.selectOption("[name=updateHour]", "3");
+      assert.equal(await box(), `curl -fsSL ${script} | bash -s -- --timezone Europe/Vienna --host tv.example.org --tls letsencrypt --admin-port 9443${end}`);
+      assert.equal(await visit.locator("[data-proxmox] [data-copy]").count(), (await isoButton.count()) ? 1 : 0);
       for (const file of ["streamcow-proxmox", "streamcow-proxmox-arm"]) {
         const box = visit.locator(`[data-template=${file}]`);
         assert.match(await box.locator("code").textContent(), new RegExp(`/${file}\\.tar\\.zst$`));

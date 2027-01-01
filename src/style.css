@@ -2378,24 +2378,27 @@ html.js main > .section {
 }
 
 /* Der Befehl ist eine einzige Zeile; umbrochen sieht man ihn ganz. */
-[data-command] pre {
+[data-command] pre,
+[data-proxmox] pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-[data-command].off {
+[data-command].off,
+[data-proxmox].off {
   opacity: 0.55;
 }
 
-[data-command] + .fine {
+[data-command] + .fine,
+[data-proxmox] + .fine {
   margin-top: 0.6rem;
 }
 
 /* Drei Wege: Befehl, VM oder Proxmox-Container. Die anderen sind ausgeblendet, auch ohne Skript.
-   Den Container stellt Proxmox ein, dort gibt es kein Formular. */
-.install-main:not(:has([data-ways] :is([value="vm"], [value="lxc"]):checked)) [data-way]:not([data-way="linux"]),
-.install-main:has([data-ways] [value="vm"]:checked) [data-way]:not([data-way="vm"]),
-.install-main:has([data-ways] [value="lxc"]:checked) :is([data-way]:not([data-way="lxc"]), li:has([data-builder])) {
+   VM und Container teilen sich Felder: data-way="vm lxc". */
+.install-main:not(:has([data-ways] :is([value="vm"], [value="lxc"]):checked)) [data-way]:not([data-way~="linux"]),
+.install-main:has([data-ways] [value="vm"]:checked) [data-way]:not([data-way~="vm"]),
+.install-main:has([data-ways] [value="lxc"]:checked) [data-way]:not([data-way~="lxc"]) {
   display: none;
 }
 

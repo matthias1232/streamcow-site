@@ -11,8 +11,8 @@ import { content, langNames, langs } from "./content";
 import { guideKeys, guideNav, guides, type GuideKey } from "./content/guides";
 import { mcpTools } from "./content/mcp-tools";
 import { contact, legal } from "./content/legal";
-import { isoBase, isoReady, released, repoUrl, umamiId } from "./content/release";
-import { command, installUrl, portNames, sourceUrl, ports } from "./installer";
+import { proxmoxUrl, isoBase, isoReady, released, repoUrl, umamiId } from "./content/release";
+import { diskDefault, proxmoxCommand, proxmoxSourceUrl, command, installUrl, portNames, sourceUrl, ports } from "./installer";
 import { mediaLang } from "./content/media";
 import { providerText } from "./content/provider-text";
 import { platformNames } from "./content/platforms";
@@ -669,7 +669,7 @@ const vmShown = !released || isoReady;
 function builderForm(c: LandingContent): string {
   const b = c.install.builder;
   const v = b.vm;
-  const field = (name: string, label: string, attrs = "", hint = "", box = "") => `<label class="${box}">${esc(label)}
+  const field = (name: string, label: string, attrs = "", hint = "", box = "", way = "") => `<label class="${box}"${way && ` data-way="${way}"`}>${esc(label)}
       <input name="${name}" type="text" ${plain} ${attrs} aria-describedby="${hint ? `${name}-hint ` : ""}builder-problem">
       ${hint ? `<small id="${name}-hint">${esc(hint)}</small>` : ""}
     </label>`;
@@ -677,8 +677,10 @@ function builderForm(c: LandingContent): string {
     const at = (n: number) => `${String(n % 24).padStart(2, "0")}:00`;
     return `<option value="${h}"${h === 3 ? " selected" : ""}>${at(h)} – ${at(h + 2)}</option>`;
   }).join("");
-  const vm = `<div class="wide group" data-way="vm">
-      <p class="fine wide">${esc(v.needs)}</p>
+  // Dieselben Felder für VM und Container, die Texte unterscheiden sich an wenigen Stellen.
+  const both = (vmText: string, lxcText: string) => `<span data-way="vm">${esc(vmText)}</span><span data-way="lxc">${esc(lxcText)}</span>`;
+  const vm = `<div class="wide group" data-way="vm lxc">
+      <p class="fine wide">${both(v.needs, b.lxc.needs)}</p>
       ${field("hostname", v.hostname, 'value="streamcow"', "", "wide")}
       <label class="wide">${esc(v.network)}
         <select name="network" autocomplete="off">
@@ -691,7 +693,8 @@ function builderForm(c: LandingContent): string {
         ${field("gateway", v.gateway, 'placeholder="192.168.1.1"')}
       </div>
       ${field("dns", v.dns, 'placeholder="192.168.1.1, 9.9.9.9"', v.dnsHint)}
-      ${field("ntp", v.ntp, 'placeholder="ptbtime1.ptb.de"', v.ntpHint)}
+      ${field("ntp", v.ntp, 'placeholder="ptbtime1.ptb.de"', v.ntpHint, "", "vm")}
+      ${field("disk", b.lxc.disk, `inputmode="numeric" maxlength="5" value="${diskDefault}"`, "", "", "lxc")}
       <label>${esc(v.timezone)}
         <select name="timezone" autocomplete="off"><option selected>Europe/Berlin</option></select>
       </label>
@@ -700,12 +703,12 @@ function builderForm(c: LandingContent): string {
       </label>
       <p class="fine wide" id="hour-hint">${esc(v.hourHint)}</p>
       <div class="wide">
-        <label>${esc(v.keys)}
+        <label>${both(v.keys, b.lxc.keys)}
           <textarea name="keys" rows="3" wrap="off" ${plain} placeholder="ssh-ed25519 AAAA…" aria-describedby="keys-hint builder-problem"></textarea>
         </label>
         <small id="keys-hint">${esc(v.keysHint)}</small>
         <label class="file">${esc(v.keysFile)}<input type="file" accept=".pub,text/plain" multiple data-keys-file></label>
-        <p class="fine" data-no-key>${esc(v.noKey)}</p>
+        <p class="fine" data-no-key>${both(v.noKey, b.lxc.noKey)}</p>
       </div>
     </div>`;
   const problems = { ...b.problems, ...v.problems };
@@ -750,6 +753,14 @@ function commandBox(c: LandingContent): string {
   if (!released) return `<div class="code" data-command="${from}"><pre tabindex="0"><code>${esc(code)}</code></pre></div>${locked(c)}`;
   return `${codeBox(code, c.install.copy, ` data-command="${from}"`)}
     <p class="fine"><a href="${sourceUrl}" rel="noopener">${esc(b.source)}</a> · <a href="${repoUrl}#readme" rel="noopener">${esc(b.docs)}</a></p>`;
+}
+
+/** Befehl für die Shell des Proxmox-Hosts, mit denselben Angaben wie die VM. */
+function proxmoxBox(c: LandingContent): string {
+  const code = proxmoxCommand(null, null, c.lang, proxmoxUrl);
+  if (!released || !isoReady) return `<div class="code" data-proxmox="${proxmoxUrl}"><pre tabindex="0"><code>${esc(code)}</code></pre></div>${locked(c)}`;
+  return `${codeBox(code, c.install.copy, ` data-proxmox="${proxmoxUrl}"`)}
+    <p class="fine"><a href="${proxmoxSourceUrl}" rel="noopener">${esc(c.install.builder.source)}</a></p>`;
 }
 
 /** Das ISO von GitHub, dahinter liegt immer die neueste Fassung. */
@@ -798,7 +809,7 @@ function wayChoice(c: LandingContent): string {
 
 function stepList(steps: Step[], c: LandingContent): string {
   const { copy } = c.install;
-  const slots = { form: builderForm, command: commandBox, original: originalBox, iso: isoBox, template: templateBox };
+  const slots = { form: builderForm, command: commandBox, original: originalBox, iso: isoBox, proxmox: proxmoxBox, template: templateBox };
   return `<ol class="install-steps">
     ${steps
       .filter((s) => vmShown || !s.way || s.way === "linux")
