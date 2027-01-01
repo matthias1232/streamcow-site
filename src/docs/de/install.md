@@ -82,6 +82,20 @@ Das Formular auf der [Startseite](home#install) setzt dir den Befehl zusammen.
 
 Ohne vorhandenes Linux richtet sich StreamCow seine eigene virtuelle Maschine ein, etwa unter Proxmox, VMware, Hyper-V oder VirtualBox. Grundlage ist ein originales Fedora CoreOS.
 
+Adresse des ISOs für Intel/AMD:
+
+```text
+https://github.com/matthias1232/streamcow/releases/download/images/streamcow-vm.iso
+```
+
+Für ARM:
+
+```text
+https://github.com/matthias1232/streamcow/releases/download/images/streamcow-vm-arm.iso
+```
+
+Die Adressen bleiben gleich, dahinter liegt immer die neueste Fassung.
+
 > [!NOTE] Der Download wird im [Formular](home#install) freigeschaltet, sobald er bereitsteht.
 
 1. Wähle im [Formular](home#install) „Als fertige VM“ und lade das ISO herunter. Es läuft auch unverändert mit DHCP. Für eigene Angaben trage Rechnername, Netzwerk und möglichst einen öffentlichen SSH-Schlüssel ein und wähle danach das heruntergeladene ISO aus. Dein Browser schreibt die Angaben hinein und speichert ein neues ISO, übertragen wird nichts.
@@ -113,7 +127,7 @@ Für ARM:
 https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox-arm.tar.zst
 ```
 
-Sie bleibt gleich, dahinter liegt immer die neueste Fassung.
+Die Adressen bleiben gleich, dahinter liegt immer die neueste Fassung.
 
 > [!NOTE] Der Download funktioniert ab der Veröffentlichung.
 

@@ -2399,10 +2399,20 @@ html.js main > .section {
   display: none;
 }
 
-.templates {
+.file-urls {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.8rem;
+}
+
+/* Der Dateiname steht am Ende und unterscheidet die Adressen */
+.file-urls code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.file-urls pre:last-child {
+  padding-right: 1rem; /* ohne Kopierknopf */
 }
 
 .ways {

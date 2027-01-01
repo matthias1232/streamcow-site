@@ -401,6 +401,12 @@ try {
       await allowed("öffentliche Datei");
       assert.ok(!(await visit.isVisible("[data-no-key]")));
 
+      // Vor der Veröffentlichung stehen die Adressen der ISOs nur als Text da
+      if (!open)
+        assert.deepEqual(await visit.$$eval("[data-file$='.iso'] code", (l) => l.filter((x) => x.checkVisibility()).map((x) => x.textContent)), [
+          "https://github.com/matthias1232/streamcow/releases/download/images/streamcow-vm.iso",
+          "https://github.com/matthias1232/streamcow/releases/download/images/streamcow-vm-arm.iso",
+        ]);
       // Heruntergeladenes ISO wählen, der Browser schreibt die Angaben hinein
       if (await isoButton.count()) {
         const release = open && "https://github.com/matthias1232/streamcow/releases/download/images";
@@ -440,7 +446,7 @@ try {
       await visit.waitForSelector("[data-builder]", { state: "hidden" });
       assert.equal(await visit.locator(".install-main .install-steps > li:visible").count(), 4);
       for (const file of ["streamcow-proxmox", "streamcow-proxmox-arm"]) {
-        const box = visit.locator(`[data-template=${file}]`);
+        const box = visit.locator(`[data-file="${file}.tar.zst"]`);
         assert.match(await box.locator("code").textContent(), new RegExp(`/${file}\\.tar\\.zst$`));
         assert.equal(await box.locator("[data-copy]").count(), (await isoButton.count()) ? 1 : 0);
       }

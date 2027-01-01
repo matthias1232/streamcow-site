@@ -752,10 +752,17 @@ function commandBox(c: LandingContent): string {
     <p class="fine"><a href="${sourceUrl}" rel="noopener">${esc(b.source)}</a> · <a href="${repoUrl}#readme" rel="noopener">${esc(b.docs)}</a></p>`;
 }
 
+/** Adresse einer Datei im Release. Vor der Veröffentlichung nur zum Ansehen, wie der Befehl. */
+function fileUrl(c: LandingContent, file: string, label: string): string {
+  const url = `${isoBase}/${file}`;
+  const box = released && isoReady ? codeBox(url, c.install.copy) : `<div class="code"><pre tabindex="0"><code>${esc(url)}</code></pre></div>`;
+  return `<div data-file="${file}"><strong>${esc(label)}</strong>${box}</div>`;
+}
+
 /** Das ISO von GitHub, dahinter liegt immer die neueste Fassung. */
 function originalBox(c: LandingContent): string {
   const v = c.install.builder.vm;
-  if (!released || !isoReady) return locked(c);
+  if (!released || !isoReady) return `<div class="file-urls">${fileUrl(c, "streamcow-vm.iso", v.x86)}${fileUrl(c, "streamcow-vm-arm.iso", v.arm)}</div>${locked(c)}`;
   const link = (file: string, label: string) => `<a class="btn btn-primary" href="${isoBase}/${file}.iso" rel="noopener" data-original="${file}">${esc(label)}</a>`;
   return `<p class="originals">${link("streamcow-vm", v.x86)}${link("streamcow-vm-arm", v.arm)}</p>`;
 }
@@ -773,13 +780,8 @@ function isoBox(c: LandingContent): string {
 /** Adressen des Proxmox-Templates. Sie bleiben gleich, dahinter liegt immer die neueste Fassung. */
 function templateBox(c: LandingContent): string {
   const t = c.install.builder.template;
-  const open = released && isoReady;
-  const link = (file: string, label: string) => {
-    const url = `${isoBase}/${file}.tar.zst`;
-    // Vor der Veröffentlichung nur zum Ansehen, wie der Befehl.
-    return `<div data-template="${file}"><strong>${esc(label)}</strong>${open ? codeBox(url, c.install.copy) : `<div class="code"><pre tabindex="0"><code>${esc(url)}</code></pre></div>`}</div>`;
-  };
-  return `<div class="templates">${link("streamcow-proxmox", t.x86)}${link("streamcow-proxmox-arm", t.arm)}</div>${open ? "" : locked(c)}`;
+  const urls = fileUrl(c, "streamcow-proxmox.tar.zst", t.x86) + fileUrl(c, "streamcow-proxmox-arm.tar.zst", t.arm);
+  return `<div class="file-urls">${urls}</div>${released && isoReady ? "" : locked(c)}`;
 }
 
 /** Auswahl zwischen Befehl, VM und Proxmox-Container; umgeschaltet wird allein per CSS (:has). */
