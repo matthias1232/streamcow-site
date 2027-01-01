@@ -198,6 +198,8 @@ export interface LandingContent {
       ways: { label: string; linux: TextItem; vm: TextItem; lxc: TextItem };
       /** Links zum Container-Template für Proxmox */
       template: { x86: string; arm: string };
+      /** Felder und Hinweise nur für den Container */
+      lxc: { needs: string; disk: string; keys: string; noKey: string };
       host: string;
       hostHint: string;
       tls: string;
@@ -284,7 +286,7 @@ export interface Platforms {
 export interface Step extends TextItem {
   code?: string;
   /** Platz für das Formular oder den damit gebauten Befehl. */
-  slot?: "form" | "command" | "original" | "iso" | "template";
+  slot?: "form" | "command" | "original" | "iso" | "proxmox" | "template";
   /** Schritt nur für einen der Wege. */
   way?: "linux" | "vm" | "lxc";
 }

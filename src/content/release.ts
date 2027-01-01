@@ -14,6 +14,8 @@ export const released: boolean = process.env.RELEASED ? process.env.RELEASED ===
 export const isoReady: boolean = process.env.ISO ? process.env.ISO === "1" : false;
 /** Festes Release mit gleichbleibenden Adressen, GitHub zählt dort die Downloads. Interne Vorschau: ISO_BASE=/iso */
 export const isoBase = process.env.ISO_BASE ?? "https://github.com/matthias1232/streamcow/releases/download/images";
+/** Skript für Proxmox (streamcow: lxc/proxmox.sh). Der Befehl braucht eine ganze Adresse, Vorschau: PROXMOX_URL=http://... */
+export const proxmoxUrl = process.env.PROXMOX_URL ?? "https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.sh";
 
 /**
  * Seitenstatistik mit Umami Cloud: Website-ID aus dem Umami-Konto (Region EU). Leer = kein Banner,

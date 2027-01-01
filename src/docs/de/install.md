@@ -115,7 +115,44 @@ Gut zu wissen:
 
 Hast du Proxmox VE, ist ein Container der schnellste Weg. Er braucht weniger Speicher als eine VM. Auch darin läuft Fedora CoreOS.
 
-Adresse des Templates für Intel/AMD:
+Er entsteht mit einem Befehl in der Shell deines Proxmox-Hosts:
+
+```bash
+curl -fsSL https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.sh | bash
+```
+
+Der Befehl lädt das Template (rund 1 GB), legt den Container an und startet ihn. Nach ein paar Minuten stehen in der Shell die Adresse und das Passwort für `admin`. Ohne Angaben bekommt er seine Adresse per DHCP.
+
+> [!NOTE] Der Befehl funktioniert ab der Veröffentlichung.
+
+### Mit eigenen Angaben
+
+Rechnername, Netzwerk, Zertifikat und Ports gibst du gleich mit:
+
+```bash
+curl -fsSL https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.sh | bash -s -- \
+  --hostname tv --ip 192.168.1.50/24 --gateway 192.168.1.1 --dns 192.168.1.1 \
+  --host tv.example.org --tls letsencrypt --port 443 --admin-port 8443
+```
+
+Das [Formular](home#install) setzt dir den Befehl zusammen, wähle dort „Als Proxmox-Container“.
+
+| Angabe | Vorgabe | Bedeutung |
+|---|---|---|
+| `--hostname` | `streamcow` | Name des Containers |
+| `--ip`, `--gateway` | DHCP | feste Adresse mit Netz, etwa `192.168.1.50/24`, und das Gateway dazu |
+| `--dns` | vom Router, bei fester Adresse von Proxmox | bis zu drei Server, mit Komma getrennt |
+| `--bridge`, `--vlan` | `vmbr0`, kein VLAN | Netzwerk in Proxmox |
+| `--ssh-key` | | öffentlicher Schlüssel für `root`, mehrfach möglich |
+| `--timezone` | wie Proxmox | zum Beispiel `Europe/Berlin` |
+| `--update-hour` | `3` | Beginn der zwei Stunden für nächtliche Updates |
+| `--disk`, `--cores`, `--memory` | `32`, `2`, `4096` | Platte in GB, Kerne, Speicher in MB |
+| `--storage`, `--id` | `local-lvm` oder ähnlich, nächste freie | Speicher für die Platte, Nummer des Containers |
+| `--host`, `--tls`, `--email` und die Ports | | wie bei [Weg 1](#weg-1-ein-befehl) |
+
+### Über die Oberfläche von Proxmox
+
+Geht auch, dann mit den Vorgaben für Zertifikat und Ports. Adresse des Templates für Intel/AMD:
 
 ```text
 https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.tar.zst
@@ -139,8 +176,8 @@ Gut zu wissen:
 
 - „Nesting“ ist keine verschachtelte Virtualisierung. Es erlaubt nur Container im Container, und StreamCow besteht aus mehreren Docker-Containern. Ohne den Haken startet es nicht. Verschachtelte Virtualisierung brauchst du nicht.
 - Zu wenig Speicher oder eine zu kleine Platte? Die Konsole sagt, was du ändern musst. Danach geht es von selbst weiter.
-- Netzwerk, Name und Kennwort stellst du in Proxmox ein, sie gelten ab dem nächsten Start.
-- An der Konsole meldest du dich als `root` an. Per SSH geht das nur mit einem Schlüssel, den du beim Erstellen hinterlegst.
+- Netzwerk, Name und Kennwort änderst du auch später in Proxmox, sie gelten ab dem nächsten Start.
+- Hinein kommst du auf dem Proxmox-Host mit `pct enter <nummer>`, per SSH als `root` nur mit einem Schlüssel. An der Konsole brauchst du ein Kennwort, das vergibst du in der Oberfläche beim Erstellen oder im Container mit `passwd`.
 - StreamCow und CoreOS aktualisieren sich wie in der VM von selbst. Dafür müssen kurz 3,5 GB frei sein.
 - Läuft eine neue Fassung von CoreOS nicht, kehrt der Container nach 20 Minuten zur vorigen zurück.
 
