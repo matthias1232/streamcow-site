@@ -21,7 +21,7 @@ Para la mayoría, lo mejor es el contenedor. Las imágenes muestran Proxmox VE 9
 ## Contenedor con un comando
 
 1. Rellena tus datos en el [formulario](home#install), en «Como contenedor de Proxmox», y copia el comando.
-2. En Proxmox, haz clic en tu servidor a la izquierda, abre «Shell» y pega el comando.
+2. En Proxmox, haz clic en tu servidor a la izquierda, abre «Consola» y pega el comando.
 
 ![Shell del servidor Proxmox con el comando pegado](p-ct-shell "Pega el comando en la shell del servidor y pulsa Enter")
 
