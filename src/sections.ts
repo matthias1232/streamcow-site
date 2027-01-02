@@ -141,17 +141,34 @@ function hero(c: LandingContent, base: string): string {
     <div class="cta">
       <a class="btn btn-primary" href="#demo">${esc(h.primary)}${ui.arrow}</a>
       <a class="btn btn-ghost" href="#kodi">${esc(h.secondary)}</a>
-      <a class="btn btn-ghost" href="${docPath(c.lang, "index", base)}">${esc(c.docs.button)}</a>
+      <a class="btn btn-ghost" href="#tvheadend">${esc(h.compare)}</a>
     </div>
+    <ul class="hero-feats" aria-label="${esc(h.features.title)}">${h.features.items.map((x) => `<li><a href="#${x.to}">${esc(x.label)}</a></li>`).join("")}</ul>
     <p class="hero-status hero-new">${esc(h.assistant.text)} <a href="#assistant">${esc(h.assistant.link)}</a></p>
     <p class="hero-status">${esc(h.devices)}</p>
-    <p class="hero-status">${esc(h.status)}${released ? ` <a href="${repoUrl}" rel="noopener">GitHub</a>` : ""}</p>
+    <p class="hero-status">${esc(h.status)}${released ? ` <a href="${repoUrl}" rel="noopener">GitHub</a>` : ""} <a href="${docPath(c.lang, "index", base)}">${esc(c.docs.button)}</a></p>
     <p class="hero-status">${esc(about[c.lang].by)} <a href="${aboutPath(c.lang, base)}">${esc(developer)}</a> · <a href="${profiles.github}" rel="noopener">GitHub</a> · <a href="${profiles.coffee}" rel="noopener">${esc(about[c.lang].coffee.short)}</a></p>
   </div>
   <picture class="hero-pic">
     <source media="(max-width: 860px)" srcset="${base}img/hero-mobile.webp" width="900" height="825">
     <img src="${base}img/hero.webp" srcset="${base}img/hero-1280.webp 1280w, ${base}img/hero.webp 1920w" sizes="100vw" alt="${esc(h.imageAlt)}" width="1920" height="1280" fetchpriority="high">
   </picture>
+</section>`;
+}
+
+/** Für alle, die Tvheadend kennen: was gleich bleibt, was dazukommt und was fehlt. */
+function tvheadend(c: LandingContent, base: string): string {
+  const t = c.tvheadend;
+  return `<section id="tvheadend" class="section" aria-labelledby="tvheadend-title">
+  <div class="wrap">
+    ${sectionHead("tvheadend", t.title, t.lead)}
+    <div class="switch">
+      <div class="switch-known"><h3>${esc(t.knownTitle)}</h3><ul>${t.known.map((x) => `<li>${ui.check}<span>${esc(x)}</span></li>`).join("")}</ul></div>
+      <div class="switch-new"><h3>${esc(t.newTitle)}</h3><ul>${t.items.map((x) => `<li><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p></li>`).join("")}</ul></div>
+    </div>
+    <p class="switch-honest">${esc(t.honest)}</p>
+    <p class="switch-links"><a href="#compare">${esc(t.links.compare)}</a> <a href="${guidePath(c.lang, "tvheadend", base)}">${esc(t.links.guide)}</a></p>
+  </div>
 </section>`;
 }
 
@@ -313,7 +330,7 @@ function providers(c: LandingContent, base: string): string {
     </div>
     <p class="fine">${esc(p.note)}</p>
     ${partners(c, base)}
-    <div class="beyond">
+    <div id="own-sources" class="beyond">
       <div class="split split-wide-art">
         <div><h3>${esc(p.extrasTitle)}</h3><p class="lead">${esc(p.extrasLead)}</p></div>
         <figure class="art">${scene(base, "patch", p.extrasAlt)}</figure>
@@ -425,9 +442,16 @@ function compare(c: LandingContent): string {
 </section>`;
 }
 
-/** Die Aushängeschilder des Add-ons: Rewind-Leiste, Videotext und Untertitel, Verbindungstest, Anzeige rechts oben, Limit-Hinweis. */
+/** Dieselben Zeichen wie im Programm von Kodi: grüner und blauer Punkt, rotes Schloss. */
+const archiveMark = {
+  watch: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#22b14c"/></svg>',
+  record: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#2b8fe0"/></svg>',
+  locked: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ff6b62" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" fill="#ff6b62"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+};
+
+/** Die Aushängeschilder des Add-ons: Rewind-Leiste, Archiv im Programm, Videotext und Untertitel, Verbindungstest, Anzeige rechts oben, Limit-Hinweis. */
 function highlights(c: LandingContent, base: string): string {
-  const { rewind: r, teletext: x, test: t, corner: o, limit: l, live } = c.kodi.highlights;
+  const { rewind: r, archive: a, teletext: x, audio, formats, test: t, corner: o, limit: l, live } = c.kodi.highlights;
   const list = (items: string[]) => `<ul class="dots">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const keys = (title: string, items: [string, string][]) => `<div><h4>${esc(title)}</h4>
         <dl class="keys">${items.map(([k, does]) => `<div><dt>${k.split(" ").map((y) => `<kbd>${esc(y)}</kbd>`).join("")}</dt><dd>${esc(does)}</dd></div>`).join("")}</dl></div>`;
@@ -448,6 +472,12 @@ function highlights(c: LandingContent, base: string): string {
         <p class="ad-links"><a href="#providers">${esc(r.ads.links.providers)}</a> <a href="${guidePath(c.lang, "timeshift", base)}">${esc(r.ads.links.guide)}</a></p>
       </div>
     </div>
+    <div id="archive" class="high">
+      ${head(a.title, a.lead)}
+      <ul class="legend">${a.legend.map((x) => `<li class="legend-${x.kind}">${archiveMark[x.kind]}<div><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p></div></li>`).join("")}</ul>
+      <div class="shots shots-2">${a.shots.map((x) => shot(c, base, x)).join("")}</div>
+      ${list(a.points)}
+    </div>
     <div id="teletext" class="high">
       ${head(x.title, x.lead)}
       <div class="high-main">
@@ -459,6 +489,14 @@ function highlights(c: LandingContent, base: string): string {
         <div><h4>${esc(x.subs.title)}</h4><p>${esc(x.subs.lead)}</p>${list(x.subs.points)}</div>
         ${shot(c, base, x.shot, "(max-width: 960px) 92vw, 660px")}
       </div>
+    </div>
+    <div id="audio" class="high high-text">
+      ${head(audio.title, audio.lead)}
+      ${list(audio.points)}
+    </div>
+    <div id="formats" class="high">
+      ${head(formats.title, formats.lead)}
+      <dl class="tunes tunes-3">${formats.items.map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.body)}</dd></div>`).join("")}</dl>
     </div>
     <div id="connection" class="high">
       ${head(t.title, t.lead)}
@@ -488,7 +526,9 @@ function kodi(c: LandingContent, base: string): string {
     ${sectionHead("kodi", k.title, k.lead)}
     <div class="inside">
       <h3>${esc(k.overview.title)}</h3>
-      <ul>${k.overview.items.map((x) => `<li><h4><a href="#${x.to}">${esc(x.title)}</a></h4><p>${esc(x.body)}</p></li>`).join("")}</ul>
+      <div class="inside-groups">${k.overview.groups
+        .map((g) => `<div><h4>${esc(g.title)}</h4><ul>${g.items.map((x) => `<li><h5><a href="#${x.to}">${esc(x.title)}</a></h5><p>${esc(x.body)}</p></li>`).join("")}</ul></div>`)
+        .join("")}</div>
     </div>
     ${highlights(c, base)}
     ${k.chapters
@@ -1021,6 +1061,7 @@ export function page(c: LandingContent, base: string): string {
   return `${header(c, base)}
 <main id="main">
 ${hero(c, base)}
+${tvheadend(c, base)}
 ${demo(c, base)}
 ${kodi(c, base)}
 ${providers(c, base)}

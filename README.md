@@ -84,8 +84,12 @@ es würde ohne Zustimmung laden.
   „Im Einsatz“ heißt wirklich benutzt; „Sollte laufen“ ist ungetestet. Marken nur als
   Gerätenamen, keine Partnerschaft andeuten.
 - StreamCow ist nicht nur für Kodi da, aber ausdrücklich dafür optimiert: immer beides sagen, nie „für Kodi gebaut“.
-- Kodi steht vorn: Hero, Aufnahme mit Erklärung zum Tempo, dann das Plugin mit der Übersicht aller Funktionen
-  (`kodi.overview`). Neue Funktion im Plugin: dort eintragen, `to` zeigt auf den Abschnitt, der sie erklärt.
+- Botschaft: Tvheadend-Alternative mit vollem Kodi-Support. Reihenfolge: Hero, Kurzvergleich (`tvheadend`), Aufnahme mit
+  Erklärung zum Tempo, dann das Plugin mit der Übersicht aller Funktionen (`kodi.overview`). Neue Funktion im Plugin:
+  dort eintragen, `to` zeigt auf den Abschnitt, der sie erklärt; die wichtigsten stehen auch im Hero (`hero.features`).
+- Im Kurzvergleich steht immer auch, was StreamCow nicht kann (Tuner, Radio, HTSP). „Werbeerkennung“ nur zusammen mit
+  dem Hinweis, dass der Anbieter Schnittmarken liefern muss.
+- Ändert sich der Titel im Hero, auch `texts` in `scripts/og.mjs` anpassen und `npm run og` ausführen.
 - Zum Tempo keine Zahlen ohne Messung; das Balkenbild (`race` in `src/sections.ts`) ist nur ein Schema.
 - Der Vergleich nennt auch, was StreamCow nicht kann. Aussagen zu Tvheadend vor
   Änderungen prüfen.

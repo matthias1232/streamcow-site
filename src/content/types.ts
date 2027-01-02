@@ -79,7 +79,9 @@ export interface LandingContent {
     language: string;
     home: string;
   };
-  hero: { title: string; lead: string; primary: string; secondary: string; status: string; devices: string; imageAlt: string; /** Zeile mit Link zum Abschnitt über den MCP-Server */ assistant: { text: string; link: string } };
+  hero: { title: string; lead: string; primary: string; secondary: string; compare: string; /** Sprungmarken zu den Funktionen des Kodi-Plugins */ features: { title: string; items: { to: string; label: string }[] }; status: string; devices: string; imageAlt: string; /** Zeile mit Link zum Abschnitt über den MCP-Server */ assistant: { text: string; link: string } };
+  /** Kurzer Vergleich gleich nach dem Hero: was man von Tvheadend kennt, was dazukommt, was fehlt. Die ganze Tabelle steht in `compare`. */
+  tvheadend: { title: string; lead: string; knownTitle: string; known: string[]; newTitle: string; items: TextItem[]; honest: string; links: { compare: string; guide: string } };
   /** Verwalten per KI-Assistent (MCP-Server); die Einträge je Assistent stehen in assistants.ts */
   assistant: {
     title: string;
@@ -139,13 +141,17 @@ export interface LandingContent {
     title: string;
     lead: string;
     /** Alle Funktionen auf einen Blick; `to` ist die id des Abschnitts, der sie erklärt. */
-    overview: { title: string; items: (TextItem & { to: string })[] };
+    overview: { title: string; groups: { title: string; items: (TextItem & { to: string })[] }[] };
     /** Sprachen des Plugins (nicht der Web-Oberfläche, die kann nur Deutsch und Englisch). */
     languages: TextItem & { shots: Shot[] };
     highlights: {
       rewind: { title: string; lead: string; video: Clip; keysTitle: string; keys: [string, string][]; points: string[]; shots: Shot[]; ads: AdBreaks };
+      /** Archiv-Erkennung: Die Zeichen im Programm und was sie bedeuten. */
+      archive: { title: string; lead: string; legend: (TextItem & { kind: "watch" | "record" | "locked" })[]; points: string[]; shots: Shot[] };
       /** `still` zeigt nur die Themenseite, auf der Startseite steht dort die Aufnahme. */
       teletext: { title: string; lead: string; video: Clip; keysTitle: string; keys: [string, string][]; points: string[]; subs: { title: string; lead: string; points: string[] }; still: Shot; shot: Shot };
+      audio: { title: string; lead: string; points: string[] };
+      formats: { title: string; lead: string; items: TextItem[] };
       test: { title: string; lead: string; steps: TextItem[]; settings: [string, string][]; shots: Shot[] };
       corner: { title: string; lead: string; labels: [string, string]; points: string[]; shot: Shot };
       limit: { title: string; lead: string; points: string[]; shot: Shot };

@@ -165,10 +165,15 @@ try {
     // Kein Werben mit einer Anzahl: das Angebot ändert sich.
     assert.ok((await page.$$eval(".countries li", (l) => l.length)) > 0);
     assert.doesNotMatch(await text("#providers"), /zwölf|twelve|\bdoce\b/i);
-    for (const id of ["speed", "rewind", "teletext", "subtitles", "connection", "source"]) assert.ok(await page.isVisible(`#${id}`), id);
-    // Kodi steht vorn: gleich nach der Aufnahme, und die Übersicht führt zu jedem Thema
-    assert.deepEqual(await page.$$eval("main > section", (l) => l.slice(1, 3).map((x) => x.id)), ["demo", "kodi"]);
-    assert.equal(await page.$$eval(".inside a", (l) => new Set(l.map((x) => x.hash)).size), 12);
+    for (const id of ["speed", "rewind", "archive", "teletext", "subtitles", "audio", "formats", "connection", "source"]) assert.ok(await page.isVisible(`#${id}`), id);
+    // Tvheadend-Alternative und Kodi stehen vorn: Kurzvergleich, Aufnahme, Plugin; Hero und Übersicht führen zu jedem Thema
+    assert.deepEqual(await page.$$eval("main > section", (l) => l.slice(1, 4).map((x) => x.id)), ["tvheadend", "demo", "kodi"]);
+    for (const at of ["title", "h1", "#tvheadend h2"]) assert.match(await text(at), /Tvheadend/, `${at}: Tvheadend`);
+    assert.match(await text("h1"), /Kodi/);
+    assert.match(await text(".switch-honest"), /tuner|sintonizador/i, "Grenzen stehen dabei");
+    assert.equal(await page.$$eval(".hero-feats a", (l) => new Set(l.map((x) => x.hash)).size), 9);
+    assert.equal(await page.$$eval(".inside a", (l) => new Set(l.map((x) => x.hash)).size), 16);
+    assert.equal(await page.$$eval("#archive .legend li", (l) => l.length), 3);
     // Werbeblöcke: beide Bilder in der Sprache der Seite, Links zu Anbietern und Themenseite
     assert.deepEqual(await page.$$eval("#ad-breaks .shot img", (l) => l.map((x) => x.getAttribute("src").split("/").pop())), [`s-${lang}-r-ads.webp`, `s-${lang}-r-adend.webp`]);
     assert.equal(await page.$$eval("#ad-breaks .ad-links a", (l) => l.length), 2);

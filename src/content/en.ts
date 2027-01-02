@@ -9,11 +9,11 @@ const en: LandingContent = {
   pause: "Pause video",
   close: "Close",
   meta: {
-    title: "StreamCow: IPTV, TV subscriptions and Plex, optimised for Kodi",
+    title: "Tvheadend alternative with full Kodi support | StreamCow",
     description:
-      "Zattoo, waipu.tv, Joyn, M3U and Plex in one channel list: for browsers and IPTV apps, optimised for Kodi with its own fast PVR plugin. Self-hosted.",
-    ogTitle: "The TV backend for life after the antenna.",
-    ogSubtitle: "TV subscriptions, playlists and Plex in one channel list. In the browser, in IPTV apps and optimised for Kodi.",
+      "TV subscriptions, M3U, Xtream Codes and Plex in Kodi: a PVR plugin of its own with rewind bar, ad detection, archive in the guide, teletext, subtitles, HLS, DASH.",
+    ogTitle: "The Tvheadend alternative with full Kodi support.",
+    ogSubtitle: "TV subscriptions, M3U, Xtream Codes and Plex in one channel list. With its own PVR plugin for Kodi, plus browser and IPTV apps.",
     locale: "en_US",
   },
   nav: {
@@ -34,16 +34,42 @@ const en: LandingContent = {
     home: "StreamCow home",
   },
   hero: {
-    title: "The TV backend for life after the antenna.",
-    lead: "One server at home turns streaming subscriptions, playlists and Plex into a single channel list. Watch in the browser, in IPTV apps or in Kodi. StreamCow is specially optimised for Kodi, with a fast PVR plugin of its own that brings a rewind bar, teletext and subtitles.",
+    title: "The Tvheadend alternative with full Kodi support.",
+    lead: "TV subscriptions, M3U playlists, Xtream Codes and Plex in one channel list, no tuner needed. In Kodi you watch with a PVR plugin of our own, optimised for exactly that. It works in the browser and in IPTV apps, too.",
     primary: "See it in action",
     secondary: "What the Kodi plugin can do",
+    compare: "Compare with Tvheadend",
+    features: { title: "What the Kodi plugin brings", items: [{ to: "rewind", label: "Rewind bar" }, { to: "ad-breaks", label: "Ad detection" }, { to: "archive", label: "Archive in the guide" }, { to: "teletext", label: "Teletext" }, { to: "subtitles", label: "Subtitles" }, { to: "audio", label: "Audio tracks" }, { to: "formats", label: "HLS and DASH" }, { to: "own-sources", label: "Xtream Codes" }, { to: "recording", label: "Record afterwards" }] },
     status: released
       ? "Free and open source, MIT license."
       : "The source code is not public yet. The release will be announced here.",
     devices: `The Kodi plugin is in use on ${usedOn("en")}.`,
     imageAlt: "A brown and white cow stands in a flower meadow at night, looking up at an arc of glowing televisions in the sky.",
     assistant: { text: "New: your AI assistant sets everything up.", link: "See how" },
+  },
+  tvheadend: {
+    title: "Like Tvheadend. But for TV from the internet.",
+    lead: "A server of your own, one channel list, guide and recordings in Kodi: you know the idea. With StreamCow, the channels come from streaming subscriptions, playlists and Plex instead of antenna, cable and satellite.",
+    knownTitle: "What you already know",
+    known: [
+      "Fixed channel numbers, groups and favourites",
+      "Several sources per channel, with priorities",
+      "Guide from the source and from XMLTV",
+      "Timers and series rules",
+      "Users, permissions and device limits",
+      "A PVR add-on for Kodi",
+    ],
+    newTitle: "What you get on top",
+    items: [
+      { title: "Back to before you tuned in", body: "The rewind window comes from the source. Tune in halfway through a film and still watch it from the start." },
+      { title: "Adverts on the rewind bar", body: "Ad breaks are marked in purple if one of your providers passes on the channel’s cue marks." },
+      { title: "The archive, right in the guide", body: "Dots on each show tell you whether you can still watch it or record it afterwards." },
+      { title: "Sign-in at the provider", body: "Joyn, ORF ON, waipu.tv, Zattoo and others are built in, without going through an M3U file." },
+      { title: "HLS, DASH and Xtream Codes", body: "Everything becomes a normal channel, with a number, guide data and failover." },
+      { title: "The player is in the plugin", body: "Channel list, guide and player are one add-on, tuned to the server." },
+    ],
+    honest: "Stay with Tvheadend if you use a tuner or need radio channels or HTSP apps. StreamCow can’t do that.",
+    links: { compare: "See the full comparison", guide: "How to switch" },
   },
   api: {
     title: "Everything works through the API, too.",
@@ -328,23 +354,47 @@ const en: LandingContent = {
     saving: "A classic always-on channel keeps streaming into the void at four in the morning. StreamCow only keeps the schedule and a small index of the next items. DASH or HLS segments are made when a device tunes in, from the right position. When the last one leaves, the stream stops shortly after. So you can run many channels without a constant load on your connection and Plex server.",
   },
   kodi: {
-    title: "Optimised for Kodi. With its own PVR plugin.",
+    title: "Full Kodi support. With its own, optimised PVR plugin.",
     lead: "StreamCow also works in the browser and in IPTV apps, but you get the most out of it with Kodi. The server and the pvr.streamcow plugin are developed together, so Kodi can do things here that you’d otherwise know from a TV or a set-top box. All pictures are real screenshots from Kodi 21; only the channels are made up.",
     overview: {
       title: "Everything that’s inside",
-      items: [
-        { to: "rewind", title: "Rewind bar", body: "A timeline below the running picture, even back to before you tuned in." },
-        { to: "ad-breaks", title: "Ad breaks", body: "Marked in purple, with the time the show continues." },
-        { to: "teletext", title: "Teletext", body: "With page numbers, links and a live clock, while the channel keeps running." },
-        { to: "subtitles", title: "Subtitles", body: "As a track in the player, coloured by speaker if the source provides it." },
-        { to: "catch-up", title: "Missed shows", body: "Scroll back in the guide and watch, days back with some providers." },
-        { to: "recording", title: "Record afterwards", body: "Even when the show is already over, from unencrypted sources." },
-        { to: "guide", title: "Dots in the guide", body: "See in advance what you can still play or record, and what is locked." },
-        { to: "connection", title: "Quality and connection test", body: "Measure, apply the recommendation, keep watching. From 240p to 8K." },
-        { to: "live", title: "Keeps itself running", body: "If a channel freezes, the plugin reopens it, from another source if need be." },
-        { to: "source", title: "Source in view", body: "The provider and the rewind depth are shown at the top right." },
-        { to: "hdcp", title: "Matched to your screen", body: "On Android the plugin measures Widevine and HDCP, and the server picks a source to match." },
-        { to: "pairing", title: "Pairing and updates", body: "A QR code instead of a password. Updates come from your own server, never in the middle of a show." },
+      groups: [
+        {
+          title: "Rewind and archive",
+          items: [
+            { to: "rewind", title: "Rewind bar", body: "A timeline below the running picture, even back to before you tuned in." },
+            { to: "ad-breaks", title: "Ad detection", body: "Ad breaks in purple, with the time the show continues." },
+            { to: "archive", title: "Archive in the guide", body: "See at a glance whether a show is still available." },
+            { to: "recording", title: "Record afterwards", body: "Even when the show is already over, from unencrypted sources." },
+          ],
+        },
+        {
+          title: "Picture, sound and text",
+          items: [
+            { to: "subtitles", title: "Subtitles", body: "As a track in the player, coloured by speaker if the source provides it." },
+            { to: "audio", title: "Audio tracks", body: "All tracks of the source in the player, with Dolby or stereo as your default." },
+            { to: "teletext", title: "Teletext", body: "With page numbers, links and a live clock, while the channel keeps running." },
+            { to: "hdcp", title: "Matched to your screen", body: "On Android the plugin measures Widevine and HDCP, and the server picks a source to match." },
+          ],
+        },
+        {
+          title: "Sources and formats",
+          items: [
+            { to: "formats", title: "HLS and DASH", body: "The player for both is built in, for Widevine channels as well." },
+            { to: "own-sources", title: "Xtream Codes and M3U", body: "Enter them on the server, watch in Kodi. Archive details come along." },
+            { to: "plex", title: "24/7 channels from Plex", body: "A playlist becomes a channel with its own guide." },
+            { to: "source", title: "Source in view", body: "The provider and the rewind depth are shown at the top right." },
+          ],
+        },
+        {
+          title: "Everyday use",
+          items: [
+            { to: "channels", title: "Channels, timers, recordings", body: "All in Kodi’s TV section, with groups, favourites and resume." },
+            { to: "connection", title: "Quality and connection test", body: "Measure, apply the recommendation, keep watching. From 240p to 8K." },
+            { to: "live", title: "Keeps itself running", body: "If a channel freezes, the plugin reopens it, from another source if need be." },
+            { to: "pairing", title: "Pairing and updates", body: "A QR code instead of a password. Updates come from your own server, never in the middle of a show." },
+          ],
+        },
       ],
     },
     languages: {
@@ -414,7 +464,7 @@ const en: LandingContent = {
           }
         ],
         ads: {
-          title: "See the ad breaks before you land in one.",
+          title: "Ad detection: see the break before you land in it.",
           lead: "Purple blocks show when the channel ran adverts. If your target is inside one, the bar tells you when it ends.",
           points: [
             "Hold ►: the target stops at the end of the adverts, right where the show continues",
@@ -428,6 +478,46 @@ const en: LandingContent = {
           ],
           links: { providers: "Which providers pass on the marks", guide: "More on timeshift and ad breaks in Kodi" }
         },
+      },
+      archive: {
+        title: "The guide knows what is still in the archive.",
+        lead: "Scroll back as far as the source goes. StreamCow checks the shows against your providers’ archives and tells you right in the guide what is still possible.",
+        legend: [
+          { kind: "watch", title: "Green: still watchable", body: "Open it, choose “Play programme”, and it starts from the beginning." },
+          { kind: "record", title: "Blue: still recordable", body: "Even after it has ended, if an unencrypted source offers it." },
+          { kind: "locked", title: "Red with a padlock: gone", body: "None of your sources offers it any more, and you’re told why." },
+        ],
+        points: [
+          "When the show ends, the next one follows",
+          "Also works with ▲ in the rewind bar, without opening the guide",
+          "On some channels only the request shows whether a show exists. After that it is marked as well",
+        ],
+        shots: [
+          {
+            img: "guide",
+            title: "Today’s guide",
+            body: "The dots show what is still possible.",
+            alt: "Kodi guide with green and blue dots on shows."
+          },
+          {
+            img: "past",
+            title: "Two days back",
+            body: "Past shows carry their dots, too.",
+            alt: "Kodi guide for 23 December, two days before today."
+          },
+          {
+            img: "show",
+            title: "Play programme",
+            body: "Or right next to it: record.",
+            alt: "Show details in Kodi with the play button selected."
+          },
+          {
+            img: "pastplay",
+            title: "Playing",
+            body: "From the start of the show.",
+            alt: "The show from two days ago playing in Kodi."
+          },
+        ],
       },
       teletext: {
         title: "Teletext. Page 100 lives on.",
@@ -461,6 +551,27 @@ const en: LandingContent = {
         },
         still: { img: "teletext", title: "Teletext", body: "The start page with links to every topic.", alt: "Teletext page 100 of a made-up service with a cow head in block graphics." },
         shot: { img: "subs", title: "Subtitles", body: "Switched on in the player, mid-film.", alt: "Film scene with a subtitle in Kodi." },
+      },
+      audio: {
+        title: "Audio tracks: your choice.",
+        lead: "If the source sends several tracks, such as the original language or audio description, you’ll find them all in the player.",
+        points: [
+          "On automatic, Dolby only starts if your system can output it, otherwise stereo",
+          "Or set Dolby or stereo in the plugin settings",
+          "Works live and in catch-up",
+        ],
+      },
+      formats: {
+        title: "HLS, DASH, Xtream Codes. In Kodi, just channels.",
+        lead: "You don’t have to care what the source sends. Enter it once on the server, and everything ends up in the same channel list.",
+        items: [
+          { title: "DASH", body: "The plugin’s default, with Widevine on devices that support it." },
+          { title: "HLS", body: "With the same tracks. You can switch to it in the plugin settings." },
+          { title: "Xtream Codes", body: "Server, user, password. If the account reports an archive, catch-up works too." },
+          { title: "M3U", body: "By link or file, with group filter and catch-up details." },
+          { title: "MPEG-TS and RTSP", body: "Single streams become channels, too, with name, logo and group." },
+          { title: "And back out again", body: "For other apps, StreamCow itself provides M3U playlists and Xtream access." },
+        ],
       },
       test: {
         title: "Stuttering? Test once, keep watching.",
@@ -589,14 +700,13 @@ const en: LandingContent = {
         ]
       },
       {
-        id: "guide",
-        title: "Channel list and guide",
-        lead: "Numbers, logos, favourites and groups arrive sorted from the server.",
+        id: "channels",
+        title: "Channels, timers and recordings where Kodi expects them",
+        lead: "The plugin fills Kodi’s own TV section. Numbers, logos, favourites and groups arrive sorted from the server.",
         points: [
-          "Green dot: you can still watch the show",
-          "Blue dot: you can still record it, too",
-          "Red with a padlock: no source offers the show any more, and you’re told why",
-          "New channels from the server show up while Kodi is running, no restart needed"
+          "Schedule recordings straight from the guide",
+          "Resume a recording where you left off",
+          "New channels from the server show up while Kodi is running, no restart needed",
         ],
         shots: [
           {
@@ -606,38 +716,12 @@ const en: LandingContent = {
             alt: "Kodi channel list with nine channels and details of the current show."
           },
           {
-            img: "guide",
-            title: "Today’s guide",
-            body: "The dots show what is still possible.",
-            alt: "Kodi guide with green and blue dots on shows."
-          }
-        ]
-      },
-      {
-        id: "catch-up",
-        title: "Missed it two days ago? Just watch it.",
-        lead: "Scroll back in the guide, open the show and choose “Play programme”. How far back depends on the source; here it is seven days.",
-        points: ["When the show ends, the next one follows", "Also works with ▲ in the rewind bar, without opening the guide"],
-        shots: [
-          {
-            img: "past",
-            title: "Two days back",
-            body: "Past shows carry their dots, too.",
-            alt: "Kodi guide for 23 December, two days before today."
+            img: "recordings",
+            title: "Finished recordings",
+            body: "Three shows that had already aired when recorded.",
+            alt: "Recordings list in Kodi with three shows from the past days."
           },
-          {
-            img: "show",
-            title: "Play programme",
-            body: "Or right next to it: record.",
-            alt: "Show details in Kodi with the play button selected."
-          },
-          {
-            img: "pastplay",
-            title: "Playing",
-            body: "From the start of the show.",
-            alt: "The show from two days ago playing in Kodi."
-          }
-        ]
+        ],
       },
     ],
     note: "Dots, rewind depth and extra buttons appear in Kodi’s default skin, Estuary. Which HDCP the screen supports can only be measured directly on Android; elsewhere StreamCow learns it when a channel gets stuck."
@@ -973,7 +1057,7 @@ const en: LandingContent = {
             ]
           ],
           [
-            "Xtream logins",
+            "Xtream Codes",
             [
               "part",
               "Through their M3U address"
@@ -994,6 +1078,7 @@ const en: LandingContent = {
               "HLS, DASH, MPEG-TS, RTSP"
             ]
           ],
+          ["DASH and HLS as a source", ["part", "HLS yes, DASH only through a helper program"], ["yes", "Both directly"]],
           [
             "Telerising",
             [
@@ -1043,6 +1128,7 @@ const en: LandingContent = {
               "Even before you tuned in, from the source’s window"
             ]
           ],
+          ["Timeline for rewinding in Kodi", ["part", "Kodi’s own, from when you tune in"], ["yes", "Its own rewind bar with show boundaries and ad breaks"]],
           [
             "Showing ad breaks",
             [
@@ -1241,6 +1327,7 @@ const en: LandingContent = {
               "From online sources, in Kodi and the browser"
             ]
           ],
+          ["Audio tracks", ["yes", "All from the broadcast signal"], ["yes", "All from the source, Dolby or stereo as default"]],
           [
             "Subtitles",
             [
@@ -1384,6 +1471,7 @@ const en: LandingContent = {
               "Latency, jitter, loss, speed and a recommendation"
             ]
           ],
+          ["Radio channels in Kodi", ["yes", "Yes"], ["no", "TV only"]],
           [
             "Web player",
             [
@@ -1501,7 +1589,7 @@ const en: LandingContent = {
     ],
     pickOther: "Got a tuner? Stay with Tvheadend.",
     pickUs: "Got streaming subscriptions? Welcome to the pasture.",
-    note: "As of December 2026, looking at Tvheadend without extra tools. Something misrepresented? We’ll correct it."
+    note: "As of January 2027, looking at Tvheadend without extra tools. Something misrepresented? We’ll correct it."
   },
   how: {
     title: "How the license request works.",
@@ -1729,6 +1817,7 @@ const en: LandingContent = {
   faq: {
     title: "Questions from the pasture",
     items: [
+      { q: "Can StreamCow replace Tvheadend?", a: "Yes, if your TV comes from the internet: from streaming subscriptions, M3U playlists, Xtream Codes or Plex. Channel list, guide, timers and recordings sit in Kodi as usual, and you get the rewind bar, ad detection and the archive in the guide on top. For antenna, cable and satellite, Tvheadend remains the right choice, because StreamCow does not support tuners, radio channels or HTSP." },
       { q: "Which providers are supported?", a: "Built in: Joyn (DE, AT), PŸUR, waipu.tv, Zattoo (DE, AT, CH), ORF ON, simpliTV, xploreTV by A1 in Austria, Teleboy and Yallo. The included Telerising adds many more, such as o2 TV, 1&1 TV, M-net, blue TV Air and Salt TV; the providers section has the full list. M3U and Xtream sources work too." },
       { q: "Which devices does the Kodi plugin run on?", a: `It is in use on ${usedOn("en")}.${ifLikely(` There are packages for these too, though they haven’t been tried there yet: ${platformNames("likely", "en").join(", ")}.`)} You need Kodi 21 or Kodi 22. Kodi 22 is still a pre-release; so far the plugin has been tried there on a Linux PC. It won’t work on Xbox, iPhone, iPad or Apple TV, because Kodi doesn’t allow plugins like this to be added there. For encrypted channels, Android has Widevine on board; on Linux and Windows the module has to be set up in Kodi.` },
       { q: "Which languages does StreamCow speak?", a: "The Kodi plugin comes in English, German and Spanish, rewind bar included, and follows Kodi’s language. The server’s web interface is available in English and German." },
@@ -1751,7 +1840,7 @@ const en: LandingContent = {
     ],
   },
   footer: {
-    tagline: "The TV backend for streaming subscriptions.",
+    tagline: "The Tvheadend alternative for streaming subscriptions, IPTV and Plex.",
     disclaimer:
       "StreamCow is an independent project, not affiliated with Tvheadend, Kodi, Plex or any TV provider. Names and trademarks belong to their owners. StreamCow does not provide channels or content. The cow pictures are AI-generated; the screenshots are real, with made-up channels.",
     privacy:

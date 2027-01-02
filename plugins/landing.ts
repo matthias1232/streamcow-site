@@ -75,7 +75,7 @@ function homeGraph(c: LandingContent, base: string, origin: string): object[] {
         return imageObject(c.lang, s, base, origin);
       }),
       inLanguage: c.lang,
-      featureList: [...c.kodi.overview.items.map((x) => x.title), ...c.features.groups.flatMap((g) => g.items.map((x) => x.title))],
+      featureList: [...c.kodi.overview.groups.flatMap((g) => g.items.map((x) => x.title)), ...c.features.groups.flatMap((g) => g.items.map((x) => x.title))],
       ...(released
         ? { softwareVersion: version, isAccessibleForFree: true, downloadUrl: repoUrl, installUrl: `${url}#install`, sameAs: repoUrl, offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" } }
         : {}),

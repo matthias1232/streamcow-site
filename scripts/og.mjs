@@ -20,11 +20,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright");
 
 const texts = {
-  en: "The TV backend for life after the antenna.",
-  de: "Das TV-Backend für die Zeit nach der Antenne.",
-  es: "El backend de TV para la vida después de la antena.",
+  en: "The Tvheadend alternative with full Kodi support.",
+  de: "Die Tvheadend-Alternative mit vollem Kodi-Support.",
+  es: "La alternativa a Tvheadend con soporte completo para Kodi.",
 };
-const lines = { en: "Browser, IPTV apps, and optimised for Kodi", de: "Browser, IPTV-Apps und optimiert für Kodi", es: "Navegador, apps de IPTV y optimizado para Kodi" };
+const lines = { en: "TV subscriptions, M3U, Xtream Codes and Plex", de: "TV-Abos, M3U, Xtream Codes und Plex", es: "Suscripciones de TV, M3U, Xtream Codes y Plex" };
 
 const mark = readFileSync(resolve(root, "src/brand/cow-mark.svg"), "utf8");
 const url = (file) => pathToFileURL(resolve(root, file)).href;
@@ -38,11 +38,11 @@ function ogHtml(title, line) {
   .brand{display:flex;align-items:center;gap:14px;font-weight:800;font-size:42px;color:#e0b088;letter-spacing:-1px}
   .brand svg{width:76px;height:76px}
   .brand span{color:#8fd296}
-  h1{max-width:620px;margin:auto 0 26px;font-size:76px;line-height:1;letter-spacing:-2.6px;font-weight:800}
+  h1{max-width:620px;margin:auto 0 26px;font-size:70px;line-height:1;letter-spacing:-2.3px;font-weight:800}
   p{margin:0;font-size:30px;font-weight:600;color:#dcd9d6}
   </style></head><body><div class="l">
     <div class="brand">${mark.replace(/ width="128" height="128"/, "")}<div>Stream<span>Cow</span></div></div>
-    <h1>${title.replace(/-/g, "\u2011")}</h1>
+    <h1>${title.replace("Kodi-", "Kodi\u2011")}</h1>
     <p>${line}</p>
   </div></body></html>`;
 }
