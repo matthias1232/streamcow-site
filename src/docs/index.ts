@@ -10,7 +10,7 @@ import { released } from "../content/release";
 import { installUrl } from "../installer";
 
 export const docGroups = [
-  { id: "begin", docs: ["index", "install", "start", "access"] },
+  { id: "begin", docs: ["index", "install", "proxmox", "compose", "unattended", "start", "access"] },
   { id: "sources", docs: ["providers", "telerising", "sources", "plex", "network"] },
   { id: "tv", docs: ["channels", "epg", "recordings"] },
   { id: "watch", docs: ["kodi", "browser", "apps", "users"] },

@@ -223,7 +223,7 @@ function ignition(o: VmOptions, args: string[], files: Files, extras: TestExtras
   const wrong = checkVm(o);
   if (wrong) throw new Error(`${wrong.field}: ${wrong.problem}`);
   // Die Argumente landen in einer Shell-Datei: nur Zeichen, die dort nichts bedeuten.
-  const plain = /^[A-Za-z0-9@._%+/:-]+$/;
+  const plain = /^[A-Za-z0-9@._%+/:,-]+$/;
   const image = extras.image ?? "ghcr.io/matthias1232/streamcow";
   const version = extras.version ?? "latest";
   if (![...args, image, version].every((a) => plain.test(a))) throw new Error("args");

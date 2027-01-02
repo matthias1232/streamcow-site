@@ -1,5 +1,6 @@
 import { isoReady, released, umamiId } from "./release";
 import { ifLikely, platformNames, usedOn } from "./platforms";
+import { backupLines, vmBackupLines } from "../installer";
 import type { LandingContent } from "./types";
 
 const en: LandingContent = {
@@ -1683,7 +1684,7 @@ const en: LandingContent = {
     title: released
       ? "On air in three steps."
       : "This is how simple setup will be.",
-    lead: "There are three ways: one command on a Linux machine with Docker or Podman, a ready-made VM, or a ready-made container for Proxmox. VM and container set themselves up. All are available for Intel/AMD and ARM, 64-bit.",
+    lead: "There are five ways: one command on a Linux machine, a ready-made VM, a ready-made container for Proxmox, a Linux that installs itself together with StreamCow, or a Compose file with your details. All are available for Intel/AMD and ARM, 64-bit.",
     status: released
       ? "Telerising, easyEPG, database and HTTPS are always included."
       : "You can already look around and fill in everything here. Installing and downloading will work once it is released.",
@@ -1691,21 +1692,36 @@ const en: LandingContent = {
     server: [
       { title: "Download the ISO", body: "The ISO already includes Fedora CoreOS and StreamCow and is about 1.6 GB. It also works as it is, with an address from your router (DHCP), Berlin time and no SSH access. If that suits you, skip the next two steps.", slot: "original", way: "vm" },
       { title: "Enter your details", body: "The defaults suit most people. Only change what is different for you.", slot: "form" },
-      { title: "Paste it on the server", body: "Downloads StreamCow and starts it together with Telerising and easyEPG. This takes a few minutes. Docker with Docker Compose, or Podman with podman-compose, must already be installed. If you are root already, leave out sudo.", slot: "command", way: "linux" },
+      { title: "Paste it on the server", body: "Downloads StreamCow and starts it together with Telerising and easyEPG. This takes a few minutes. If Docker or Podman is missing, the command installs it too: on Ubuntu 22.04 or later, Debian 12 or later, and RHEL, AlmaLinux and Rocky Linux 9 and 10. If you are root already, leave out sudo.", slot: "command", guide: "install", way: "linux" },
       { title: "Sign in", body: "At the end, the terminal shows the address and the password for the user admin. It is shown only once. The warning about the self-signed certificate is normal the first time.", way: "linux" },
       { title: "Update later", body: "Run the same command again. Data, accounts and settings stay, and new versions of Telerising and easyEPG come along.", way: "linux" },
+      { title: "Back up and restore", body: "The first command writes database, settings, keys and certificates into one file, and recordings too with --with-recordings. Copy it to another device. The second command brings it back, also on a new machine without StreamCow.", code: backupLines, way: "linux" },
       { title: "Write your details into the ISO", body: "Choose the ISO you downloaded. Your browser adds your details and saves it as a new file. Nothing is transmitted.", slot: "iso", way: "vm" },
-      { title: "Start the VM", body: "Insert the ISO and turn it on. The VM installs itself to its disk and starts StreamCow. Everything it needs is on the ISO, no internet access required. The ISO can stay inserted. The disk is erased; if it already contains data, the VM asks first.", way: "vm" },
+      { title: "Start the VM", body: "Insert the ISO and turn it on. The VM installs itself to its disk and starts StreamCow. Everything it needs is on the ISO, no internet access required. The ISO can stay inserted. The disk is erased; if it already contains data, the VM asks first.", guide: "proxmox", way: "vm" },
       { title: "Sign in", body: "The VM’s screen shows the address and the password for the user admin. It is created there and is not part of the ISO.", way: "vm" },
       { title: "Updates happen on their own", body: "Once the VM has internet access, it fetches the latest versions of StreamCow and Fedora CoreOS right after setup. After that it checks every night. It restarts for an update, and waits if a recording is running.", way: "vm" },
-      { title: "Paste it into the Proxmox shell", body: "In Proxmox click your host on the left, open “Shell” and paste the command. It downloads the template (about 1 GB), creates the container with your details and starts it.", slot: "proxmox", way: "lxc" },
+      { title: "Back up and restore", body: "In Proxmox you back up the whole VM under “Backup” and restore it there as well. Without Proxmox, use SSH: the first command writes everything important into one file, the second brings it back, also in a new VM.", code: vmBackupLines, way: "vm" },
+      { title: "Paste it into the Proxmox shell", body: "In Proxmox click your host on the left, open “Shell” and paste the command. It downloads the template (about 1 GB), creates the container with your details and starts it.", slot: "proxmox", guide: "proxmox", way: "lxc" },
       { title: "Sign in", body: "After a few minutes the shell shows the address and the password for the user admin. The console of the container shows both as well.", way: "lxc" },
       { title: "Updates happen on their own", body: "The container runs Fedora CoreOS. Once it has internet access, it fetches the latest versions of StreamCow and CoreOS right after setup, then checks every night. It restarts for an update, never during a recording. If a new version does not run, it goes back to the previous one.", way: "lxc" },
+      { title: "Back up and restore", body: "In Proxmox select the container, then “Backup” and “Backup now”. The backup contains everything, including recordings. To restore it, shut the container down and click “Restore” in the same place.", way: "lxc" },
       { title: "Prefer not to use the shell?", body: "Load the template in Proxmox under CT Templates with “Download from URL”, then click “Create CT”. A 32 GB disk, 2 cores and 4096 MB of memory are a good choice; leave “Unprivileged container” and “Nesting” ticked. You choose name and network there. Ports and certificate then have their defaults. You can request a Let's Encrypt certificate later in the admin area.", slot: "template", way: "lxc" },
+      { title: "The file for the installation", body: "It holds every answer the installer would otherwise ask you for, and sets up StreamCow on the first start. Save it as a small ISO. For a rented server, copy the text into your host’s “User data” or “Cloud-init” field instead.", slot: "setup", way: "auto" },
+      { title: "Start Linux", body: "Download the regular installation ISO of your distribution; for RHEL, AlmaLinux and Rocky Linux take the “minimal” or “DVD” one. Insert both ISOs into two drives of the VM and boot from the large one. Ubuntu asks once whether to go ahead, type yes. Other messages sometimes push the question away, press Enter to see it again. The others ask nothing. The disk is erased.", guide: "unattended", way: "auto" },
+      { title: "Sign in", body: "After the restart the machine downloads StreamCow, which takes a few minutes. The address and the password for the user admin then appear on the screen and in this file:", code: "sudo cat /root/streamcow-install.log", way: "auto" },
+      { title: "Back up and restore", body: "The first command writes database, settings, keys and certificates into one file, and recordings too with --with-recordings. Copy it to another device. The second command brings it back, also on a new machine without StreamCow.", code: backupLines, way: "auto" },
+      { title: "Compose file", body: "It is filled in and ready. Copy it, or save it as compose.yaml.", slot: "compose", way: "compose" },
+      { title: "File with the keys", body: "Your browser has just created them at random, and they are not stored anywhere. Keep them safe: without them, the database and your logins cannot be read.", slot: "env", way: "compose" },
+      { title: "Start the containers", body: "The commands create the folders and open the files in the nano editor. Paste the copied text, save with Ctrl+O and Enter, and close with Ctrl+X. Docker or Podman with Compose must already be installed. In Portainer or Dockge, paste the Compose file as a new stack. For that, choose “Directly in the Compose file” above and only create the folders with the commands.", slot: "start", guide: "compose", way: "compose" },
+      { title: "Sign in", body: "After a minute or two, open https://<server>:8443, or your own port for the admin area. There you create the first user. Do it right away, because until then anyone on the network can. The warning about the self-signed certificate is normal.", way: "compose" },
+      { title: "Update", body: "Fetches the latest images and restarts the containers. Your data stays.", slot: "update", way: "compose" },
+      { title: "Back up", body: "Afterwards everything except the recordings is in the folder backup next to the Compose file. Copy it to another device and keep it protected, because it contains your keys.", slot: "backup", way: "compose" },
+      { title: "Restore", body: "On the same or a new machine: put the folder backup into the folder of the Compose file and run the commands. They replace existing StreamCow data. If the machine has a new address, enter it afterwards under Settings > Access.", slot: "restore", way: "compose" },
     ],
     builder: {
       soon: "StreamCow has not been released yet.",
       locked: "Available once released",
+      guides: { proxmox: "Guide for Proxmox with pictures", compose: "Detailed guide for Docker Compose", unattended: "Detailed guide for the unattended installation", install: "All options and supported systems" },
       ways: {
         label: "How do you want to run StreamCow?",
         linux: {
@@ -1720,6 +1736,14 @@ const en: LandingContent = {
           title: "As a Proxmox container",
           body: "One command in the Proxmox shell, with your details",
         },
+        auto: {
+          title: "Linux that installs itself",
+          body: "Unattended: Ubuntu, Debian, RHEL and relatives",
+        },
+        compose: {
+          title: "As a Compose file",
+          body: "Filled in and ready, also for Portainer",
+        },
       },
       template: { x86: "Intel/AMD", arm: "ARM" },
       lxc: {
@@ -1727,6 +1751,45 @@ const en: LandingContent = {
         disk: "Disk in GB, more for recordings",
         keys: "SSH keys for the user root",
         noKey: "Without a key there is no SSH access. You can still get into the container with pct enter on the Proxmox host.",
+      },
+      engine: "Container engine",
+      engines: { docker: "Docker", podman: "Podman" },
+      providers: "Set up right away, no account needed",
+      providersHint: "After the first start StreamCow adds these providers, loads their channels and fills the guide. Some content only plays in the provider’s country.",
+      setup: {
+        needs: "The machine needs 2 cores, 4 GB RAM and a disk of at least 20 GB, more for recordings. All disks in it are erased.",
+        system: "System",
+        systems: {
+          ubuntu: "Ubuntu Server (22.04, 24.04, 26.04)",
+          rhel: "RHEL, AlmaLinux, Rocky Linux (9, 10)",
+          cloud: "Rented server or cloud image (also Debian)",
+        },
+        keyboard: "Keyboard",
+        keyboards: { us: "English (US)", gb: "English (UK)", de: "German", at: "German (Austria)", ch: "German (Switzerland)", es: "Spanish" },
+        user: "User name",
+        password: "Password",
+        passwordHint: "Leave empty if you only use the SSH key.",
+        keys: "SSH keys for this user",
+        noKey: "Without a key you sign in over SSH with the password.",
+        download: "Save the small ISO",
+        about: "A password is readable in the file. Change it after your first login with the command passwd.",
+      },
+      compose: {
+        needs: "Everything is filled in. Only the address of your server is missing.",
+        hostHint: "Domain or IP address, as you enter it in the browser.",
+        dir: "Folder for the Compose file",
+        storage: "Data",
+        volumes: "In volumes managed by Docker or Podman",
+        folder: "In a folder of your own",
+        data: "Folder for the data",
+        recordings: "Separate folder for recordings (optional)",
+        recordingsHint: "For example on a large disk. Leave empty to keep them with the other data.",
+        secrets: "Keys",
+        file: "In a file of their own",
+        inline: "Directly in the Compose file",
+        envFile: "File with the keys (env)",
+        renew: "Create new keys",
+        download: "Save as a file",
       },
       host: "Server address",
       hostHint: "Domain or IP address. Leave empty to detect the IP address.",
@@ -1750,6 +1813,11 @@ const en: LandingContent = {
         twice: "This port is used twice.",
         reserved: "StreamCow needs this port internally.",
         disk: "The disk needs at least 20 GB.",
+        needHost: "Please enter the address of your server. Until then you see an example here.",
+        path: "Please enter a full path to a folder of its own, for example /opt/streamcow. Letters, digits, dots, hyphens and underscores are allowed.",
+        user: "The user name starts with a lowercase letter and may contain lowercase letters, digits, hyphens and underscores. Names such as root or admin are not possible.",
+        password: "The password needs 8 to 64 characters, without spaces, accented letters, quotation marks or \\.",
+        access: "Please enter a password or an SSH key, otherwise you cannot get into the machine.",
       },
       local: "What you enter stays in your browser.",
       source: "View the script",

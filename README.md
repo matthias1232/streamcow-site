@@ -19,10 +19,11 @@ JavaScript bleibt alles lesbar; die Aufnahmen startet man dann selbst.
 | `src/stats.ts` | Banner und Seitenstatistik (Umami Cloud) |
 | `src/content/platforms.ts` | Geräte und Systeme mit Stufe, einzeln abschaltbar; speist alle Stellen der Seite |
 | `src/content/media.ts` | welche Fassung (noch) Aufnahmen einer anderen Sprache zeigt |
+| `src/recipes.ts` | Compose-Datei mit ihren Befehlen, Autoinstall, Kickstart und cloud-init; baut das kleine ISO |
 | `src/sections.ts` | rendert die Abschnitte beim Build zu HTML |
 | `src/style.css` | Gestaltung, hell und dunkel |
 | `plugins/landing.ts` | Kopfdaten, strukturierte Daten, Themenseiten (aus `guide.html`), Sitemap, robots.txt, CSS in die Seite |
-| `public/img/` | Bilder (KI-generiert); `s-<Sprache>-<Name>.webp` sind echte Bildschirmfotos |
+| `public/img/` | Bilder (KI-generiert); `s-<Sprache>-<Name>.webp` sind echte Bildschirmfotos, mit `p-` am Anfang des Namens aus einem leeren Proxmox VE |
 | `public/video/` | echte Aufnahmen aus Kodi je Sprache (H.264, stumm) mit Standbild |
 | `scripts/aufnahmen/` | nimmt Bildschirmfotos und Videos aus einem Demo-Kodi neu auf |
 | `src/fonts/` | Bricolage Grotesque und Figtree (SIL OFL, Lizenztexte liegen bei) |
@@ -96,7 +97,7 @@ es würde ohne Zustimmung laden.
 - Zur Veröffentlichung nur `released` in `src/content/release.ts` auf `true` stellen. Ansehen geht vorher mit
   `RELEASED=1 npm run build`. Vorher müssen das Repo `streamcow` und das Image
   `ghcr.io/matthias1232/streamcow` öffentlich sein, sonst laufen Links und Befehl ins Leere.
-- Bis dahin sind beide Installationswege sichtbar und ausfüllbar, aber Kopieren und Download gesperrt.
+- Bis dahin sind alle Installationswege sichtbar und ausfüllbar, aber Kopieren und Download gesperrt.
 - Der Download der fertigen VM hat den eigenen Schalter `isoReady` (Vorschau: `RELEASED=1 ISO=1`, mit `ISO_BASE=/iso`
   kommen die Dateien aus dem Ordner `iso/` neben der Seite; nur intern anbieten). Vorher müssen die Dateien im Release
   `images` liegen, siehe `coreos/README.md` im Repo `streamcow`. Ohne den Schalter blendet die

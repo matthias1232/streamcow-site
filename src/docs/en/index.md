@@ -11,7 +11,7 @@ StreamCow runs on your own server and turns streaming subscriptions, playlists a
 
 ## The quickest way to a picture
 
-1. [Install the server](doc:install): one command on a Linux machine, a ready-made VM or a Proxmox container.
+1. [Install the server](doc:install): one command on a Linux machine, a ready-made VM, a [Proxmox container](doc:proxmox) or a [Compose file](doc:compose).
 2. [Sign in and add your first source](doc:start), for example a TV subscription or an M3U list.
 3. [Connect Kodi](doc:kodi) or simply [watch in the browser](doc:browser).
 

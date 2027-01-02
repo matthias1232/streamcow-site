@@ -13,7 +13,7 @@ sudo -i
 cd /opt/streamcow
 ```
 
-Nutzt du Podman, ersetze `docker compose` durch `podman-compose` und `docker` durch `podman`.
+Nutzt du Podman, ersetze `docker compose` durch `podman-compose` und `docker` durch `podman`. Hast du die Container mit einer eigenen [Compose-Datei](doc:compose) gestartet, gelten die Befehle dort.
 
 ## Aktualisieren
 
@@ -28,50 +28,51 @@ Hast du einen eigenen Ordner gewählt, gib ihn mit `--dir` wieder an. Die [ferti
 
 ## Backup
 
-Drei Dinge gehören in ein Backup:
+Ein Befehl schreibt alles Wichtige in eine Datei:
 
-| Was | Warum |
-|---|---|
-| `.env` | enthält den Schlüssel, ohne den die gespeicherten Zugangsdaten nicht lesbar sind |
-| Datenbank | Provider, Sender, Nutzer, Einstellungen, Timer |
-| Volumes | Zertifikate, Telerising, easyEPG, Logos und Aufnahmen |
-
-```bash
-mkdir -p /root/streamcow-backup
-cp -p .env docker-compose*.yml /root/streamcow-backup/
-docker compose exec -T db pg_dump -U streamcow -h 127.0.0.1 -p 5433 streamcow > /root/streamcow-backup/streamcow.sql
-for v in front caddy telerising easyepg; do
-  docker run --rm -v streamcow_$v:/v:ro -v /root/streamcow-backup:/b alpine tar czf /b/$v.tgz -C /v .
-done
+```installer
+--backup /root/streamcow.tar.gz
 ```
 
-Das Volume `streamcow_data` enthält auch die Aufnahmen und kann sehr groß sein. Sichere es bei Bedarf genauso.
+Darin stehen Datenbank, Einstellungen, Schlüssel, Zertifikate, Telerising und easyEPG. StreamCow läuft dabei weiter. Aufnahmen können sehr groß sein und fehlen deshalb, mit `--with-recordings` kommen sie dazu. Nennst du statt einer Datei einen vorhandenen Ordner, bekommt die Datei dort das Datum als Namen.
 
-> [!WARNING] Das Backup enthält Schlüssel und Zugangsdaten. Bewahre es geschützt auf, möglichst auf einem anderen Gerät.
+> [!WARNING] Die Datei enthält Schlüssel und Zugangsdaten. Bewahre sie geschützt auf, möglichst auf einem anderen Gerät.
+
+### In der fertigen VM und im Proxmox-Container
+
+Unter Proxmox sicherst du am einfachsten die ganze [VM oder den Container](doc:proxmox#sichern-und-wiederherstellen). Sonst liegt das Skript schon bereit:
+
+```bash
+sudo sh /var/lib/streamcow-install.sh --backup /root/streamcow.tar.gz
+```
+
+### Jede Nacht von selbst
+
+```bash
+mkdir -p /root/sicherung
+echo '15 4 * * * root sh /root/streamcow-install.sh --backup /root/sicherung && find /root/sicherung -name "streamcow-*.tar.gz" -mtime +14 -delete' > /etc/cron.d/streamcow
+curl -fsSL https://github.com/matthias1232/streamcow/releases/download/install/install.sh -o /root/streamcow-install.sh
+```
+
+Das sichert um 4:15 Uhr und löscht Sicherungen nach 14 Tagen. Kopiere den Ordner regelmäßig auf ein anderes Gerät. Minimale Systeme haben kein cron, installiere dort das Paket `cron` oder `cronie`.
 
 ## Wiederherstellen und umziehen
 
-1. Installiere StreamCow auf dem neuen Server ganz normal.
-2. Übernimm aus der alten `.env` die Zeile `STREAMCOW_SECRET_KEY` in die neue. Lass `STREAMCOW_DB_PASSWORD` unverändert.
-3. Spiele die Datenbank zurück:
+Kopiere die Datei auf den Rechner. Auf einem neuen ohne StreamCow installiert dieser Befehl alles und spielt die Sicherung ein:
 
-```bash
-docker compose stop app front addons
-docker compose exec -T db dropdb -U streamcow -h 127.0.0.1 -p 5433 streamcow
-docker compose exec -T db createdb -U streamcow -h 127.0.0.1 -p 5433 streamcow
-docker compose exec -T db psql -q -U streamcow -h 127.0.0.1 -p 5433 streamcow < /root/streamcow-backup/streamcow.sql
+```installer
+--restore /root/streamcow.tar.gz
 ```
 
-4. Spiele die Volumes zurück und starte alles:
+Läuft dort schon StreamCow, ersetzt die Sicherung dessen Daten nur mit `--overwrite`:
 
-```bash
-for v in front caddy telerising easyepg; do
-  docker run --rm -v streamcow_$v:/v -v /root/streamcow-backup:/b alpine tar xzf /b/$v.tgz -C /v
-done
-docker compose up -d
+```installer
+--restore /root/streamcow.tar.gz --overwrite
 ```
 
-Behält der Server seine Adresse, bleiben alle Geräte gekoppelt. Mit dem Volume `front` kommen auch Hostname, Ports und Zertifikat vom alten Server mit. Danach gelten wieder deine alten Passwörter.
+Danach gelten wieder die Benutzer, Passwörter und Ports aus der Sicherung, und gekoppelte Geräte bleiben gekoppelt. Lief der alte Server unter einer IP-Adresse, übernimmt StreamCow die des neuen Rechners. Auf den Geräten trägst du sie dann ebenfalls neu ein. Ein Name wie `tv.example.org` bleibt, einen anderen gibst du mit `--host` an.
+
+Der Umzug geht auch von Docker zu Podman und von der fertigen VM auf ein gewöhnliches Linux.
 
 ## Wichtige Befehle
 

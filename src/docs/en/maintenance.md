@@ -13,7 +13,7 @@ sudo -i
 cd /opt/streamcow
 ```
 
-If you use Podman, replace `docker compose` with `podman-compose` and `docker` with `podman`.
+If you use Podman, replace `docker compose` with `podman-compose` and `docker` with `podman`. If you started the containers with a [Compose file](doc:compose) of your own, the commands there apply.
 
 ## Update
 
@@ -28,50 +28,51 @@ If you chose a folder of your own, pass it with `--dir` again. The [ready-made V
 
 ## Backup
 
-Three things belong in a backup:
+One command writes everything important into one file:
 
-| What | Why |
-|---|---|
-| `.env` | holds the key without which the stored logins cannot be read |
-| database | providers, channels, users, settings, timers |
-| volumes | certificates, Telerising, easyEPG, logos and recordings |
-
-```bash
-mkdir -p /root/streamcow-backup
-cp -p .env docker-compose*.yml /root/streamcow-backup/
-docker compose exec -T db pg_dump -U streamcow -h 127.0.0.1 -p 5433 streamcow > /root/streamcow-backup/streamcow.sql
-for v in front caddy telerising easyepg; do
-  docker run --rm -v streamcow_$v:/v:ro -v /root/streamcow-backup:/b alpine tar czf /b/$v.tgz -C /v .
-done
+```installer
+--backup /root/streamcow.tar.gz
 ```
 
-The volume `streamcow_data` also contains the recordings and can be very large. Back it up the same way if you need it.
+It holds the database, settings, keys, certificates, Telerising and easyEPG. StreamCow keeps running meanwhile. Recordings can be very large and are therefore left out; add `--with-recordings` to include them. If you name an existing folder instead of a file, the file gets the date as its name.
 
-> [!WARNING] The backup contains keys and logins. Store it safely, preferably on another device.
+> [!WARNING] The file contains keys and logins. Store it safely, preferably on another device.
+
+### In the ready-made VM and the Proxmox container
+
+On Proxmox the easiest way is to back up the whole [VM or container](doc:proxmox#back-up-and-restore). Otherwise the script is already there:
+
+```bash
+sudo sh /var/lib/streamcow-install.sh --backup /root/streamcow.tar.gz
+```
+
+### Every night by itself
+
+```bash
+mkdir -p /root/backup
+echo '15 4 * * * root sh /root/streamcow-install.sh --backup /root/backup && find /root/backup -name "streamcow-*.tar.gz" -mtime +14 -delete' > /etc/cron.d/streamcow
+curl -fsSL https://github.com/matthias1232/streamcow/releases/download/install/install.sh -o /root/streamcow-install.sh
+```
+
+This backs up at 4:15 and deletes backups after 14 days. Copy the folder to another device regularly. Minimal systems have no cron, install the package `cron` or `cronie` there.
 
 ## Restore or move
 
-1. Install StreamCow on the new server as usual.
-2. Copy the line `STREAMCOW_SECRET_KEY` from the old `.env` into the new one. Leave `STREAMCOW_DB_PASSWORD` as it is.
-3. Restore the database:
+Copy the file to the machine. On a new one without StreamCow, this command installs everything and loads the backup:
 
-```bash
-docker compose stop app front addons
-docker compose exec -T db dropdb -U streamcow -h 127.0.0.1 -p 5433 streamcow
-docker compose exec -T db createdb -U streamcow -h 127.0.0.1 -p 5433 streamcow
-docker compose exec -T db psql -q -U streamcow -h 127.0.0.1 -p 5433 streamcow < /root/streamcow-backup/streamcow.sql
+```installer
+--restore /root/streamcow.tar.gz
 ```
 
-4. Restore the volumes and start everything:
+If StreamCow is already running there, the backup replaces its data only with `--overwrite`:
 
-```bash
-for v in front caddy telerising easyepg; do
-  docker run --rm -v streamcow_$v:/v -v /root/streamcow-backup:/b alpine tar xzf /b/$v.tgz -C /v
-done
-docker compose up -d
+```installer
+--restore /root/streamcow.tar.gz --overwrite
 ```
 
-If the server keeps its address, all devices stay paired. The `front` volume also brings host name, ports and certificate from the old server. Your old passwords apply again afterwards.
+Afterwards the users, passwords and ports from the backup apply again, and paired devices stay paired. If the old server used an IP address, StreamCow takes the one of the new machine. You then enter it on your devices as well. A name such as `tv.example.org` stays, use `--host` to set a different one.
+
+You can also move from Docker to Podman, or from the ready-made VM to an ordinary Linux.
 
 ## Useful commands
 

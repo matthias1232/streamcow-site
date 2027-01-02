@@ -1,5 +1,6 @@
 import { isoReady, released, umamiId } from "./release";
 import { ifLikely, platformNames, usedOn } from "./platforms";
+import { backupLines, vmBackupLines } from "../installer";
 import type { LandingContent } from "./types";
 
 const es: LandingContent = {
@@ -971,7 +972,7 @@ const es: LandingContent = {
     title: released
       ? "En antena en tres pasos."
       : "Así de fácil será la instalación.",
-    lead: "Hay tres opciones: un comando en un equipo Linux con Docker o Podman, una máquina virtual lista o un contenedor listo para Proxmox. La máquina y el contenedor se configuran solos. Todas existen para Intel/AMD y ARM, de 64 bits.",
+    lead: "Hay cinco opciones: un comando en un equipo Linux, una máquina virtual lista, un contenedor listo para Proxmox, un Linux que se instala solo junto con StreamCow o un archivo Compose con tus datos. Todas existen para Intel/AMD y ARM, de 64 bits.",
     status: released
       ? "Telerising, easyEPG, la base de datos y HTTPS vienen siempre incluidos."
       : "Aquí ya puedes verlo y rellenarlo todo. Instalar y descargar será posible cuando se publique.",
@@ -979,21 +980,36 @@ const es: LandingContent = {
     server: [
       { title: "Descarga la ISO", body: "La ISO ya incluye Fedora CoreOS y StreamCow y ocupa unos 1,6 GB. También funciona tal cual, con la dirección que asigne tu router (DHCP), la hora de Berlín y sin acceso por SSH. Si te sirve así, salta los dos pasos siguientes.", slot: "original", way: "vm" },
       { title: "Introduce tus datos", body: "Los valores por defecto sirven en la mayoría de los casos. Cambia solo lo que sea distinto en el tuyo.", slot: "form" },
-      { title: "Pégalo en el servidor", body: "Descarga StreamCow y lo inicia junto con Telerising y easyEPG. Tarda unos minutos. Docker con Docker Compose, o Podman con podman-compose, ya tiene que estar instalado. Si ya eres root, quita sudo.", slot: "command", way: "linux" },
+      { title: "Pégalo en el servidor", body: "Descarga StreamCow y lo inicia junto con Telerising y easyEPG. Tarda unos minutos. Si falta Docker o Podman, el comando también lo instala: en Ubuntu desde la 22.04, Debian desde la 12 y RHEL, AlmaLinux y Rocky Linux 9 y 10. Si ya eres root, quita sudo.", slot: "command", guide: "install", way: "linux" },
       { title: "Inicia sesión", body: "Al final, la terminal muestra la dirección y la contraseña del usuario admin. Solo se muestra una vez. El aviso del certificado autofirmado es normal la primera vez.", way: "linux" },
       { title: "Actualizar más adelante", body: "Ejecuta otra vez el mismo comando. Los datos, las cuentas y los ajustes se conservan, y llegan las nuevas versiones de Telerising y easyEPG.", way: "linux" },
+      { title: "Copia de seguridad y restauración", body: "El primer comando guarda la base de datos, los ajustes, las claves y los certificados en un archivo; con --with-recordings, también las grabaciones. Cópialo a otro dispositivo. El segundo lo restaura, también en un equipo nuevo sin StreamCow.", code: backupLines, way: "linux" },
       { title: "Escribe tus datos en la ISO", body: "Elige la ISO que has descargado. Tu navegador añade tus datos y la guarda como archivo nuevo. No se transmite nada.", slot: "iso", way: "vm" },
-      { title: "Inicia la máquina virtual", body: "Inserta la ISO y enciéndela. La máquina se instala en su disco e inicia StreamCow. Todo lo necesario está en la ISO, no hace falta internet. La ISO puede quedarse puesta. El disco se borra; si ya contiene datos, pregunta antes.", way: "vm" },
+      { title: "Inicia la máquina virtual", body: "Inserta la ISO y enciéndela. La máquina se instala en su disco e inicia StreamCow. Todo lo necesario está en la ISO, no hace falta internet. La ISO puede quedarse puesta. El disco se borra; si ya contiene datos, pregunta antes.", guide: "proxmox", way: "vm" },
       { title: "Inicia sesión", body: "La pantalla de la máquina virtual muestra la dirección y la contraseña del usuario admin. Se crea allí y no está en la ISO.", way: "vm" },
       { title: "Se actualiza sola", body: "Si la máquina tiene internet, justo después de instalarse descarga las últimas versiones de StreamCow y Fedora CoreOS. Después lo comprueba cada noche. Para actualizarse se reinicia; si hay una grabación en curso, espera.", way: "vm" },
-      { title: "Pégalo en la shell de Proxmox", body: "En Proxmox pulsa tu nodo a la izquierda, abre «Shell» y pega el comando. Descarga la plantilla (cerca de 1 GB), crea el contenedor con tus datos y lo inicia.", slot: "proxmox", way: "lxc" },
+      { title: "Copia de seguridad y restauración", body: "En Proxmox guardas la máquina completa en «Respaldo» y la restauras allí mismo. Sin Proxmox se hace por SSH: el primer comando guarda todo lo importante en un archivo y el segundo lo restaura, también en una máquina nueva.", code: vmBackupLines, way: "vm" },
+      { title: "Pégalo en la shell de Proxmox", body: "En Proxmox pulsa tu nodo a la izquierda, abre «Shell» y pega el comando. Descarga la plantilla (cerca de 1 GB), crea el contenedor con tus datos y lo inicia.", slot: "proxmox", guide: "proxmox", way: "lxc" },
       { title: "Inicia sesión", body: "A los pocos minutos, la shell muestra la dirección y la contraseña del usuario admin. La consola del contenedor también las muestra.", way: "lxc" },
       { title: "Se actualiza solo", body: "En el contenedor funciona Fedora CoreOS. Si tiene internet, justo después de configurarse descarga las últimas versiones de StreamCow y CoreOS, y después lo comprueba cada noche. Para actualizarse se reinicia, nunca durante una grabación. Si una versión nueva no funciona, vuelve a la anterior.", way: "lxc" },
-      { title: "¿Prefieres no usar la shell?", body: "Carga la plantilla en Proxmox, en las plantillas CT, con «Descargar desde URL» (Download from URL) y pulsa después «Crear CT». Van bien 32 GB de disco, 2 núcleos y 4096 MB de memoria; deja marcados el modo sin privilegios (Unprivileged) y Nesting. El nombre y la red los eliges allí. Los puertos y el certificado tienen entonces los valores por defecto. El certificado de Let's Encrypt lo pides después en la administración.", slot: "template", way: "lxc" },
+      { title: "Copia de seguridad y restauración", body: "En Proxmox elige el contenedor, después «Respaldo» y «Respaldar ahora». La copia lo contiene todo, también las grabaciones. Para restaurarla, apaga el contenedor y pulsa «Restaurar» en el mismo sitio.", way: "lxc" },
+      { title: "¿Prefieres no usar la shell?", body: "Carga la plantilla en Proxmox, en «Plantillas de CT», con «Descargar desde URL» y pulsa después «Crear CT». Van bien 32 GB de disco, 2 núcleos y 4096 MB de memoria; deja marcados el modo sin privilegios y «Anidando» (nesting). El nombre y la red los eliges allí. Los puertos y el certificado tienen entonces los valores por defecto. El certificado de Let's Encrypt lo pides después en la administración.", slot: "template", way: "lxc" },
+      { title: "El archivo para la instalación", body: "Contiene todas las respuestas que el instalador te pediría y configura StreamCow en el primer arranque. Guárdalo como una ISO pequeña. Para un servidor alquilado, copia el texto en el campo «User data» o «Cloud-init» de tu proveedor.", slot: "setup", way: "auto" },
+      { title: "Inicia Linux", body: "Descarga la ISO de instalación normal de tu distribución; en RHEL, AlmaLinux y Rocky Linux, la versión «minimal» o «DVD». Inserta las dos ISO en dos unidades de la máquina virtual y arranca desde la grande. Ubuntu pregunta una vez si debe empezar: escribe yes. A veces otros mensajes tapan la pregunta: pulsa Enter para verla de nuevo. Los demás no preguntan nada. El disco se borra.", guide: "unattended", way: "auto" },
+      { title: "Inicia sesión", body: "Tras reiniciarse, el equipo descarga StreamCow, tarda unos minutos. Después, la dirección y la contraseña del usuario admin aparecen en la pantalla y en este archivo:", code: "sudo cat /root/streamcow-install.log", way: "auto" },
+      { title: "Copia de seguridad y restauración", body: "El primer comando guarda la base de datos, los ajustes, las claves y los certificados en un archivo; con --with-recordings, también las grabaciones. Cópialo a otro dispositivo. El segundo lo restaura, también en un equipo nuevo sin StreamCow.", code: backupLines, way: "auto" },
+      { title: "Archivo Compose", body: "Ya está relleno. Cópialo o guárdalo como compose.yaml.", slot: "compose", way: "compose" },
+      { title: "Archivo con las claves", body: "Tu navegador las acaba de crear al azar y no se guardan en ningún sitio. Consérvalas bien: sin ellas no se pueden leer la base de datos ni tus accesos.", slot: "env", way: "compose" },
+      { title: "Inicia los contenedores", body: "Los comandos crean las carpetas y abren los archivos en el editor nano. Pega el texto copiado, guarda con Ctrl+O y Enter y cierra con Ctrl+X. Docker o Podman con Compose ya tiene que estar instalado. En Portainer o Dockge, pega el archivo Compose como un stack nuevo. Para eso elige arriba «Directamente en el archivo Compose» y crea con los comandos solo las carpetas.", slot: "start", guide: "compose", way: "compose" },
+      { title: "Inicia sesión", body: "Al cabo de uno o dos minutos abre https://<server>:8443, o tu propio puerto de administración. Allí creas el primer usuario. Hazlo enseguida, porque hasta entonces puede hacerlo cualquiera de la red. El aviso del certificado autofirmado es normal.", way: "compose" },
+      { title: "Actualizar", body: "Descarga las imágenes más recientes y reinicia los contenedores. Los datos se conservan.", slot: "update", way: "compose" },
+      { title: "Copia de seguridad", body: "Después está todo, salvo las grabaciones, en la carpeta backup junto al archivo Compose. Cópiala a otro dispositivo y guárdala protegida, porque contiene tus claves.", slot: "backup", way: "compose" },
+      { title: "Restaurar", body: "En el mismo equipo o en uno nuevo: pon la carpeta backup en la carpeta del archivo Compose y ejecuta los comandos. Sustituyen los datos de StreamCow que haya. Si el equipo tiene otra dirección, indícala después en los ajustes de acceso (Settings > Access).", slot: "restore", way: "compose" },
     ],
     builder: {
       soon: "StreamCow todavía no se ha publicado.",
       locked: "Disponible tras la publicación",
+      guides: { proxmox: "Guía para Proxmox con imágenes", compose: "Guía detallada de Docker Compose", unattended: "Guía detallada de la instalación desatendida", install: "Todas las opciones y sistemas compatibles" },
       ways: {
         label: "¿Cómo quieres usar StreamCow?",
         linux: {
@@ -1008,6 +1024,14 @@ const es: LandingContent = {
           title: "Como contenedor de Proxmox",
           body: "Un comando en la shell de Proxmox, con tus datos",
         },
+        auto: {
+          title: "Un Linux que se instala solo",
+          body: "Desatendido: Ubuntu, Debian, RHEL y derivados",
+        },
+        compose: {
+          title: "Como archivo Compose",
+          body: "Ya relleno, también para Portainer",
+        },
       },
       template: { x86: "Intel/AMD", arm: "ARM" },
       lxc: {
@@ -1015,6 +1039,45 @@ const es: LandingContent = {
         disk: "Disco en GB, más si vas a grabar",
         keys: "Claves SSH para el usuario root",
         noKey: "Sin clave no hay acceso por SSH. Aun así puedes entrar en el contenedor con pct enter en el servidor Proxmox.",
+      },
+      engine: "Servicio de contenedores",
+      engines: { docker: "Docker", podman: "Podman" },
+      providers: "Configurar ya, sin cuenta",
+      providersHint: "Tras el primer arranque, StreamCow añade estos proveedores, carga sus canales y rellena la guía. Algunos contenidos solo se ven en el país del proveedor.",
+      setup: {
+        needs: "El equipo necesita 2 núcleos, 4 GB de RAM y un disco de al menos 20 GB, más si vas a grabar. Se borran todos sus discos.",
+        system: "Sistema",
+        systems: {
+          ubuntu: "Ubuntu Server (22.04, 24.04, 26.04)",
+          rhel: "RHEL, AlmaLinux, Rocky Linux (9, 10)",
+          cloud: "Servidor alquilado o imagen cloud (también Debian)",
+        },
+        keyboard: "Teclado",
+        keyboards: { es: "Español", us: "Inglés (EE. UU.)", gb: "Inglés (Reino Unido)", de: "Alemán", at: "Alemán (Austria)", ch: "Alemán (Suiza)" },
+        user: "Nombre de usuario",
+        password: "Contraseña",
+        passwordHint: "Déjala vacía si solo usas la clave SSH.",
+        keys: "Claves SSH para este usuario",
+        noKey: "Sin clave entras por SSH con la contraseña.",
+        download: "Guardar la ISO pequeña",
+        about: "La contraseña se puede leer en el archivo. Cámbiala tras el primer acceso con el comando passwd.",
+      },
+      compose: {
+        needs: "Todo está relleno. Solo falta la dirección de tu servidor.",
+        hostHint: "Dominio o dirección IP, tal como la escribes en el navegador.",
+        dir: "Carpeta del archivo Compose",
+        storage: "Datos",
+        volumes: "En volúmenes que gestiona Docker o Podman",
+        folder: "En una carpeta propia",
+        data: "Carpeta de los datos",
+        recordings: "Carpeta aparte para grabaciones (opcional)",
+        recordingsHint: "Por ejemplo en un disco grande. Déjala vacía para guardarlas con los demás datos.",
+        secrets: "Claves",
+        file: "En un archivo aparte",
+        inline: "Directamente en el archivo Compose",
+        envFile: "Archivo con las claves (env)",
+        renew: "Crear claves nuevas",
+        download: "Guardar como archivo",
       },
       host: "Dirección del servidor",
       hostHint: "Dominio o dirección IP. Si lo dejas vacío, se detecta la dirección IP.",
@@ -1038,6 +1101,11 @@ const es: LandingContent = {
         twice: "Este puerto está repetido.",
         reserved: "StreamCow necesita este puerto internamente.",
         disk: "El disco necesita al menos 20 GB.",
+        needHost: "Falta la dirección de tu servidor. Hasta entonces aquí se ve un ejemplo.",
+        path: "Introduce la ruta completa de una carpeta propia, por ejemplo /opt/streamcow. Se permiten letras, cifras, puntos, guiones y guiones bajos.",
+        user: "El nombre de usuario empieza por una letra minúscula. Se permiten minúsculas, cifras, guiones y guiones bajos. Nombres como root o admin no valen.",
+        password: "La contraseña necesita entre 8 y 64 caracteres, sin espacios, acentos, comillas ni \\.",
+        access: "Introduce una contraseña o una clave SSH; si no, no podrás entrar en el equipo.",
       },
       local: "Lo que escribes se queda en tu navegador.",
       source: "Ver el script",

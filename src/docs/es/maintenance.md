@@ -13,7 +13,7 @@ sudo -i
 cd /opt/streamcow
 ```
 
-Si usas Podman, cambia `docker compose` por `podman-compose` y `docker` por `podman`.
+Si usas Podman, cambia `docker compose` por `podman-compose` y `docker` por `podman`. Si iniciaste los contenedores con un [archivo Compose](doc:compose) propio, valen los comandos de ese capítulo.
 
 ## Actualizar
 
@@ -28,50 +28,51 @@ Si elegiste otra carpeta, indícala de nuevo con `--dir`. La [máquina virtual y
 
 ## Copia de seguridad
 
-Una copia debe incluir tres cosas:
+Un comando guarda todo lo importante en un archivo:
 
-| Qué | Por qué |
-|---|---|
-| `.env` | contiene la clave sin la que no se pueden leer los datos de acceso guardados |
-| Base de datos | proveedores, canales, usuarios, ajustes y grabaciones programadas |
-| Volúmenes | certificados, Telerising, easyEPG, logotipos y grabaciones |
-
-```bash
-mkdir -p /root/streamcow-backup
-cp -p .env docker-compose*.yml /root/streamcow-backup/
-docker compose exec -T db pg_dump -U streamcow -h 127.0.0.1 -p 5433 streamcow > /root/streamcow-backup/streamcow.sql
-for v in front caddy telerising easyepg; do
-  docker run --rm -v streamcow_$v:/v:ro -v /root/streamcow-backup:/b alpine tar czf /b/$v.tgz -C /v .
-done
+```installer
+--backup /root/streamcow.tar.gz
 ```
 
-El volumen `streamcow_data` contiene además las grabaciones y puede ser muy grande. Si lo necesitas, guárdalo de la misma forma.
+Contiene la base de datos, los ajustes, las claves, los certificados, Telerising y easyEPG. Mientras tanto, StreamCow sigue funcionando. Las grabaciones pueden ser muy grandes y por eso no se incluyen; con `--with-recordings` se añaden. Si en lugar de un archivo indicas una carpeta que ya existe, el archivo lleva la fecha como nombre.
 
-> [!WARNING] La copia contiene claves y datos de acceso. Guárdala protegida, mejor en otro equipo.
+> [!WARNING] El archivo contiene claves y datos de acceso. Guárdalo protegido, mejor en otro equipo.
+
+### En la máquina virtual y el contenedor de Proxmox
+
+En Proxmox, lo más fácil es guardar la [máquina o el contenedor entero](doc:proxmox#copia-de-seguridad-y-restauracion). Si no, el script ya está ahí:
+
+```bash
+sudo sh /var/lib/streamcow-install.sh --backup /root/streamcow.tar.gz
+```
+
+### Cada noche, sin hacer nada
+
+```bash
+mkdir -p /root/copias
+echo '15 4 * * * root sh /root/streamcow-install.sh --backup /root/copias && find /root/copias -name "streamcow-*.tar.gz" -mtime +14 -delete' > /etc/cron.d/streamcow
+curl -fsSL https://github.com/matthias1232/streamcow/releases/download/install/install.sh -o /root/streamcow-install.sh
+```
+
+Hace una copia a las 4:15 y borra las de más de 14 días. Copia la carpeta con regularidad a otro equipo. Los sistemas mínimos no tienen cron: instala el paquete `cron` o `cronie`.
 
 ## Restaurar o trasladar
 
-1. Instala StreamCow en el servidor nuevo de la forma habitual.
-2. Copia la línea `STREAMCOW_SECRET_KEY` del `.env` antiguo al nuevo. No cambies `STREAMCOW_DB_PASSWORD`.
-3. Restaura la base de datos:
+Copia el archivo al equipo. En uno nuevo sin StreamCow, este comando lo instala todo y carga la copia:
 
-```bash
-docker compose stop app front addons
-docker compose exec -T db dropdb -U streamcow -h 127.0.0.1 -p 5433 streamcow
-docker compose exec -T db createdb -U streamcow -h 127.0.0.1 -p 5433 streamcow
-docker compose exec -T db psql -q -U streamcow -h 127.0.0.1 -p 5433 streamcow < /root/streamcow-backup/streamcow.sql
+```installer
+--restore /root/streamcow.tar.gz
 ```
 
-4. Restaura los volúmenes e inicia todo:
+Si StreamCow ya funciona ahí, la copia solo sustituye sus datos con `--overwrite`:
 
-```bash
-for v in front caddy telerising easyepg; do
-  docker run --rm -v streamcow_$v:/v -v /root/streamcow-backup:/b alpine tar xzf /b/$v.tgz -C /v
-done
-docker compose up -d
+```installer
+--restore /root/streamcow.tar.gz --overwrite
 ```
 
-Si el servidor mantiene su dirección, todos los dispositivos siguen vinculados. Con el volumen `front` se recuperan también el nombre, los puertos y el certificado del servidor antiguo. Después vuelven a valer tus contraseñas anteriores.
+Después vuelven a valer los usuarios, las contraseñas y los puertos de la copia, y los dispositivos siguen vinculados. Si el servidor antiguo usaba una dirección IP, StreamCow toma la del equipo nuevo. En ese caso, cámbiala también en los dispositivos. Un nombre como `tv.example.org` se mantiene; con `--host` indicas otro.
+
+También puedes pasar de Docker a Podman y de la máquina virtual a un Linux normal.
 
 ## Comandos útiles
 

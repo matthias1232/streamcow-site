@@ -2,6 +2,7 @@ import "./style.css";
 import { check, checkDisk, command, portNames, proxmoxCommand, serverArgs, type Choices } from "./installer";
 import { track } from "./stats";
 import type { VmOptions } from "./vm";
+import type { ComposeOptions, SetupOptions } from "./recipes";
 
 const root = document.documentElement;
 const KEY = "streamcow-theme";
@@ -70,6 +71,10 @@ if (builder && commandBox && commandText) {
   const isoButton = document.querySelector<HTMLButtonElement>("[data-iso]");
   let vm: typeof import("./vm") | undefined;
   let iso: File | undefined;
+  let recipes: typeof import("./recipes") | undefined;
+  let secrets: { db: string; key: string } | undefined;
+  const outs = [...document.querySelectorAll<HTMLElement>("[data-out]")];
+  const saves = [...document.querySelectorAll<HTMLButtonElement>("[data-save]")];
 
   const value = (name: string): string => String(new FormData(builder).get(name) ?? "").trim();
   const way = (): string => document.querySelector<HTMLInputElement>("[data-ways] :checked")?.value ?? "linux";
@@ -80,6 +85,24 @@ if (builder && commandBox && commandText) {
     tls: value("tls"),
     email: value("email"),
     ports: Object.fromEntries(portNames.map((n) => [n, value(n)])) as Choices["ports"],
+  });
+  const providers = (): string[] => new FormData(builder).getAll("providers").map(String);
+  const engine = (): "docker" | "podman" => (value("engine") === "podman" ? "podman" : "docker");
+  const composeOptions = (): ComposeOptions => ({
+    engine: engine(),
+    timezone: value("timezone"),
+    dir: value("dir").replace(/\/$/, ""),
+    data: value("storage") === "folder" ? value("data").replace(/\/$/, "") || "?" : "",
+    recordings: value("recordings").replace(/\/$/, ""),
+    envFile: value("secrets") === "inline" ? "" : value("envFile") || "?",
+  });
+  const setupOptions = (): SetupOptions => ({
+    ...vmOptions(),
+    system: value("system") as SetupOptions["system"],
+    engine: engine(),
+    keyboard: value("keyboard"),
+    user: value("user"),
+    password: value("password"),
   });
   const vmOptions = (): VmOptions => {
     const manual = value("network") === "fixed";
@@ -100,23 +123,59 @@ if (builder && commandBox && commandText) {
     if (extra) extra.hidden = c.tls !== "letsencrypt";
     if (fixed) fixed.hidden = value("network") !== "fixed";
     if (noKey) noKey.hidden = !!value("keys");
-    const wrong = (way() !== "linux" && vm?.checkVm(vmOptions())) || (way() === "lxc" && checkDisk(value("disk"))) || check(c);
+    const w = way();
+    const dataField = builder.querySelector<HTMLInputElement>("[name=data]");
+    if (dataField) dataField.disabled = value("storage") !== "folder";
+    const envField = builder.querySelector<HTMLInputElement>("[name=envFile]");
+    const inline = value("secrets") === "inline";
+    if (envField) (envField.closest("label") ?? envField).hidden = inline;
+    document.querySelectorAll<HTMLElement>("[data-env-step]").forEach((e) => (e.hidden = inline));
+    const wrong =
+      (["vm", "lxc", "auto"].includes(w) && vm?.checkVm(vmOptions())) ||
+      (w === "lxc" && checkDisk(value("disk"))) ||
+      check(c) ||
+      (w === "auto" && recipes?.checkSetup(setupOptions())) ||
+      (w === "compose" && recipes?.checkCompose(composeOptions(), c.host)) ||
+      null;
     builder.querySelectorAll<HTMLInputElement>("input, textarea").forEach((i) => i.setAttribute("aria-invalid", String(i.name === wrong?.field)));
     if (hint) {
       hint.hidden = !wrong;
       hint.textContent = wrong ? (problems[wrong.problem] ?? "") : "";
     }
     // Mit falschen Angaben gibt es nichts zu kopieren oder zu laden.
-    for (const box of [commandBox, proxmoxBox]) {
+    for (const box of [commandBox, proxmoxBox, ...outs]) {
       box?.classList.toggle("off", !!wrong);
       const copy = box?.querySelector<HTMLButtonElement>("[data-copy]");
       if (copy) copy.disabled = !!wrong;
     }
     if (isoButton) isoButton.disabled = !!wrong || !vm || !iso;
-    commandText.textContent = wrong ? "…" : command(c, root.lang, commandBox.dataset.command ?? "");
+    commandText.textContent = wrong ? "…" : command(c, root.lang, commandBox.dataset.command ?? "", providers(), engine());
     const proxmoxText = proxmoxBox?.querySelector("code");
     if (proxmoxBox && proxmoxText)
-      proxmoxText.textContent = wrong ? "…" : proxmoxCommand(c, { ...vmOptions(), disk: value("disk") }, root.lang, proxmoxBox.dataset.proxmox ?? "");
+      proxmoxText.textContent = wrong ? "…" : proxmoxCommand(c, { ...vmOptions(), disk: value("disk") }, root.lang, proxmoxBox.dataset.proxmox ?? "", providers());
+    const made = recipes ? outputs(wrong?.problem) : {};
+    for (const box of outs) {
+      const text = box.querySelector("code");
+      if (text && recipes) text.textContent = made[box.dataset.out ?? ""] ?? "…";
+    }
+    saves.forEach((b) => (b.disabled = !!wrong || !made[b.dataset.save ?? ""]));
+  };
+  /** Ohne Adresse zeigt die Compose-Datei ein Beispiel, kopieren lässt sie sich so nicht. */
+  const outputs = (problem?: string): Record<string, string> => {
+    if (!recipes || (problem && problem !== "needHost")) return {};
+    const c = choices();
+    if (way() === "auto") return { setup: recipes.setupFiles(c, setupOptions(), root.lang, providers()).files[0]?.[1] ?? "" };
+    if (way() !== "compose") return {};
+    const o = composeOptions();
+    secrets ??= recipes.newSecrets();
+    return {
+      compose: recipes.composeFile({ ...c, host: c.host || recipes.sampleHost }, o, secrets, providers()),
+      env: recipes.envText(secrets),
+      start: recipes.startCommands(o),
+      update: recipes.updateCommands(o),
+      backup: recipes.backupCommands(o),
+      restore: recipes.restoreCommands(o),
+    };
   };
   builder.addEventListener("input", update);
   builder.addEventListener("submit", (e) => e.preventDefault());
@@ -131,9 +190,35 @@ if (builder && commandBox && commandText) {
 
   document.querySelector("[data-ways]")?.addEventListener("change", async () => {
     update();
-    track({ vm: "Weg: fertige VM", lxc: "Weg: Proxmox-Container" }[way()] ?? "Weg: eigenes Linux");
-    if (way() === "linux" || vm) return;
-    vm = await import("./vm");
+    track({ vm: "Weg: fertige VM", lxc: "Weg: Proxmox-Container", auto: "Weg: Linux unbeaufsichtigt", compose: "Weg: Compose-Datei" }[way()] ?? "Weg: eigenes Linux");
+    if (way() === "linux") return;
+    if (way() === "auto" || way() === "compose") recipes ??= await import("./recipes");
+    if (way() !== "compose") vm ??= await import("./vm");
+    update();
+  });
+
+  const save = (data: BlobPart, name: string): void => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([data]));
+    link.download = name;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  };
+  saves.forEach((b) =>
+    b.addEventListener("click", () => {
+      if (!recipes) return;
+      if (b.dataset.save === "compose") {
+        save(outputs().compose ?? "", "compose.yaml");
+        track("Compose-Datei gespeichert");
+        return;
+      }
+      const { label, files } = recipes.setupFiles(choices(), setupOptions(), root.lang, providers());
+      save(recipes.smallIso(label, files), `${value("hostname")}-setup.iso`);
+      track("Setup-ISO gespeichert");
+    }),
+  );
+  document.querySelector("[data-renew]")?.addEventListener("click", () => {
+    secrets = undefined;
     update();
   });
 
@@ -177,7 +262,7 @@ if (builder && commandBox && commandText) {
       const options = vmOptions();
       try {
         const link = document.createElement("a");
-        link.href = URL.createObjectURL(await vm.buildIso(iso, options, serverArgs(choices(), root.lang)));
+        link.href = URL.createObjectURL(await vm.buildIso(iso, options, serverArgs(choices(), root.lang, providers())));
         // Nicht wie das Original: Sonst liegen zwei gleich benannte Dateien im Ordner.
         link.download = `${options.hostname}-ready.iso`;
         link.click();
@@ -204,6 +289,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
       await navigator.clipboard.writeText(code);
       if (b.closest("[data-command], [data-installer]")) track("Installationsbefehl kopiert");
       if (b.closest("[data-proxmox]")) track("Proxmox-Befehl kopiert");
+      if (b.closest("[data-out=compose]")) track("Compose-Datei kopiert");
       b.textContent = copiedLabel;
       b.classList.add("done");
       window.setTimeout(() => {

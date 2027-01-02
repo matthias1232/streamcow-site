@@ -247,7 +247,7 @@ try {
     const start = await tab({ viewport: { width: 1280, height: 900 } });
     await start.goto(new URL(docsHome, url).href);
     const docs = await start.$$eval(".docs-menu a", (l) => l.map((a) => a.getAttribute("href")));
-    assert.equal(docs.length, 21);
+    assert.equal(docs.length, 24);
     assert.equal(docs[0], docsHome);
     await start.click(".docs-text [data-zoom]");
     await start.waitForSelector("[data-zoom-dialog] img", { state: "visible" });
@@ -257,7 +257,7 @@ try {
     await start.click(".docs-menu summary");
     assert.ok(await start.isVisible(".docs-menu a[aria-current=page]"));
     await start.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-    await start.goto(new URL(docs[3], url).href);
+    await start.goto(new URL(docs[6], url).href);
     await start.click(".docs-text [data-copy]");
     assert.match(await start.evaluate(() => navigator.clipboard.readText()), /access-reset/);
     await start.close();
@@ -338,7 +338,7 @@ try {
       assert.equal(links, 0, "vor der Veröffentlichung keine Links aufs Repo");
       await visit.waitForSelector(".note-soon strong", { state: "visible" }); // Abschnitte werden erst beim Zeigen berechnet
       assert.equal(await visit.locator(".install-main button:not([disabled])").count(), 0, "nichts zu kopieren oder zu laden");
-      assert.equal(await visit.locator(".install-main .locked").count(), 5);
+      assert.equal(await visit.locator(".install-main .locked").count(), 7);
     }
     assert.equal(await shown(), base + (end && ` -s --${end}`));
     await visit.fill("[name=host]", "192.168.1.10");
@@ -429,7 +429,9 @@ try {
         assert.ok(await isoButton.isDisabled(), "abgebrochener Download");
         original.fill(7, 122880, 204800); // das veröffentlichte ISO bringt Vorgaben mit
         await choose(original, texts.chosen);
+        for (const key of ["orfon", "yalloch"]) await visit.check(`[name=providers][value=${key}]`);
         const [download] = await Promise.all([visit.waitForEvent("download"), isoButton.click()]);
+        for (const key of ["orfon", "yalloch"]) await visit.uncheck(`[name=providers][value=${key}]`);
         assert.equal(download.suggestedFilename(), "tv-ready.iso");
         assert.equal(await visit.textContent("[data-iso-status]"), texts.ready.replace("{name}", "tv-ready.iso"));
         const made = readFileSync(await download.path());
@@ -440,7 +442,7 @@ try {
         const target = /"path":"\/etc\/streamcow\/target\.ign"[^}]*?base64,([A-Za-z0-9+/=]+)/.exec(config)?.[1] ?? "";
         const setup = /"path":"\/etc\/streamcow\/setup\.env"[^}]*?base64,([A-Za-z0-9+/=]+)/.exec(config)?.[1] ?? "";
         assert.match(Buffer.from(target, "base64").toString(), /"path":"\/etc\/hostname"/);
-        assert.ok(Buffer.from(setup, "base64").toString().includes(`ARGUMENTE='--host tv.example.org --tls letsencrypt --admin-port 9443${end}'`));
+        assert.ok(Buffer.from(setup, "base64").toString().includes(`ARGUMENTE='--host tv.example.org --tls letsencrypt --admin-port 9443 --providers orfon,yalloch${end}'`));
         assert.ok(made.subarray(204800).equals(original.subarray(204800)), "Rest unverändert");
         assert.ok(!(await isoButton.isDisabled()), "noch einmal mit anderen Angaben");
       }
@@ -450,7 +452,7 @@ try {
       await visit.fill("[name=ntp]", "300.1.1.1"); // gibt es hier nicht, darf also nicht stören
       await visit.check("[data-ways] [value=lxc]");
       await visit.waitForSelector("[data-proxmox]", { state: "visible" });
-      assert.equal(await visit.locator(".install-main .install-steps > li:visible").count(), 5);
+      assert.equal(await visit.locator(".install-main .install-steps > li:visible").count(), 6);
       for (const [name, there] of [["ntp", false], ["disk", true], ["hostname", true], ["admin-port", true]]) assert.equal(await visit.isVisible(`[name=${name}]`), there, name);
       const script = await visit.getAttribute("[data-proxmox]", "data-proxmox");
       assert.equal(script, "https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.sh");
@@ -482,12 +484,91 @@ try {
         assert.equal(await box.locator("[data-copy]").count(), (await isoButton.count()) ? 1 : 0);
       }
     }
-    for (const width of [320, 768, 1280]) {
-      await visit.setViewportSize({ width, height: 800 });
-      assert.ok((await visit.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `Formular ${width}px: Überlauf`);
+    // Anbieter ohne Konto und Podman gelten für alle Wege
+    await visit.check("[data-ways] [value=linux]");
+    await visit.fill("[name=host]", "");
+    await visit.selectOption("[name=tls]", "selfsigned");
+    await visit.fill("[name=admin-port]", "8443");
+    for (const key of ["orfon", "yalloch"]) await visit.check(`[name=providers][value=${key}]`);
+    await visit.selectOption("[name=engine]", "podman");
+    assert.equal(await shown(), `${base} -s -- --providers orfon,yalloch --engine podman${end}`);
+
+    // Compose-Generator
+    const out = (name) => visit.textContent(`[data-out=${name}] code`);
+    await visit.check("[data-ways] [value=compose]");
+    await visit.waitForFunction(() => /[0-9a-f]{96}/.test(document.querySelector("[data-out=env] code").textContent));
+    assert.ok(await visit.isVisible("#builder-problem"), "Adresse fehlt noch");
+    assert.match(await out("compose"), /192\.168\.1\.10/, "Beispiel ohne Adresse");
+    if (open) assert.ok(await visit.isDisabled("[data-save=compose]"));
+    await visit.fill("[name=host]", "192.168.1.20");
+    await allowed("Compose");
+    const compose = await out("compose");
+    // Dieselben Einstellungen wie die Vorlage von install.sh, sonst fehlt nach einer Änderung dort etwas
+    const template = readFileSync(`${process.env.STREAMCOW ?? "../streamcow"}/docker-compose.yml`, "utf8");
+    const keys = [...template.matchAll(/^ {6}(STREAMCOW_[A-Z_]+|TZ):/gm)].map((m) => m[1]).filter((k) => !/ACME/.test(k));
+    const secret = await out("env");
+    for (const k of keys) assert.ok(compose.includes(`      ${k}: "`) || secret.includes(`${k}=`), `Compose-Datei ohne ${k}`);
+    for (const line of template.matchAll(/^ {4}(command|image: docker|.*"127\.0\.0\.1:).*$/gm)) assert.ok(compose.includes(line[0]), `Compose-Datei ohne ${line[0]}`);
+    assert.ok(compose.includes('STREAMCOW_PROVIDERS: "orfon,yalloch"') && compose.includes("- db:/var/lib/postgresql/data\n"));
+    assert.ok(!/[0-9a-f]{48}/.test(compose), "Schlüssel nur in der eigenen Datei");
+    assert.match(await out("start"), /podman-compose up -d/);
+    await visit.selectOption("[name=storage]", "folder");
+    await visit.fill("[name=recordings]", "/mnt/tv");
+    await visit.selectOption("[name=secrets]", "inline");
+    assert.ok(!(await visit.isVisible("[name=envFile]")) && !(await visit.isVisible("[data-out=env]")));
+    assert.match(await out("compose"), /- \/opt\/streamcow\/data\/db:\/var[\s\S]*- \/mnt\/tv:\/data\/dvr:z/);
+    assert.match(await out("compose"), /STREAMCOW_SECRET_KEY: "[0-9a-f]{96}"/);
+    for (const [name, bad, good] of [["dir", "/opt/a b", "/opt/tv"], ["data", "/etc", "/srv/tv"], ["recordings", "mnt", ""], ["dir", "/opt/../etc", "/opt/tv"]]) {
+      await visit.fill(`[name=${name}]`, bad);
+      assert.ok(await visit.isVisible("#builder-problem"), `${name}=${bad}`);
+      assert.equal(await out("compose"), "…");
+      await visit.fill(`[name=${name}]`, good);
+      await allowed(`${name}=${good}`);
     }
+    if (open) {
+      const [file] = await Promise.all([visit.waitForEvent("download"), visit.click("[data-save=compose]")]);
+      assert.equal(file.suggestedFilename(), "compose.yaml");
+      assert.equal(readFileSync(await file.path(), "utf8"), await out("compose"));
+    }
+
+    // Linux unbeaufsichtigt
+    await visit.check("[data-ways] [value=auto]");
+    await visit.waitForSelector("[name=system]", { state: "visible" });
+    await visit.fill("[name=host]", "");
+    await visit.fill("[name=hostname]", "tv");
+    await visit.waitForSelector("#builder-problem", { state: "visible" }); // ohne Passwort und Schlüssel käme niemand hinein
+    await visit.fill("[name=password]", "kurz");
+    assert.ok(await visit.isVisible("#builder-problem"));
+    await visit.fill("[name=password]", "probe-Passwort-1");
+    await allowed("Passwort");
+    for (const [system, start, label, name] of [["ubuntu", "#cloud-config\nautoinstall:", "CIDATA", "USER-DATA"], ["rhel", "# tv", "OEMDRV", "KS.CFG"], ["cloud", "#cloud-config\nhostname: tv", "CIDATA", "USER-DATA"]]) {
+      await visit.selectOption("[name=system]", system);
+      const text = await out("setup");
+      assert.ok(text.startsWith(start), `${system}: ${text.slice(0, 60)}`);
+      assert.ok(text.includes(`streamcow-install.sh --providers orfon,yalloch --engine podman${end}`) && text.includes("probe-Passwort-1"), system);
+      if (!open) continue;
+      const [file] = await Promise.all([visit.waitForEvent("download"), visit.click("[data-save=setup]")]);
+      assert.equal(file.suggestedFilename(), "tv-setup.iso");
+      const iso = readFileSync(await file.path());
+      assert.equal(iso.toString("latin1", 32769, 32774), "CD001");
+      assert.equal(iso.toString("latin1", 32808, 32840).trim(), label);
+      assert.ok(iso.includes(name) && iso.includes(text), system);
+    }
+    for (const [name, bad, good] of [["user", "root", "tv"], ["user", "Tv 1", "streamcow"], ["hostname", "x;y", "tv"]]) {
+      await visit.fill(`[name=${name}]`, bad);
+      assert.ok(await visit.isVisible("#builder-problem"), `${name}=${bad}`);
+      assert.equal(await out("setup"), "…");
+      await visit.fill(`[name=${name}]`, good);
+      await allowed(`${name}=${good}`);
+    }
+    for (const way of ["linux", ...(vmWay ? ["vm", "lxc"] : []), "auto", "compose"])
+      for (const width of [320, 768, 1280]) {
+        await visit.setViewportSize({ width, height: 800 });
+        await visit.check(`[data-ways] [value=${way}]`);
+        assert.ok((await visit.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `Formular ${way} ${width}px: Überlauf`);
+      }
     if (process.env.BILDER)
-      for (const [width, way] of [[1280, "vm"], [390, "vm"], [1280, "linux"], [1280, "lxc"], [390, "lxc"]]) {
+      for (const [width, way] of [[1280, "vm"], [390, "vm"], [1280, "linux"], [1280, "lxc"], [390, "lxc"], [1280, "auto"], [1280, "compose"], [390, "compose"]]) {
         await visit.setViewportSize({ width, height: 900 });
         await visit.check(`[data-ways] [value=${way}]`);
         await visit.locator("#install").screenshot({ path: `${process.env.BILDER}/${lang}-${way}-${width}.png` });

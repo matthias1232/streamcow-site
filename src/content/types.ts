@@ -1,5 +1,6 @@
 import type { VmProblem } from "../coreos/iso";
 import type { PortName, Problem } from "../installer";
+import type { System } from "../recipes";
 export type Lang = "en" | "de" | "es";
 
 export interface RelayStep {
@@ -201,11 +202,51 @@ export interface LandingContent {
       /** Hinweis und gesperrter Knopf bis zur Veröffentlichung. */
       soon: string;
       locked: string;
-      ways: { label: string; linux: TextItem; vm: TextItem; lxc: TextItem };
+      /** Linktexte zu den ausführlichen Kapiteln der Doku */
+      guides: Record<NonNullable<Step["guide"]>, string>;
+      ways: { label: string } & Record<Way, TextItem>;
       /** Links zum Container-Template für Proxmox */
       template: { x86: string; arm: string };
       /** Felder und Hinweise nur für den Container */
       lxc: { needs: string; disk: string; keys: string; noKey: string };
+      /** Container-Dienst, für Befehl, unbeaufsichtigtes Linux und Compose-Datei */
+      engine: string;
+      engines: { docker: string; podman: string };
+      providers: string;
+      providersHint: string;
+      /** Linux unbeaufsichtigt */
+      setup: {
+        needs: string;
+        system: string;
+        systems: Record<System, string>;
+        keyboard: string;
+        keyboards: Record<string, string>;
+        user: string;
+        password: string;
+        passwordHint: string;
+        keys: string;
+        noKey: string;
+        download: string;
+        about: string;
+      };
+      /** Compose-Generator */
+      compose: {
+        needs: string;
+        hostHint: string;
+        dir: string;
+        storage: string;
+        volumes: string;
+        folder: string;
+        data: string;
+        recordings: string;
+        recordingsHint: string;
+        secrets: string;
+        file: string;
+        inline: string;
+        envFile: string;
+        renew: string;
+        download: string;
+      };
       host: string;
       hostHint: string;
       tls: string;
@@ -292,7 +333,13 @@ export interface Platforms {
 export interface Step extends TextItem {
   code?: string;
   /** Platz für das Formular oder den damit gebauten Befehl. */
-  slot?: "form" | "command" | "original" | "iso" | "proxmox" | "template";
+  slot?: "form" | "command" | "original" | "iso" | "proxmox" | "template" | "setup" | Recipe;
   /** Schritt nur für einen der Wege. */
-  way?: "linux" | "vm" | "lxc";
+  way?: Way;
+  /** Kapitel der Doku, das diesen Schritt ausführlich zeigt */
+  guide?: "proxmox" | "compose" | "unattended" | "install";
 }
+/** Wege der Installation: Befehl, fertige VM, Proxmox-Container, Linux unbeaufsichtigt, Compose-Datei */
+export type Way = "linux" | "vm" | "lxc" | "auto" | "compose";
+/** Ausgaben des Compose-Generators */
+export type Recipe = "compose" | "env" | "start" | "update" | "backup" | "restore";

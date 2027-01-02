@@ -12,12 +12,13 @@ import { guideKeys, guideNav, guides, type GuideKey } from "./content/guides";
 import { mcpTools } from "./content/mcp-tools";
 import { contact, legal } from "./content/legal";
 import { proxmoxUrl, isoBase, isoReady, released, repoUrl, umamiId } from "./content/release";
-import { diskDefault, proxmoxCommand, proxmoxSourceUrl, command, installUrl, portNames, sourceUrl, ports } from "./installer";
+import { diskDefault, freeProviders, proxmoxCommand, proxmoxSourceUrl, command, installUrl, portNames, sourceUrl, ports, type Choices } from "./installer";
+import * as recipes from "./recipes";
 import { mediaLang } from "./content/media";
 import { providerText } from "./content/provider-text";
 import { platformNames } from "./content/platforms";
 import { doc, docGroups, docIds, docPath, docsUi, renderDoc, type DocId, type Picture } from "./docs";
-import type { Clip, Country, OtherCountry, LandingContent, Lang, RelayStep, Shot, Step, TextItem } from "./content/types";
+import type { Clip, Country, OtherCountry, LandingContent, Lang, RelayStep, Recipe, Shot, Step, TextItem, Way } from "./content/types";
 
 const brandDir = resolve(__dirname, "brand");
 
@@ -709,6 +710,8 @@ const vmShown = !released || isoReady;
 function builderForm(c: LandingContent): string {
   const b = c.install.builder;
   const v = b.vm;
+  const u = b.setup;
+  const k = b.compose;
   const field = (name: string, label: string, attrs = "", hint = "", box = "", way = "") => `<label class="${box}"${way && ` data-way="${way}"`}>${esc(label)}
       <input name="${name}" type="text" ${plain} ${attrs} aria-describedby="${hint ? `${name}-hint ` : ""}builder-problem">
       ${hint ? `<small id="${name}-hint">${esc(hint)}</small>` : ""}
@@ -718,9 +721,17 @@ function builderForm(c: LandingContent): string {
     return `<option value="${h}"${h === 3 ? " selected" : ""}>${at(h)} – ${at(h + 2)}</option>`;
   }).join("");
   // Dieselben Felder für VM und Container, die Texte unterscheiden sich an wenigen Stellen.
-  const both = (vmText: string, lxcText: string) => `<span data-way="vm">${esc(vmText)}</span><span data-way="lxc">${esc(lxcText)}</span>`;
-  const vm = `<div class="wide group" data-way="vm lxc">
-      <p class="fine wide">${both(v.needs, b.lxc.needs)}</p>
+  const both = (vmText: string, lxcText: string, autoText: string) =>
+    `<span data-way="vm">${esc(vmText)}</span><span data-way="lxc">${esc(lxcText)}</span><span data-way="auto">${esc(autoText)}</span>`;
+  const select = (name: string, label: string, options: Record<string, string>, way = "", box = "") => `<label class="${box}"${way && ` data-way="${way}"`}>${esc(label)}
+        <select name="${name}" autocomplete="off">${Object.entries(options)
+          .map(([value, text], n) => `<option value="${esc(value)}"${n ? "" : " selected"}>${esc(text)}</option>`)
+          .join("")}</select>
+      </label>`;
+  const d = recipes.composeDefaults;
+  const vm = `<div class="wide group" data-way="vm lxc auto">
+      <p class="fine wide">${both(v.needs, b.lxc.needs, u.needs)}</p>
+      ${select("system", u.system, u.systems, "auto", "wide")}
       ${field("hostname", v.hostname, 'value="streamcow"', "", "wide")}
       <label class="wide">${esc(v.network)}
         <select name="network" autocomplete="off">
@@ -735,26 +746,42 @@ function builderForm(c: LandingContent): string {
       ${field("dns", v.dns, 'placeholder="192.168.1.1, 9.9.9.9"', v.dnsHint)}
       ${field("ntp", v.ntp, 'placeholder="ptbtime1.ptb.de"', v.ntpHint, "", "vm")}
       ${field("disk", b.lxc.disk, `inputmode="numeric" maxlength="5" value="${diskDefault}"`, "", "", "lxc")}
-      <label>${esc(v.timezone)}
-        <select name="timezone" autocomplete="off"><option selected>Europe/Berlin</option></select>
-      </label>
-      <label>${esc(v.hour)}
+      ${select("keyboard", u.keyboard, u.keyboards, "auto")}
+      <label data-way="vm lxc">${esc(v.hour)}
         <select name="updateHour" autocomplete="off" aria-describedby="hour-hint">${hours}</select>
       </label>
-      <p class="fine wide" id="hour-hint">${esc(v.hourHint)}</p>
+      <p class="fine wide" id="hour-hint" data-way="vm lxc">${esc(v.hourHint)}</p>
+      ${field("user", u.user, 'value="streamcow"', "", "", "auto")}
+      ${field("password", u.password, "", u.passwordHint, "", "auto")}
       <div class="wide">
-        <label>${both(v.keys, b.lxc.keys)}
+        <label>${both(v.keys, b.lxc.keys, u.keys)}
           <textarea name="keys" rows="3" wrap="off" ${plain} placeholder="ssh-ed25519 AAAA…" aria-describedby="keys-hint builder-problem"></textarea>
         </label>
         <small id="keys-hint">${esc(v.keysHint)}</small>
         <label class="file">${esc(v.keysFile)}<input type="file" accept=".pub,text/plain" multiple data-keys-file></label>
-        <p class="fine" data-no-key>${both(v.noKey, b.lxc.noKey)}</p>
+        <p class="fine" data-no-key>${both(v.noKey, b.lxc.noKey, u.noKey)}</p>
       </div>
+    </div>`;
+  const compose = `<div class="wide group" data-way="compose">
+      <p class="fine wide">${esc(k.needs)}</p>
+      ${field("dir", k.dir, `value="${d.dir}"`, "", "wide")}
+      ${select("storage", k.storage, { volumes: k.volumes, folder: k.folder }, "", "wide")}
+      ${field("data", k.data, `value="${d.dir}/data" disabled`, "", "wide data-folder")}
+      ${field("recordings", k.recordings, 'placeholder="/mnt/tv"', k.recordingsHint, "wide")}
+      ${select("secrets", k.secrets, { file: k.file, inline: k.inline }, "", "wide")}
+      ${field("envFile", k.envFile, `value="${d.envFile}"`, "", "wide")}
     </div>`;
   const problems = { ...b.problems, ...v.problems };
   return `<form class="builder" data-builder data-problems="${esc(JSON.stringify(problems))}" novalidate>
-    ${vmShown ? vm : ""}
-    ${field("host", b.host, 'inputmode="url" placeholder="tv.example.org"', b.hostHint, "wide")}
+    ${vm}${compose}
+    ${select("engine", b.engine, b.engines, "linux auto compose", "wide")}
+    <label class="wide" data-way="vm lxc auto compose">${esc(v.timezone)}
+      <select name="timezone" autocomplete="off"><option selected>Europe/Berlin</option></select>
+    </label>
+    <label class="wide">${esc(b.host)}
+      <input name="host" type="text" ${plain} inputmode="url" placeholder="tv.example.org" aria-describedby="host-hint builder-problem">
+      <small id="host-hint"><span data-way="linux vm lxc auto">${esc(b.hostHint)}</span><span data-way="compose">${esc(k.hostHint)}</span></small>
+    </label>
     <label class="wide">${esc(b.tls)}
       <select name="tls" autocomplete="off" aria-describedby="tls-hint">
         <option value="selfsigned" selected>${esc(b.selfsigned)}</option>
@@ -776,6 +803,13 @@ function builderForm(c: LandingContent): string {
       </label>`,
         )
         .join("")}
+    </fieldset>
+    <fieldset class="wide providers">
+      <legend>${esc(b.providers)}</legend>
+      ${Object.entries(freeProviders)
+        .map(([key, name]) => `<label><input type="checkbox" name="providers" value="${key}" autocomplete="off">${esc(name)}</label>`)
+        .join("")}
+      <small>${esc(b.providersHint)}</small>
     </fieldset>
     <p class="problem wide" id="builder-problem" role="alert" hidden></p>
     <p class="fine wide">${esc(b.local)}</p>
@@ -835,31 +869,72 @@ function templateBox(c: LandingContent): string {
   return `<div class="file-urls">${urls}</div>${released && isoReady ? "" : locked(c)}`;
 }
 
-/** Auswahl zwischen Befehl, VM und Proxmox-Container; umgeschaltet wird allein per CSS (:has). */
+/** Beispiel ohne Skript; im Browser ersetzt main.ts es bei jeder Eingabe. */
+const sample: Choices = {
+  host: recipes.sampleHost, tls: "selfsigned", email: "", ports: Object.fromEntries(portNames.map((n) => [n, String(ports[n])])) as Choices["ports"],
+};
+
+/** Ausgabe eines Formulars mit Kopierknopf, vor der Veröffentlichung nur zum Ansehen. */
+function outputBox(c: LandingContent, name: string, code: string): string {
+  const attrs = ` data-out="${name}"`;
+  return released ? codeBox(code, c.install.copy, attrs) : `<div class="code"${attrs}><pre tabindex="0"><code>${esc(code)}</code></pre></div>`;
+}
+
+const saveButton = (what: string, label: string): string => `<button class="btn btn-primary" type="button" data-save="${what}" disabled>${esc(label)}</button>`;
+
+function recipeBox(c: LandingContent, what: Recipe): string {
+  const o = recipes.composeDefaults;
+  const s = recipes.sampleSecrets;
+  const k = c.install.builder.compose;
+  const text = {
+    compose: () => recipes.composeFile(sample, o, s, []),
+    env: () => recipes.envText(s),
+    start: () => recipes.startCommands(o),
+    update: () => recipes.updateCommands(o),
+    backup: () => recipes.backupCommands(o),
+    restore: () => recipes.restoreCommands(o),
+  }[what]();
+  const more = what === "compose" ? (released ? saveButton("compose", k.download) : locked(c)) : what === "env" && released ? `<button class="btn btn-ghost" type="button" data-renew>${esc(k.renew)}</button>` : "";
+  return outputBox(c, what, text) + more;
+}
+
+/** Datei für das unbeaufsichtigte Linux, als Text und als kleines ISO */
+function setupBox(c: LandingContent): string {
+  const u = c.install.builder.setup;
+  return `${outputBox(c, "setup", "…")}${released ? saveButton("setup", u.download) : locked(c)}<p class="fine">${esc(u.about)}</p>`;
+}
+
+/** Auswahl zwischen den Wegen; umgeschaltet wird allein per CSS (:has). */
 function wayChoice(c: LandingContent): string {
-  if (!vmShown) return "";
   const w = c.install.builder.ways;
-  const way = (value: "linux" | "vm" | "lxc", on: boolean) => `<label>
-      <input type="radio" name="way" value="${value}" form="none" autocomplete="off"${on ? " checked" : ""}>
+  const shown: Way[] = vmShown ? ["linux", "vm", "lxc", "auto", "compose"] : ["linux", "auto", "compose"];
+  const way = (value: Way) => `<label>
+      <input type="radio" name="way" value="${value}" form="none" autocomplete="off"${value === "linux" ? " checked" : ""}>
       <span><strong>${esc(w[value].title)}</strong><small>${esc(w[value].body)}</small></span>
     </label>`;
   return `<fieldset class="ways" data-ways>
     <legend>${esc(w.label)}</legend>
-    ${way("linux", true)}${way("vm", false)}${way("lxc", false)}
+    ${shown.map(way).join("")}
   </fieldset>`;
 }
 
-function stepList(steps: Step[], c: LandingContent): string {
+function stepList(steps: Step[], c: LandingContent, base: string): string {
   const { copy } = c.install;
-  const slots = { form: builderForm, command: commandBox, original: originalBox, iso: isoBox, proxmox: proxmoxBox, template: templateBox };
+  const slots = { form: builderForm, command: commandBox, original: originalBox, iso: isoBox, proxmox: proxmoxBox, template: templateBox, setup: setupBox };
+  const slot = (s: NonNullable<Step["slot"]>) => (s in slots ? slots[s as keyof typeof slots](c) : recipeBox(c, s as Recipe));
+  const code = (text: string) =>
+    `<div class="commands">${text
+      .split("\n\n")
+      .map((t) => (released ? codeBox(t, copy) : `<div class="code"><pre tabindex="0"><code>${esc(t)}</code></pre></div>`))
+      .join("")}</div>`;
   return `<ol class="install-steps">
     ${steps
-      .filter((s) => vmShown || !s.way || s.way === "linux")
+      .filter((s) => vmShown || (s.way !== "vm" && s.way !== "lxc"))
       .map(
-        (s) => `<li${s.way ? ` data-way="${s.way}"` : ""}>
+        (s) => `<li${s.way ? ` data-way="${s.way}"` : ""}${s.slot === "env" ? " data-env-step" : ""}>
       <h4>${esc(s.title)}</h4>
       <p>${esc(s.body)}</p>
-      ${s.code ? codeBox(s.code, copy) : ""}${s.slot ? slots[s.slot](c) : ""}
+      ${s.code ? code(s.code) : ""}${s.slot ? slot(s.slot) : ""}${s.guide ? `<p class="step-guide"><a href="${docPath(c.lang, s.guide, base)}">${esc(c.install.builder.guides[s.guide])}</a></p>` : ""}
     </li>`,
       )
       .join("")}
@@ -876,12 +951,12 @@ function install(c: LandingContent, base: string): string {
       <div class="card install-main">
         <h3>${esc(i.serverTitle)}</h3>
         ${wayChoice(c)}
-        ${stepList(i.server, c)}
+        ${stepList(i.server, c, base)}
       </div>
       <div class="install-side">
         <div class="card">
           <h3>${esc(i.pluginTitle)}</h3>
-          ${stepList(i.plugin, c)}
+          ${stepList(i.plugin, c, base)}
           <p class="fine">${esc(i.pluginNote)}</p>
         </div>
         <div class="card install-docs">
@@ -1149,7 +1224,7 @@ function docPicture(c: LandingContent, base: string): Picture {
     const from = img === "telerising" || img === "easyepg" ? "en" : mediaLang(c.lang, img);
     const file = `${base}img/s-${from}-${img}`;
     const [w, h] = shotSize(from, img);
-    const width = img.startsWith("m-") ? 280 : img.startsWith("d-") && w < 1500 ? Math.round(w / 1.6) : 0;
+    const width = img.startsWith("m-") ? 280 : /^[dp]-/.test(img) && w < 1500 ? Math.round(w / 1.6) : 0;
     const small = Math.min(720, w);
     return `<figure class="shot"${width ? ` style="max-width:${width}px"` : ""}><a href="${file}.webp" data-zoom aria-label="${esc(`${c.zoom}: ${caption}`)}"><img src="${file}.webp" srcset="${file}-720.webp ${small}w${w > small ? `, ${file}.webp ${w}w` : ""}" sizes="${width ? `(max-width: ${width + 40}px) 92vw, ${width}px` : "(max-width: 860px) 92vw, 760px"}" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async"></a><figcaption>${esc(caption)}</figcaption></figure>`;
   };

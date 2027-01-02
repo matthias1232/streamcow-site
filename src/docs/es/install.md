@@ -2,30 +2,49 @@
 slug: instalacion
 nav: Instalación
 title: Instalar StreamCow: Linux, Docker, Podman, VM o Proxmox
-description: Instala StreamCow en Linux con un solo comando, como máquina virtual ya preparada o a mano con Docker Compose. Con requisitos y todas las opciones.
+description: Instala StreamCow en Linux con un solo comando, como máquina virtual, contenedor de Proxmox o con Docker Compose. Con requisitos y opciones.
 ---
 # Instalar StreamCow
 
-Hay cuatro formas: un comando en un Linux que ya tengas, una máquina virtual ya preparada, un contenedor ya preparado para Proxmox o Docker Compose a mano. Para la mayoría, lo mejor es el comando.
+Hay cinco formas:
+
+| Opción | Para quién |
+|---|---|
+| [Un comando](#opcion-1-un-comando) | ya tienes un equipo con Linux |
+| [Máquina virtual ya preparada](#opcion-2-maquina-virtual-ya-preparada) | tienes Proxmox, VMware, Hyper-V o VirtualBox y no quieres ocuparte del sistema |
+| [Contenedor de Proxmox](#opcion-3-contenedor-de-proxmox-ya-preparado) | tienes Proxmox, gasta menos que una máquina virtual. [Guía con imágenes](doc:proxmox) |
+| [Linux desatendido](doc:unattended) | quieres instalar desde cero Ubuntu, Debian, RHEL o un derivado |
+| [Archivo Compose](doc:compose) | gestionas tus contenedores por tu cuenta, por ejemplo con Portainer |
 
 ## Requisitos
 
 | | |
 |---|---|
 | Sistema | Linux de 64 bits, Intel/AMD o ARM. En Windows y macOS necesitas una máquina virtual. |
-| Software | Docker con Docker Compose, o Podman con podman-compose. Tiene que estar ya instalado. |
+| Software | Docker con Docker Compose, o Podman con podman-compose. Si faltan los dos, el comando instala uno. |
 | Recursos | La máquina virtual ya preparada pide como mínimo 2 núcleos, 4 GB de RAM y 20 GB de disco. Es una buena referencia en general. Las grabaciones necesitan espacio aparte. |
 | Puertos libres | 443, 8443, 5000 y 4000 (todos se pueden cambiar) y, de uso interno, 5433, 8248, 8249, 5001, 4001 y 2019 |
 | Red | El servidor necesita internet; la máquina virtual y el contenedor de Proxmox se pueden instalar sin él. Es muy recomendable que tenga una IP fija en tu red. |
 
-¿Aún no tienes Docker? Las instrucciones para tu distribución están en la web de [Docker](https://docs.docker.com/engine/install/).
+### ¿En qué Linux?
+
+| Distribución | Versiones |
+|---|---|
+| Ubuntu | 22.04, 24.04, 26.04 |
+| Debian | 12, 13 |
+| Rocky Linux | 9, 10 |
+| AlmaLinux | 9, 10 |
+| RHEL | 9, 10 |
+| Fedora | versión actual |
+
+En estas, el comando instala Docker por sí mismo. Está probado en Ubuntu, Debian, Rocky Linux 9 y 10 y AlmaLinux 10; RHEL usa los mismos paquetes. En otras distribuciones, instala antes Docker o Podman: las instrucciones están en la web de [Docker](https://docs.docker.com/engine/install/).
 
 ## Opción 1: un comando
 
 ```installer
 ```
 
-El comando descarga StreamCow, lo inicia junto con la base de datos, HTTPS, Telerising y easyEPG, y crea el usuario `admin`. Tarda unos minutos. Si ya eres root, quita `sudo`.
+El comando descarga StreamCow, lo inicia junto con la base de datos, HTTPS, Telerising y easyEPG, y crea el usuario `admin`. Si faltan Docker y Podman, primero instala Docker. Si hay un cortafuegos en marcha (firewalld o ufw), abre los cuatro puertos. Tarda unos minutos. Si ya eres root, quita `sudo`.
 
 Al final, el terminal muestra un resumen:
 
@@ -60,6 +79,24 @@ Antes de ejecutar el comando se deben cumplir dos cosas:
 
 Procura decidir ahora la dirección, los puertos y el certificado. Se pueden cambiar después, pero cuesta más, como verás en [Dirección, puertos y certificado](doc:access).
 
+### Podman en lugar de Docker
+
+```installer
+--engine podman
+```
+
+Si solo está instalado Podman, el comando lo usa por sí mismo. En RHEL y derivados, podman-compose viene del repositorio EPEL, que el comando configura.
+
+### Añadir enseguida proveedores sin cuenta
+
+ORF ON, Teleboy y Yallo también funcionan sin cuenta. Con `--providers`, StreamCow los añade en el primer arranque, carga sus canales y después rellena la guía:
+
+```installer
+--providers orfon,teleboych,yalloch
+```
+
+Algunos contenidos solo se ven en el país del proveedor. Tus propias cuentas las añades después en [Proveedores](doc:providers).
+
 ### Todas las opciones
 
 | Opción | Por defecto | Significado |
@@ -72,7 +109,12 @@ Procura decidir ahora la dirección, los puertos y el certificado. Se pueden cam
 | `--telerising-port` | 5000 | interfaz de Telerising |
 | `--easyepg-port` | 4000 | interfaz de easyEPG |
 | `--dir` | `/opt/streamcow` | carpeta del archivo Compose y de las claves |
-| `--engine` | Docker o, si no, Podman | `docker` o `podman` |
+| `--engine` | Docker o, si no, Podman | `docker` o `podman`; si falta, se instala |
+| `--providers` | vacío | proveedores sin cuenta: `orfon`, `teleboych`, `yalloch`, separados por comas |
+| `--backup` | | guarda una [copia de seguridad](doc:maintenance#copia-de-seguridad) en este archivo |
+| `--with-recordings` | | junto con `--backup`: también las grabaciones |
+| `--restore` | | restaura la copia de este archivo |
+| `--overwrite` | | junto con `--restore`: sustituye los datos existentes |
 | `--reset-password` | | nueva contraseña para `admin` en una instalación existente |
 | `--lang` | idioma del sistema | `de` o `en` para los mensajes |
 
@@ -80,7 +122,7 @@ El formulario de la [página de inicio](home#install) te prepara el comando.
 
 ## Opción 2: máquina virtual ya preparada
 
-Si no tienes un Linux, StreamCow configura su propia máquina virtual, por ejemplo en Proxmox, VMware, Hyper-V o VirtualBox. Se basa en un Fedora CoreOS original.
+Si no tienes un Linux, StreamCow configura su propia máquina virtual, por ejemplo en Proxmox, VMware, Hyper-V o VirtualBox. Para Proxmox hay una [guía con imágenes](doc:proxmox#maquina-virtual-con-la-iso). Se basa en un Fedora CoreOS original.
 
 Dirección de la ISO para Intel/AMD:
 
@@ -135,7 +177,7 @@ curl -fsSL https://github.com/matthias1232/streamcow/releases/download/images/st
   --host tv.example.org --tls letsencrypt --port 443 --admin-port 8443
 ```
 
-El [formulario](home#install) te prepara el comando: elige allí «Como contenedor de Proxmox».
+El [formulario](home#install) te prepara el comando: elige allí «Como contenedor de Proxmox». [StreamCow en Proxmox](doc:proxmox) muestra cada paso con una imagen.
 
 | Opción | Valor por defecto | Significado |
 |---|---|---|
@@ -148,11 +190,11 @@ El [formulario](home#install) te prepara el comando: elige allí «Como contened
 | `--update-hour` | `3` | inicio de las dos horas para las actualizaciones nocturnas |
 | `--disk`, `--cores`, `--memory` | `32`, `2`, `4096` | disco en GB, núcleos, memoria en MB |
 | `--storage`, `--id` | `local-lvm` o similar, el siguiente libre | almacenamiento del disco, número del contenedor |
-| `--host`, `--tls`, `--email` y los puertos | | como en la [opción 1](#opcion-1-un-comando) |
+| `--host`, `--tls`, `--email`, `--providers` y los puertos | | como en la [opción 1](#opcion-1-un-comando) |
 
 ### En la interfaz de Proxmox
 
-También funciona, con los valores por defecto del certificado y los puertos. Dirección de la plantilla para Intel/AMD:
+También funciona, con los valores por defecto del certificado y los puertos. La [guía con imágenes](doc:proxmox#contenedor-desde-la-interfaz) muestra cada clic. Dirección de la plantilla para Intel/AMD:
 
 ```text
 https://github.com/matthias1232/streamcow/releases/download/images/streamcow-proxmox.tar.zst
@@ -168,10 +210,6 @@ Las direcciones no cambian y siempre llevan a la última versión.
 
 > [!NOTE] La descarga funcionará cuando se publique StreamCow.
 
-1. En Proxmox abre un almacenamiento, por ejemplo `local`, ve a las plantillas CT y elige la descarga desde URL (Download from URL). Pega la dirección, consulta la URL y descarga.
-2. Crea el contenedor (Create CT) con un nombre, una contraseña y la plantilla. Van bien 32 GB de disco, 2 núcleos y 4096 MB de memoria. Deja marcados el modo sin privilegios (Unprivileged) y Nesting.
-3. Inicia el contenedor y abre su consola. A los pocos minutos muestra la dirección y la contraseña de `admin`.
-
 Conviene saber:
 
 - Nesting no es virtualización anidada. Solo permite contenedores dentro del contenedor, y StreamCow se compone de varios contenedores Docker. Sin esa opción no arranca. La virtualización anidada no hace falta.
@@ -181,29 +219,13 @@ Conviene saber:
 - StreamCow y CoreOS se actualizan solos, como en la máquina virtual. Para eso hacen falta 3,5 GB libres durante un momento.
 - Si una versión nueva de CoreOS no funciona, el contenedor vuelve a la anterior a los 20 minutos.
 
-## Opción 4: Docker Compose a mano
+## Opción 4: Linux desatendido
 
-Solo tiene sentido si quieres gestionar los contenedores por tu cuenta. Necesitas el `docker-compose.yml` del proyecto y, al lado, un archivo `.env`:
+El [formulario](home#install) crea un archivo con el que Ubuntu, RHEL, AlmaLinux, Rocky Linux o una imagen cloud se instala junto con StreamCow y sin preguntas. Pasos y requisitos: [Instalar Linux de forma desatendida](doc:unattended).
 
-```text
-STREAMCOW_DB_PASSWORD=<texto aleatorio largo>
-STREAMCOW_SECRET_KEY=<texto aleatorio aún más largo>
-STREAMCOW_PUBLIC_HOST=tv.example.org
-STREAMCOW_TLS=selfsigned
-TZ=Europe/Madrid
-```
+## Opción 5: Docker Compose
 
-`openssl rand -hex 48` genera valores aleatorios. Después, inicia todo y crea el primer usuario:
-
-```bash
-chmod 600 .env
-docker compose up -d
-docker compose exec app python -m streamcow.cli init-admin
-```
-
-El último comando muestra la contraseña de `admin`.
-
-> [!WARNING] Guarda bien el archivo `.env`. `STREAMCOW_SECRET_KEY` cifra los datos de acceso guardados. Sin esa clave ya no se pueden leer.
+El [formulario](home#install) también rellena un archivo Compose, con claves, puertos y carpetas. Cómo iniciarlo, hacer copias y restaurarlas: [StreamCow con Docker Compose](doc:compose).
 
 ## Qué queda en marcha
 

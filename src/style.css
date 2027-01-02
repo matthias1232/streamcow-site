@@ -2576,12 +2576,40 @@ html.js main > .section {
   margin-top: 0.6rem;
 }
 
-/* Drei Wege: Befehl, VM oder Proxmox-Container. Die anderen sind ausgeblendet, auch ohne Skript.
-   VM und Container teilen sich Felder: data-way="vm lxc". */
-.install-main:not(:has([data-ways] :is([value="vm"], [value="lxc"]):checked)) [data-way]:not([data-way~="linux"]),
+/* Fünf Wege, die anderen sind ausgeblendet, auch ohne Skript. Mehrere teilen sich Felder: data-way="vm lxc". */
+.install-main:not(:has([data-ways] :checked:not([value="linux"]))) [data-way]:not([data-way~="linux"]),
 .install-main:has([data-ways] [value="vm"]:checked) [data-way]:not([data-way~="vm"]),
-.install-main:has([data-ways] [value="lxc"]:checked) [data-way]:not([data-way~="lxc"]) {
+.install-main:has([data-ways] [value="lxc"]:checked) [data-way]:not([data-way~="lxc"]),
+.install-main:has([data-ways] [value="auto"]:checked) [data-way]:not([data-way~="auto"]),
+.install-main:has([data-ways] [value="compose"]:checked) [data-way]:not([data-way~="compose"]),
+.builder label.data-folder:has(:disabled),
+.install-main [hidden] {
   display: none;
+}
+
+.commands {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.commands pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Lange Dateien: eigener Rollbalken statt einer endlosen Seite */
+[data-out] pre {
+  max-height: 24rem;
+  overflow: auto;
+}
+
+[data-out].off {
+  opacity: 0.55;
+}
+
+[data-out] ~ .btn {
+  margin-top: 0.7rem;
 }
 
 .file-urls {
@@ -2724,6 +2752,34 @@ html.js main > .section {
   .builder .group {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.builder .providers {
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.2rem 0.8rem;
+}
+
+.builder .providers legend {
+  margin-bottom: 0;
+}
+
+.builder .providers label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+}
+
+.builder .providers input {
+  width: 1.15rem;
+  min-height: 0;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--green);
+}
+
+.builder .providers small {
+  grid-column: 1 / -1;
 }
 
 .builder legend {
@@ -3932,4 +3988,8 @@ details[open] .plus::after {
 .footer-legal a {
   display: inline-block;
   padding: 0.2rem 0;
+}
+
+.step-guide {
+  margin: 0.75rem 0 0;
 }

@@ -9,6 +9,10 @@ export const proxmoxSourceUrl = "https://github.com/matthias1232/streamcow/blob/
 /** Zum Ansehen, zählt nicht mit */
 export const sourceUrl = "https://github.com/matthias1232/streamcow/blob/main/install.sh";
 
+/** Sichern und zurückspielen mit install.sh, auf Linux und in der fertigen VM. Leerzeile = eigener Kasten. */
+export const backupLines = `curl -fsSL ${installUrl} | sudo sh -s -- --backup /root/streamcow.tar.gz\n\ncurl -fsSL ${installUrl} | sudo sh -s -- --restore /root/streamcow.tar.gz`;
+export const vmBackupLines = "sudo sh /var/lib/streamcow-install.sh --backup /root/streamcow.tar.gz\n\nsudo sh /var/lib/streamcow-install.sh --restore /root/streamcow.tar.gz --overwrite";
+
 /** Ports: Feldname = Option von install.sh. */
 export const ports = { port: 443, "admin-port": 8443, "telerising-port": 5000, "easyepg-port": 4000 } as const;
 export type PortName = keyof typeof ports;
@@ -35,7 +39,11 @@ export interface Choices {
   email: string;
   ports: Record<PortName, string>;
 }
-export type Problem = "host" | "domain" | "email" | "port" | "twice" | "reserved" | "disk";
+export type Problem =
+  | "host" | "domain" | "email" | "port" | "twice" | "reserved" | "disk" | "needHost" | "path" | "user" | "password" | "access";
+
+/** Anbieter, die ohne Konto laufen (install.sh --providers) */
+export const freeProviders = { orfon: "ORF ON", teleboych: "Teleboy", yalloch: "Yallo" } as const;
 
 /** Datenbank, Backend, Telerising, easyEPG und Caddy, nur intern. */
 const internal = [2019, 4001, 5001, 5433, 8248, 8249];
@@ -59,7 +67,7 @@ export function check(c: Choices): { field: string; problem: Problem } | null {
 }
 
 /** Optionen für install.sh, nur was vom Standard abweicht. */
-export function serverArgs(c: Choices | null, lang: string): string[] {
+export function serverArgs(c: Choices | null, lang: string, providers: string[] = [], engine = "docker"): string[] {
   const args: string[] = [];
   if (c) {
     if (c.host) args.push("--host", c.host);
@@ -69,12 +77,14 @@ export function serverArgs(c: Choices | null, lang: string): string[] {
     }
     for (const name of portNames) if (Number(c.ports[name]) !== ports[name]) args.push(`--${name}`, c.ports[name]);
   }
+  if (providers.length) args.push("--providers", providers.join(","));
+  if (engine !== "docker") args.push("--engine", engine);
   if (lang === "de") args.push("--lang", "de");
   return args;
 }
 
-export function command(c: Choices | null, lang: string, from: string): string {
-  const args = serverArgs(c, lang);
+export function command(c: Choices | null, lang: string, from: string, providers: string[] = [], engine = "docker"): string {
+  const args = serverArgs(c, lang, providers, engine);
   return `curl -fsSL ${from} | sudo sh${args.length ? ` -s -- ${args.join(" ")}` : ""}`;
 }
 
@@ -85,7 +95,7 @@ export const checkDisk = (disk: string): { field: string; problem: Problem } | n
 const quote = (s: string): string => (/^[A-Za-z0-9@._%+/:-]+$/.test(s) ? s : `'${s.replaceAll("'", "'\\''")}'`);
 
 /** Befehl für die Shell des Proxmox-Hosts. Optionen wie in lxc/proxmox.sh, nur was vom Standard abweicht. */
-export function proxmoxCommand(c: Choices | null, box: Container | null, lang: string, from: string): string {
+export function proxmoxCommand(c: Choices | null, box: Container | null, lang: string, from: string, providers: string[] = []): string {
   const args: string[] = [];
   if (box) {
     if (box.hostname !== "streamcow") args.push("--hostname", box.hostname);
@@ -97,6 +107,6 @@ export function proxmoxCommand(c: Choices | null, box: Container | null, lang: s
     if (Number(box.updateHour) !== 3) args.push("--update-hour", box.updateHour);
     for (const key of new Set(box.keys.split(/\r?\n/).map((l) => l.trim()))) if (key && !key.startsWith("#")) args.push("--ssh-key", key);
   }
-  args.push(...serverArgs(c, lang));
+  args.push(...serverArgs(c, lang, providers));
   return `curl -fsSL ${from} | bash${args.length ? ` -s -- ${args.map(quote).join(" ")}` : ""}`;
 }
